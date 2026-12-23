@@ -30,19 +30,25 @@ from ..sense import timeline
 from ..store import apagar_arquivo
 from ..core.atalhos import ATALHOS_MAXIMO, Atalhos
 from ..core.emotion import EYE_SHAPES
-from ..body.pet import draw_face
+from ..body.desenho_polvo import POSES, draw_polvo
+from ..body.desenho_rosto import PADRAO, draw_face
 from .busca_memes import BuscaDeMemes
 from .estilo import FOLHA, Deslizante, Interruptor, Lista
 
-def face_icon(emotion="observando"):
+def face_icon(emotion="observando", aparencia=PADRAO):
     """Ícone da bandeja e das janelas: o rosto do pet desenhado numa imagem pequena."""
     pix = QPixmap(128, 128)
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
     p.translate(64, 64)
-    p.scale(0.95, 0.95)
-    draw_face(p, EYE_SHAPES[emotion])
+    if aparencia.corpo == "polvo":
+        p.translate(0, 4)
+        p.scale(1.08, 1.08)                 # os tentáculos quase encostam na borda: no ícone pequeno, cada pixel conta
+        draw_polvo(p, EYE_SHAPES[emotion], (0.0, 0.0), 1.0, emotion, False, aparencia, POSES[emotion], 0.0)
+    else:
+        p.scale(0.95, 0.95)
+        draw_face(p, EYE_SHAPES[emotion], emotion=emotion, aparencia=aparencia)
     p.end()
     return QIcon(pix)
 
@@ -66,7 +72,6 @@ class SettingsDialog(QDialog):
         self.perms = dict(perms)           # cópia: só o app grava, pela transição certa
         self.paths = paths
         self.setWindowTitle(config.APP_NOME)
-        self.setWindowIcon(face_icon())
         self.setStyleSheet(FOLHA)
         self.setMinimumWidth(480)
         # cabe na tela: o conteúdo rola dentro da janela, e o botão de começar fica sempre visível
@@ -440,6 +445,7 @@ class SettingsDialog(QDialog):
             self.boxes[key].setEnabled(master)
         self.boxes["falas_ia"].setEnabled(master and self.perms["bilhetes"])
         self.boxes["mostrar_emocao"].setEnabled(self.perms["modo_teste"])
+        self.boxes["segurar_cursor"].setEnabled(self.perms["brincadeiras"] and plataforma.TEM_SEGURAR_CURSOR)
         for key, desc in self.descricoes.items():
             desc.setEnabled(self.boxes[key].isEnabled())        # a explicação apaga junto com a opção
 
@@ -465,11 +471,11 @@ class Tray(QObject):
     panic = Signal()
     quit = Signal()
 
-    def __init__(self, nome):
-        """Cria o ícone e o menu; cada item emite um sinal que o app ouve."""
+    def __init__(self, nome, aparencia=PADRAO):
+        """Cria o ícone, com a cara do pet, e o menu; cada item emite um sinal que o app ouve."""
         super().__init__()
         self.titulo = f"{config.APP_NOME} · {nome}"
-        self.icon = QSystemTrayIcon(face_icon())
+        self.icon = QSystemTrayIcon(face_icon(aparencia=aparencia))
         self.icon.setToolTip(self.titulo)
         menu = QMenu()
         self.actions = {}

@@ -10,8 +10,9 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções). O que ficou para d
 
 ## Regras que não mudam
 
-- Nunca move nem clica o cursor, nunca rouba o foco, nunca culpa ou pressiona a pessoa. Única exceção, pedida pelo dono do
-  projeto: cobrar tarefas de notas que a pessoa liberou (`mind/notas_ctl.py`).
+- Nunca clica nem move o cursor, nunca rouba o foco, nunca culpa ou pressiona a pessoa. Duas exceções, pedidas pelo dono do
+  projeto: cobrar tarefas de notas que a pessoa liberou (`mind/notas_ctl.py`) e segurar o cursor no pega-pega, com a permissão
+  `segurar_cursor`, desligada (`mind/jogos_juntos.py`; um teste recusa `setPos` em outro lugar).
 - Só lê nome do programa, ocioso, posição do cursor, geometria das janelas e bateria. Nunca título nem conteúdo.
 - Nada vai para a internet sozinho (só a busca de memes, com clique). Programas só abrem com clique da pessoa.
 - Camadas: `core < sense < body < world < mind < ui < controle < app`. `core/` é puro, sem Qt.
@@ -35,6 +36,9 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções). O que ficou para d
 | Palavras (falar com ele) | `core/palavras.py`, `interacao.dizer`, `ui/conversa.py` | `test_palavras` |
 | Entender frases (regras e IA local) | `core/frases.py`, `mind/ouvido.py`, `interacao._entender_frase` | `test_frases` |
 | Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
+| Brincadeiras (bolhas, novelo, caixa, esconde, pega) | `mind/brincadeiras_ctl.py`, `mind/jogo.py`, `mind/jogos_*.py`, desenhos em `world/` | `test_brincadeiras` |
+| De qual brincadeira a pessoa gosta | `core/brincadeiras.py`, `app._escolher_brincadeira`, pesos em `pets/*.json` | `test_brincadeiras` |
+| Habilidades do personagem (nadar, tinta, camuflar, grudar) | `core/habilidades.py`, `mind/habilidades_ctl.py`, `world/tinta.py`, lista em `pets/<id>.json` | `test_habilidades` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
 | Painel de sentimentos | `ui/sentimentos.py` (chave `greve`, por causa da posição salva), contas em `core/sentimentos.py` | `test_sentimentos` |
@@ -50,6 +54,8 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções). O que ficou para d
 | Busca de memes | `mind/memes_web.py`, `ui/busca_memes.py` | `test_memes_web` |
 | Permissões | `config.DEFAULT_PERMISSIONS` e `PERMISSION_GROUPS` (a tela se monta sozinha) | `test_configuracoes` |
 | Configurações, bandeja / visual | `ui/ui.py` / `ui/estilo.py` | `test_configuracoes` |
+| Painéis: moldura, X de fechar / quais aparecem | `ui/estilo.py` (`PainelFlutuante`, `BotaoFechar`) / `ui/float_manager.py` | `test_paineis` |
+| Ícone da bandeja e das janelas | `ui/ui.py` (`face_icon`) | `test_aparencia` |
 | Menu do botão direito | `controle/interacao.py` (`show_pet_menu`) | `test_acoes_uteis` |
 | Áreas do cérebro (monitor e página) | `core/grafo.py` (`REGIOES`), `ui/grafo.py`, `ferramentas/cerebro_modelo.html` | `test_monitor` |
 | Ligações nascidas do aprendizado | `core/grafo.py` (`nascidas`, `NASCEU`), `ui/grafo.py` (`so_aprendido`), `ui/monitor.py` (`o_que_mudou`) | `test_monitor` |
@@ -87,6 +93,36 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Simulado (10 dias, 6 h/dia): navegando, com 10% de aceite, cai de 3 ou 4 convites por dia para 1; com música, 80% de
   aceite, sobe de uns 10 para 15.
 - O monitor mostra os Hz de `SENTAR` sem o ganho do costume.
+
+### Brincadeiras (`mind/brincadeiras_ctl.py`)
+
+- Uma por vez, como a missão `("brincadeira", controlador)`. `mover` roda só com ele no chão; `tick`, sempre; `objetos`, mesmo
+  depois do fim (o novelo ainda rola). Jogo novo: classe de `Jogo`, entrada em `jogos`, `NOMES` e `motivos.BRINCADEIRAS`.
+- `app.impedido_de_brincar` diz por que não dá (foco, tela cheia, castigo...): vale para começar, parar e para o texto do menu.
+- Quando chamar é do convite (`mind/convite.py`), para todas; **qual** é um sorteio: gosto do pet vezes `Preferencias.peso` vezes
+  `combina` (sono puxa a caixa e tira do pega-pega; `PLAYFUL`, o pega-pega; `CURIOUS`, o novelo; até 3 vezes).
+- Medido com tédio: `PLAYFUL` de 1 a 6 Hz, 8 a 11 com carinho ou brinquedo perto; `CURIOUS` de 7 a 14 Hz, 23 a 25 com novidade.
+- Pedir pelo menu ensina +0,6, topar +1, recusar -0,5, ele brincar sozinho -0,15. Recusar nunca frustra.
+- O corpo escondido é só desenho: `PetState.desvio` move a janela dele, `visivel` recorta e `opacidade` some. `encerrar` devolve
+  tudo ao normal; campo novo desses entra lá.
+- Na caixa ele pode dormir (`na_caixa`), e cochila com menos de 45% de energia. Dormindo, `impedido_de_brincar` deixa a caixa
+  seguir; por isso um pedido novo confere `asleep` à parte (`interacao._por_que_nao`).
+- O menu encerra fora do ciclo: `encerrar` marca `acabou` (nas habilidades, `_acabou`), e o descanso é contado no quadro seguinte.
+- Cursor: segura até 1,5 s, três vezes por partida; solta com 90 px de puxão, botão, pausa ou pânico. Enquanto segura, o
+  movimento não conta como carinho (`segurando_cursor`).
+- Um clique com o mouse parado parece teclado por 0,3 s: por isso o controlador só para com 0,8 s de teclas (`DIGITOU_S`).
+
+### Habilidades (`mind/habilidades_ctl.py`)
+
+- Só para quem tem `habilidades` no `.json`. É a missão `("habilidade", controlador)`; cada fase é um método `_<fase>`. Habilidade
+  nova: `NOMES` e `pesos` em `core/habilidades.py`, `motivos.HABILIDADES` e, se começa no ar, `_comecar_<nome>`.
+- No ar, `Body.flutua` desliga gravidade e pouso, e quem segura o corpo na tela é `_conter`. Para parar, use `parar` (ele desce
+  nadando); `encerrar` solta na hora e, do alto, vira batida e susto. `recolher` é para quando ele some da tela.
+- A inclinação é só desenho (`PetState.lean`), com `body.angle` em 0; por isso `_corrigir_olhar` desgira o olhar.
+- **Quando**: `WANDER` mais `SETTLE` vezes `GANHO_HABILIDADE`, 10 min depois da última. **Qual**: sorteio com `pesos`.
+- Medido no Kraken: `WANDER` 6 a 8 Hz navegando ou com tédio, 13 com novidade; `SETTLE` 7 com música, 12 com carinho; `WATCH` até 3.
+- A tinta é reflexo do susto (`app._soltar_tinta`), não entra no sorteio.
+- O nado desenha os tentáculos até 30 px abaixo do corpo (`ALCANCE_NADO`): a imagem guardada cresce só enquanto ele nada.
 
 ### Sonhos (`core/sonhos.py`)
 
@@ -192,6 +228,7 @@ ao lado e depois copie `Pestinha.exe`, `assets/` e `pets/` para `executáveis/wi
   redefinição e a verificação do GitHub falha (ele não respeita `noqa`).
 - A fixture `mundo` só avança `frame()`; para a rede andar, chame também `b.think()` (`pensar`, em `test_sonhos`).
 - Teste da rede tem ruído: compare com folga, nunca com o limite colado no valor medido.
+- `test_convite.mundo` desliga `brincadeiras`, para o convite ser sempre o da bolinha; `test_brincadeiras.jogo` religa.
 - Janela sem tela (offscreen): use `grab()`, porque `repaint()` não desenha. Para ver texto, carregue as fontes com
   `QFontDatabase.addApplicationFont`.
 - Desenho em movimento: linha transparente custa cinco vezes a opaca. Girando, `ui/grafo.py` usa metade das linhas, opacas e

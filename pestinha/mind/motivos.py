@@ -40,7 +40,7 @@ CAUSAS = {
     "THROW": "você arremessou ele",
     "IMPACT": "ele bateu com força",
     "ANTICIPATE": "ele esperava algo que costuma acontecer",
-    "TOY_NEAR": "a bolinha estava perto",
+    "TOY_NEAR": "havia um brinquedo por perto",
     "TOY_TAKEN": "a bolinha foi levada",
     "BOREDOM": "não tinha nada para fazer",
     "PEDIDO": "você quis trabalhar junto",
@@ -81,6 +81,11 @@ SITUACOES = {
     "IDLE": "quando você usa outros programas",
 }
 
+BRINCADEIRAS = {"bolhas": "Soprou bolhas de sabão", "novelo": "Foi atrás do novelo de lã",
+                "caixa": "Foi entrar na caixa de papelão", "esconde": "Chamou você para o esconde-esconde",
+                "pega": "Chamou você para o pega-pega"}
+HABILIDADES = {"nadar": "Foi nadar pela tela", "tinta": "Soltou tinta e fugiu", "camuflar": "Ficou camuflado",
+               "grudar": "Subiu pela borda da tela"}
 SONHOS = {"carinho": "o seu carinho", "brincadeira": "a brincadeira com você", "dispensa": "algo que você dispensou",
           "castigo": "o cantinho do castigo"}
 ENQUANTO = {"WORK": "enquanto você trabalhava", "PLAY": "enquanto você jogava", "SOUND": "com o programa de música aberto",
@@ -125,9 +130,11 @@ def entendeu(sentimento, palavras):
     return f"Entendeu a frase: sentiu {SENTIU[sentimento]}."
 
 
-def aprendido(costumes, quantos=3):
+def aprendido(costumes, quantos=3, preferida=None):
     """'Aprendeu com você: chama você mais quando você navega · apronta menos quando você joga', ou None."""
     partes = [f"{HABITOS[h]} {'mais' if v > 0 else 'menos'} {SITUACOES[s]}" for h, s, v in costumes.marcantes(quantos)]
+    if preferida:
+        partes.insert(0, f"a sua brincadeira preferida é {preferida}")
     return "Aprendeu com você: " + " · ".join(partes) if partes else None
 
 

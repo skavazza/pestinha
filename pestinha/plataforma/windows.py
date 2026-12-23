@@ -136,6 +136,12 @@ def janelas_visiveis(excluir, escala=1.0):
     return found
 
 
+def botao_apertado():
+    """Há um botão do mouse apertado agora, em qualquer programa?"""
+    return any(ctypes.windll.user32.GetAsyncKeyState(botao) & 0x8000
+               for botao in (win32con.VK_LBUTTON, win32con.VK_RBUTTON, win32con.VK_MBUTTON))
+
+
 def retangulo_ativo(escala=1.0):
     """Retângulo da janela ativa (pixels físicos), para ele olhar para ela."""
     hwnd = win32gui.GetForegroundWindow()

@@ -254,7 +254,7 @@ class NeuralMonitor(PainelFlutuante):
         dentro, embaixo = dentro.adjusted(0, 5, 0, -26), dentro.adjusted(0, 28, 0, -5)
         cena = self.app.sonhos.cena
         self._texto(p, embaixo, sonhando(cena) if cena else ouviu(self.app.palavras) if self.app.palavras.fala
-                    else aprendido(self.app.costumes)
+                    else aprendido(self.app.costumes, preferida=self.app.preferencias.preferida())
                     or "Ainda está aprendendo em que horas você gosta de companhia.", SUAVE, 12)
         if motivos.texto is None:
             self._texto(p, dentro, "Ele ainda não fez nada. Aqui aparece a última ação e o motivo.", SUAVE, 13)
@@ -265,7 +265,7 @@ class NeuralMonitor(PainelFlutuante):
     def _cabecalho(self, p, area):
         """Nome do pet e a legenda das cores."""
         self._texto(p, area.adjusted(4, 0, 0, 0), self.windowTitle(), TEXTO, 15, forte=True)
-        x = area.right() - 4
+        x = area.right() - 40                       # o canto é do botão de fechar
         for nome, cor in (("motor", MOTOR), ("inibitório", INIBE), ("excitatório", EXCITA), ("sentido", SENTIDO)):
             largura = self._fonte(11)[1].horizontalAdvance(nome) + 2
             x -= largura

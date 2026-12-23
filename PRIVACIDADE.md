@@ -59,6 +59,8 @@ Cada anotação tem a caixa **O pet pode ler**, que nasce desligada. Sem ela mar
 - Quanto tempo você está sem usar teclado ou mouse, e se o teclado ou o mouse foram usados agora.
 - A posição do cursor, para saber se ele encostou na bolinha, se você está em cima do pet (carinho,
   cutucar) ou perto dele no cantinho do castigo.
+- Se há um botão do mouse apertado, só durante o pega-pega e só com "Segurar o cursor no pega-pega" ligado (vem desligado),
+  para soltar o cursor na hora. É também a única situação em que ele move o cursor. Ele nunca clica.
 - Se uma janela cobre a tela inteira (para não aparecer em jogos ou apresentações, nem mostrar o texto de um lembrete).
 - A posição e o tamanho das janelas abertas, para ele poder pousar nas barras de título.
 - A carga da bateria e se ela está na tomada, uma vez por minuto. Só com "Avisar de bateria fraca" ligado.
@@ -95,6 +97,7 @@ De cada personagem, em `memory/pets/<pet>/` (um personagem não lê a memória d
 | `episodes.jsonl`, `preferences.json` | Resultado de cada travessura e preferências aprendidas |
 | `conditioning.json` | O que ele aprendeu a antecipar |
 | `costumes.json` | Por tipo de programa (navegador, jogo, música...), se costuma dar certo ele chamar, aprontar ou sentar. Sem nomes de programas nem horários |
+| `brincadeiras.json` | Um número por brincadeira: o quanto você costuma topar cada uma, e quantas vezes ele viu isso |
 | `sonhos.json` | Até 40 lembranças para o próximo sonho: o que houve (carinho, brincadeira, dispensa, castigo) e o que os sentidos dele captavam, como o tipo de programa. Sem nomes nem horários. Apagadas depois do sonho |
 | `humor.json` | Um número com o humor do pet e quando foi gravado |
 | `palavras.json` | As palavras que você disse a ele em "Falar com ele..." (até 300), quantas vezes, e o que cada uma o faz sentir. Nunca a frase, nem nada que tenha número. A janela mostra todas e apaga uma ou todas |

@@ -15,6 +15,9 @@ escolhe o certo na importação. Os retângulos são em pixels físicos (o app d
     abrir_programa(caminho)      abre um programa que a pessoa escolheu; OSError se não der
     EXTENSOES                    extensões de programa que a escolha aceita; vazio = qualquer arquivo
 
+Só no Windows, por enquanto (TEM_SEGURAR_CURSOR diz se existe):
+    botao_apertado()             há um botão do mouse apertado, em qualquer programa
+
 Só no Windows, por enquanto (TEM_INICIO_AUTOMATICO diz se existe):
     inicia_com_sistema()         o programa está marcado para abrir ao entrar no sistema
     definir_inicio_com_sistema(ligado)   liga ou desliga isso; devolve True se conseguiu
@@ -44,6 +47,9 @@ iniciar_atalho = _backend.iniciar_atalho
 abrir_programa = _backend.abrir_programa
 EXTENSOES = _backend.EXTENSOES
 cursor = getattr(_backend, "cursor", lambda: None)
+
+TEM_SEGURAR_CURSOR = hasattr(_backend, "botao_apertado")
+botao_apertado = getattr(_backend, "botao_apertado", lambda: False)
 
 TEM_INICIO_AUTOMATICO = hasattr(_backend, "definir_inicio_com_sistema")
 inicia_com_sistema = getattr(_backend, "inicia_com_sistema", lambda: False)

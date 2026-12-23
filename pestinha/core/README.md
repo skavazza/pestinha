@@ -10,6 +10,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 |---|---|
 | `anotacoes.py` | As notas rápidas da pessoa, da mais nova para a mais antiga. |
 | `atalhos.py` | Os programas que a pessoa escolheu para abrir pelo menu do pet. |
+| `brincadeiras.py` | De qual brincadeira a pessoa gosta mais, aprendido com o que ela topa. |
 | `conditioning.py` | Ele aprende a reagir ANTES do que costuma acontecer com ele. |
 | `costumes.py` | Em que situações vale a pena chamar você, aprontar ou sentar para trabalhar. |
 | `datas.py` | Acha dia e hora num texto em português: "dentista amanhã às 15h" vira ("dentista", quando). |
@@ -19,6 +20,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `frases.py` | Do texto que você diz ao pet para um sentido que a rede dele consegue sentir. |
 | `grafo.py` | O desenho do cérebro em 3D: quais ligações viram linha e como girar os pontos. |
 | `grafo_posicoes.py` | Onde cada neurônio fica no desenho do cérebro e os pontos do contorno. |
+| `habilidades.py` | O que só alguns personagens sabem fazer, e quanto a rede quer cada coisa agora. |
 | `homeostasis.py` | Variáveis internas que o pet tenta manter em equilíbrio. |
 | `humor.py` | O estado de fundo do pet: um dia bom o deixa mais animado por horas, um dia ruim mais quieto. |
 | `lembretes.py` | A agenda da pessoa: lembretes com hora marcada, a sessão de foco e o intervalo dos avisos de pausa. |

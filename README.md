@@ -42,6 +42,8 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Carinho** | Passe o mouse de um lado para o outro em cima dele: fecha os olhinhos de felicidade e aprende com isso. |
 | **Bolinha** | Ele chuta e arremessa uma bolinha de tênis; você pode pegar, levar embora (ele reage) ou guardar. |
 | **Convite para brincar** | Entediado, ele traz a bolinha até perto do cursor e espera. Jogou, ele busca; ignorou, ele desiste sem se frustrar. Nunca durante o foco. |
+| **Habilidades do Kraken** | No menu, em **Habilidades**: nadar pela tela, ficar camuflado, grudar na borda e soltar tinta. Ele também usa sozinho, e a tinta sai quando leva um susto. |
+| **Mais brincadeiras** | No menu, em **Brincar**: bolhas de sabão, novelo de lã, caixa de papelão, esconde-esconde e pega-pega. Ele também começa sozinho quando está entediado e aprende de quais você gosta. |
 | **Notebook** | Quando você trabalha (VS Code, Visual Studio, PyCharm, Claude, Codex), ele pode sentar atrás do notebook e trabalhar junto. Você também pode pedir; ele decide se quer. |
 | **Lembretes e foco** | Traz um post-it azul na hora que você marcou. Na sessão de foco (25 ou 50 minutos), não apronta e tenta trabalhar junto. |
 | **Lê as suas anotações** | Só as que você liberar: comenta o assunto em post-its, sente o peso das tarefas em aberto (idade, prazo, importância) e cobra até você marcar Feito. |
@@ -105,7 +107,7 @@ se marca **Abrir o Pestinha ao entrar no Windows**. Só uma cópia abre por vez.
 | Passar o mouse de um lado para o outro em cima dele | Carinho |
 | Segurar e arrastar / soltar rápido | Leva junto / arremessa |
 | Rodinha do mouse | Gira |
-| Botão direito | Menu: cutucar, carinho, bolinha, dormir, travessura, trabalhar, notebook, cantinho do castigo, painéis, configurações, esconder, fechar |
+| Botão direito | Menu: cutucar, carinho, bolinha, brincar, dormir, travessura, trabalhar, notebook, cantinho do castigo, painéis, configurações, esconder, fechar |
 
 Insistir demais (muitas cutucadas seguidas, segurar por muito tempo, arremessar sem parar ou acordar ele) incomoda e o
 deixa frustrado. Passa sozinho em menos de um minuto, e carinho acalma na hora.

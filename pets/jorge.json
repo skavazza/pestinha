@@ -20,7 +20,12 @@
   "brincadeira": {
     "bola": 0.6,
     "arremesso": 0.8,
-    "postit": 1.4
+    "postit": 1.4,
+    "bolhas": 0.7,
+    "novelo": 0.6,
+    "caixa": 0.8,
+    "esconde": 1.0,
+    "pega": 1.6
   },
   "reacao_notebook": "bravo",
   "aparencia": {

@@ -95,6 +95,7 @@ As decisões de comportamento saem dos motores de decisão da rede (tabela em
 | Três fatores | `core/nervous_system.py` (`learn`) | Contextos ligados a carinho (+) e a dispensa ou castigo (−) |
 | Condicionamento | `core/conditioning.py` | Antecipar cutucada/arraste (`ANTICIPATE`) e ir para o canto (`ANTECIPA_PLACA`) |
 | Memória episódica | `core/episodic.py` | Qual travessura dá certo em cada contexto; o castigo pune a última |
+| Preferências | `core/brincadeiras.py` | De qual brincadeira você gosta mais |
 | Costumes | `core/costumes.py` | Em que situação é boa hora para convidar, aprontar ou sentar no notebook |
 | Sonhos | `core/sonhos.py` | Dormindo, reforça na rede o que se repetiu e enfraquece o que houve uma vez só |
 | Humor | `core/humor.py` | Estado de fundo que dura horas e vira ganhos leves na rede, junto com a personalidade |
@@ -151,7 +152,7 @@ Toda leitura e escrita passa por `store.py`:
 
 ## Regras do projeto
 
-- Nenhum pet move nem clica o cursor de verdade.
+- Nenhum pet clica o cursor. Mover, só no pega-pega e com a permissão `segurar_cursor`, desligada por padrão.
 - Ele nunca tira o foco da janela que você está usando.
 - Fechar, dispensar, pausar e o pânico sempre funcionam.
 - Nada de ler conteúdo ou título de janela.

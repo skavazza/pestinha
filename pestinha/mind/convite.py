@@ -60,17 +60,22 @@ class ConviteController:
 
     # ---------------- ciclo ----------------
 
-    def tick(self, dt, now, *, pode, tedio, rates, empurrou, teste, situacao=None, ganho=1.0):
+    def tick(self, dt, now, *, pode, tedio, rates, empurrou, teste, situacao=None, ganho=1.0,
+             escolher=lambda: "bola"):
         """
         Um quadro. `pode`: a situação permite chamar; `empurrou`: o cursor bateu na bolinha agora;
         `situacao` e `ganho`: o que você está fazendo e o costume dela.
-        Devolve "jogou" quando você responde ao convite, "ignorado" quando ele desiste, senão None.
+        `escolher`: diz de qual brincadeira ele quer chamar; se não for a bolinha, quem a conduz é brincadeiras_ctl.py.
+        Devolve o nome dessa outra brincadeira quando chegou a hora dela, "jogou" quando você responde ao convite, "ignorado" quando ele desiste, senão None.
         """
         if self.fase is not None and not self.ativo:
             self._encerrar(now, teste)
         if self.fase is None:
             vontade = rates["PLAYFUL"] + rates["CURIOUS"]
             if pode and tedio > 0 and now >= self.proximo(situacao, ganho) and random.random() < vontade * GANHO_CONVITE * dt:
+                nome = escolher()
+                if nome != "bola":
+                    return nome
                 self.comecar(now, situacao)
             return None
         if not pode:
@@ -80,8 +85,7 @@ class ConviteController:
             return self._jogou(now, teste)
         if self.fase == "esperar" and now - self.desde >= ESPERA_CONVITE_S:
             respondeu = self.rodadas > 0
-            antes = self.ignorados.get(self.situacao, 0)
-            self.ignorados[self.situacao] = 0 if respondeu else min(IGNORADOS_MAXIMO, antes + 1)
+            self.contar(self.situacao, respondeu)
             self._encerrar(now, teste)
             if self.debug():
                 log("[convite] fim da brincadeira" if respondeu else "[convite] ignorado: ele desiste, sem frustração")
@@ -91,6 +95,16 @@ class ConviteController:
     def proximo(self, situacao, ganho=1.0):
         """A partir de quando ele pode chamar de novo nesta situação."""
         return self.terminou + self.intervalo * (1 + self.ignorados.get(situacao, 0)) / ganho
+
+    def contar(self, situacao, respondeu):
+        """Um convite respondido zera a conta desta situação; um ignorado soma, até um limite."""
+        antes = self.ignorados.get(situacao, 0)
+        self.ignorados[situacao] = 0 if respondeu else min(IGNORADOS_MAXIMO, antes + 1)
+
+    def descansar(self, now, teste):
+        """Outra brincadeira acabou: o intervalo até o próximo convite conta a partir de agora."""
+        self.terminou = now
+        self.intervalo = INTERVALO_CONVITE_TESTE_S if teste else INTERVALO_CONVITE_S
 
     def comecar(self, now, situacao=None):
         """Vai buscar a bolinha para convidar você."""
@@ -128,8 +142,7 @@ class ConviteController:
             self.behavior.mission = None
             self.behavior.next_roam = now + 2.0
         self.fase = None
-        self.terminou = now
-        self.intervalo = INTERVALO_CONVITE_TESTE_S if teste else INTERVALO_CONVITE_S
+        self.descansar(now, teste)
 
     # ---------------- movimento (chamado pelo Behavior, com ele no chão e em pé) ----------------
 
@@ -165,7 +178,7 @@ class ConviteController:
         else:
             body.vx = 0.0
             self.behavior.look_at(cursor[0], cursor[1], now)
-            self.behavior.state.balao_until = now + 0.3
+            self.behavior.state.balao_texto, self.behavior.state.balao_until = "Brinca?", now + 0.3
             if now >= self.proximo_pulo:
                 self.proximo_pulo = now + PULINHO_A_CADA_S
                 body.jump(0.0, -200.0)

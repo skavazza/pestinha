@@ -72,6 +72,7 @@ class Body:
         self.surface = 0.0        # y da superfície onde está apoiado
         self.impacts = []         # velocidades das batidas desde a última leitura (px/s)
         self.held = False         # sendo segurado pelo mouse
+        self.flutua = False       # nadando ou grudado: sem gravidade nem pouso (mind/habilidades_ctl.py)
 
     def pop_impacts(self):
         """Devolve as batidas desde a última vez e zera a lista (para a rede sentir a batida)."""
@@ -100,6 +101,10 @@ class Body:
         monitors: geometria física das telas, usada para reconhecer vizinhança apesar da barra de tarefas.
         """
         if self.held:
+            return
+        if self.flutua:
+            self.x += self.vx * dt
+            self.y += self.vy * dt
             return
         left, top, right, bottom = bounds
 

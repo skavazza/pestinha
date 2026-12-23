@@ -40,6 +40,7 @@ def digitacao_graus(sentado, now):
         return 0.0
     return TYPING_DEGREES * math.sin(now * math.tau * TYPING_HZ)
 
+from .desenho_la import desenhar_enrolado
 from .desenho_polvo import POSES, draw_polvo
 from .desenho_rosto import BODY_H, BODY_W, PADRAO, desenhar_balao, desenhar_sonho, draw_face, draw_zzz, lerp_shape
 
@@ -105,6 +106,9 @@ class PetWindow(QWidget):
 
     def _track_rub(self, x):
         """Detecta carinho: o mouse passando de um lado para o outro várias vezes, sem clicar, em cima do pet."""
+        if self.state.segurando_cursor:
+            self._rub = []
+            return
         now = time.monotonic()
         self._rub.append((now, x))
         self._rub = [r for r in self._rub if now - r[0] < RUB_WINDOW]
@@ -151,7 +155,10 @@ class PetWindow(QWidget):
             sway = max(-35.0, min(35.0, -vx * 0.03))
             self.body.angle += (self._held_angle + sway - self.body.angle) * 0.25
 
-        self.move(int(self.body.x - CX), int(self.body.y - CY))
+        if st.para_frente:
+            st.para_frente = False
+            self.raise_()
+        self.move(int(self.body.x + st.desvio[0] - CX), int(self.body.y + st.desvio[1] - CY))
         self.update()
 
     def paintEvent(self, _event):
@@ -159,6 +166,11 @@ class PetWindow(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         st = self.state
+        p.setOpacity(st.opacidade)
+        if st.visivel is not None:              # atrás de uma janela, da borda ou da caixa: o resto não é desenhado
+            esquerda, topo, direita, fundo = st.visivel
+            p.setClipRect(QRectF(self.rect()).intersected(
+                QRectF(esquerda - self.x(), topo - self.y(), direita - esquerda, fundo - topo)))
         # sentado: o notebook fica na frente dele (ver mesa.py); a tampa esconde só onde é opaca
         shake = st.shake
         jitter_x = random.uniform(-shake, shake) if shake else 0.0
@@ -177,9 +189,11 @@ class PetWindow(QWidget):
         blink = 0.08 if time.monotonic() < st.blink_until else 1.0
         if self.aparencia.corpo == "polvo":
             draw_polvo(p, st.shape, st.gaze, blink, st.emotion, st.feliz_fechado(), self.aparencia, st.pose,
-                       time.monotonic())
+                       time.monotonic(), st.nado)
         else:
             draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=st.feliz_fechado(), aparencia=self.aparencia)
+        if st.enrolado > 0:
+            desenhar_enrolado(p, BODY_W, BODY_H, st.enrolado)
         p.restore()
 
         if st.emotion == "dormindo":
@@ -192,7 +206,7 @@ class PetWindow(QWidget):
             p.drawText(QRectF(CX - 20, CY - BODY_H / 2 - 30, 40, 26), Qt.AlignCenter, "!")
 
         if time.monotonic() < st.balao_until:
-            desenhar_balao(p, CX, CY - BODY_H / 2, "Brinca?")
+            desenhar_balao(p, CX, CY - BODY_H / 2, st.balao_texto)
 
         if st.show_label:
             p.setPen(self.aparencia.aviso)
@@ -209,7 +223,8 @@ class PetWindow(QWidget):
         pos = event.globalPosition()
         self.state.pressing = math.hypot(pos.x() - self.body.x, pos.y() - self.body.y) < 90
         self._press = (pos, time.monotonic())
-        self._grab = (pos.x() - self.body.x, pos.y() - self.body.y)
+        desvio = self.state.desvio              # escondido, você pega o que está vendo
+        self._grab = (pos.x() - self.body.x - desvio[0], pos.y() - self.body.y - desvio[1])
         self._samples = [(time.monotonic(), pos.x(), pos.y())]
 
     def mouseMoveEvent(self, event):

@@ -30,10 +30,18 @@ class PetState:
         self.forced = False             # sobreposição (sono, susto, drama, protesto): usa a forma fixa da emoção
         self.shape = dict(EYE_SHAPES["observando"])
         self.pose = (0.8, 1.5)          # tentáculos (altura, agito), só no corpo de polvo: ver desenho_polvo.py
+        self.nado = (0.0, 0.0)          # (quanto está nadando, abertura dos tentáculos), de 0 a 1, no corpo de polvo
         self.gaze = (0.0, 0.0)
         self.exclamacao_until = 0.0     # "!" de quem quer sentar e o notebook está fora do alcance
         self.sonho = None               # com o que está sonhando ("carinho", "brincadeira"...), ou None
-        self.balao_until = 0.0          # "Brinca?" de quem trouxe a bolinha e espera
+        self.balao_until = 0.0          # até quando mostra o balãozinho (convites e brincadeiras)
+        self.balao_texto = "Brinca?"
+        self.desvio = (0.0, 0.0)        # px entre o corpo e o desenho dele: dentro da caixa ou escondido
+        self.visivel = None             # (l, t, r, b) da tela em que ele aparece; None = inteiro
+        self.opacidade = 1.0
+        self.enrolado = 0.0             # 0 a 1: voltas de lã em volta dele
+        self.para_frente = False        # pede que a janela dele volte para a frente das outras do pet
+        self.segurando_cursor = False   # é ele que move o cursor agora: isso não é carinho seu
         self.lean = 0.0                # graus de inclinação de preparo (antes de girar) e o alvo dela
         self.lean_target = 0.0
         self.shake = 0.0

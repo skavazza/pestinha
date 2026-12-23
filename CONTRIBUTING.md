@@ -57,7 +57,8 @@ a seção "Como acrescentar um comportamento" tem o passo a passo.
 
 ## Regras que não mudam
 
-- Nenhum pet move nem clica o cursor de verdade.
+- Nenhum pet clica o cursor. Mover, só no pega-pega e com a opção "Segurar o cursor no pega-pega", desligada por padrão
+  (`mind/jogos_juntos.py`).
 - Ele nunca tira o foco da janela que você está usando.
 - Fechar, dispensar, pausar e o pânico (`Ctrl + Alt + Shift + B`) sempre funcionam.
 - Nada de ler conteúdo ou título de janela; só nome de programa, tempo ocioso e geometria.

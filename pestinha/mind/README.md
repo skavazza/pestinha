@@ -8,11 +8,16 @@ Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protes
 
 | Arquivo | O que faz |
 |---|---|
+| `brincadeiras_ctl.py` | Uma brincadeira por vez: começa, conduz e encerra (as de cada tipo estão em mind/jogos_*.py). |
 | `castigo_ctl.py` | Uma plaquinha de cartoon que você arrasta para onde quiser. |
 | `convite.py` | Entediado, o pet traz a bolinha até perto do cursor e espera para ver se você quer brincar. |
 | `falas_ctl.py` | Quando pedir falas novas à IA local e quando usar uma delas num post-it. |
 | `festa.py` | O fogo de artifício do pet feliz: a alegria da rede enche a euforia. |
+| `habilidades_ctl.py` | As habilidades do personagem: nadar pela tela, soltar tinta, camuflar-se e grudar na borda. |
 | `ia_local.py` | Conversa com o Ollama deste computador para escrever falas e entender frases, e com mais ninguém. |
+| `jogo.py` | O que toda brincadeira tem em comum: fases, convite por balãozinho e um jeito de andar e pular. |
+| `jogos_brinquedos.py` | Bolhas de sabão, novelo de lã e caixa de papelão. |
+| `jogos_juntos.py` | Esconde-esconde e pega-pega: as brincadeiras que precisam de você, e por isso ele pergunta antes. |
 | `lembretes_ctl.py` | Na hora marcada, faz o pet trazer o post-it com o aviso da pessoa. |
 | `memes_web.py` | Busca memes públicos do Reddit, só quando você clica em Buscar. |
 | `mesa.py` | O computadorzinho do pet: sentar e levantar do notebook. |

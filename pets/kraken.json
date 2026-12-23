@@ -23,8 +23,14 @@
   "brincadeira": {
     "bola": 0.8,
     "arremesso": 0.4,
-    "postit": 1.2
+    "postit": 1.2,
+    "bolhas": 1.6,
+    "novelo": 1.0,
+    "caixa": 1.3,
+    "esconde": 1.4,
+    "pega": 0.7
   },
+  "habilidades": ["nadar", "tinta", "camuflar", "grudar"],
   "reacao_notebook": "triste",
   "aparencia": {
     "corpo": "polvo",

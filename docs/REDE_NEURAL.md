@@ -45,7 +45,7 @@ computador e você ──► sentidos (0..1) ──► neurônios sensoriais (Po
 | `LONELY` | solidão | não | interno: carente de contato (homeostase; não habitua) |
 | `CARESS` | carinho | não | carinho (mouse esfregando nele; não enjoa) |
 | `ANTICIPATE` | antecipação | não | previsão aprendida (condicionamento); não habitua |
-| `TOY_NEAR` | bolinha perto | não | a bolinha está perto dele |
+| `TOY_NEAR` | brinquedo perto | não | a bolinha está perto dele |
 | `TOY_TAKEN` | bolinha levada | 0.0002 / 600 s | você levou a bolinha para longe |
 | `THROW` | arremesso | 0.0008 / 300 s | foi arremessado (a graça enjoa se repetir) |
 | `IMPACT` | batida | 0.0002 / 600 s | bateu forte na parede/chão |

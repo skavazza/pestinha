@@ -14,12 +14,18 @@
     "RECUSA->FRUSTRATION": 1.3,
     "TOY_TAKEN->GLOOM": 0.5,
     "TOY_TAKEN->FRUSTRATION": 1.3,
-    "NOVELTY->CURIOUS": 1.3
+    "NOVELTY->CURIOUS": 1.3,
+    "PENDENCIA->FRUSTRATION": 2.0
   },
   "brincadeira": {
     "bola": 0.6,
     "arremesso": 0.8,
-    "postit": 1.4
+    "postit": 1.4,
+    "bolhas": 0.7,
+    "novelo": 0.6,
+    "caixa": 0.8,
+    "esconde": 1.0,
+    "pega": 1.6
   },
   "reacao_notebook": "bravo",
   "aparencia": {

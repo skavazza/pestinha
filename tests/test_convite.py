@@ -37,7 +37,7 @@ def mundo(monkeypatch, tmp_path):
     random.seed(7)
     paths = Paths(root=tmp_path)
     store = SettingsStore(paths)
-    store.update(dict(config.DEFAULT_PERMISSIONS, travessuras=False))
+    store.update(dict(config.DEFAULT_PERMISSIONS, travessuras=False, brincadeiras=False))
     b = app_mod.PestinhaApp(store, paths)
     for timer in b.findChildren(app_mod.QTimer):
         timer.stop()

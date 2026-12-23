@@ -8,7 +8,7 @@ ligar e desligar coisas, Interruptor.
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
-from PySide6.QtWidgets import QCheckBox, QComboBox, QSlider
+from PySide6.QtWidgets import QAbstractButton, QCheckBox, QComboBox, QSlider
 
 from ..world.arrastavel import FloatingWidget
 
@@ -158,14 +158,60 @@ class Lista(QComboBox):
         p.drawPolyline([QPointF(x - 4, y - 2), QPointF(x, y + 2), QPointF(x + 4, y - 2)])
 
 
+class BotaoFechar(QAbstractButton):
+    """O X do canto superior direito dos painéis."""
+    LADO = 26
+
+    def __init__(self, painel):
+        """Nasce dentro do painel, sem pegar o foco do teclado."""
+        super().__init__(painel)
+        self.setFixedSize(self.LADO, self.LADO)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip("Fechar")
+        self.setAccessibleName("Fechar")
+
+    def enterEvent(self, event):
+        """O mouse chegou: acende."""
+        self.update()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        """O mouse saiu: apaga."""
+        self.update()
+        super().leaveEvent(event)
+
+    def paintEvent(self, _event):
+        """Um X discreto, com fundo vermelho sob o mouse."""
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        aceso = self.underMouse()
+        if aceso:
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#a32a24" if self.isDown() else "#c93c37"))
+            p.drawRoundedRect(QRectF(self.rect()), 7, 7)
+        p.setPen(QPen(TEXTO if aceso else SUAVE, 1.7, Qt.SolidLine, Qt.RoundCap))
+        c, r = QPointF(self.width() / 2, self.height() / 2), 4.5
+        p.drawLine(c + QPointF(-r, -r), c + QPointF(r, r))
+        p.drawLine(c + QPointF(-r, r), c + QPointF(r, -r))
+        p.end()
+
+
 class PainelFlutuante(FloatingWidget):
     """Janela flutuante com o visual comum dos painéis."""
     def __init__(self, app, key, title, size, minimum, default_pos):
         """Cria a janela com fundo transparente, para os cantos ficarem arredondados."""
         super().__init__(app, key, title, size, minimum, default_pos)
         self.setAttribute(Qt.WA_TranslucentBackground)
+        self.fechar = BotaoFechar(self)
+        self.fechar.clicked.connect(lambda: app.floats.close(key))
         self._fontes = {}               # (tamanho, forte) -> (fonte, medidas)
         self._cortados = {}             # texto já ajustado à largura, para não medir de novo a cada quadro
+
+    def resizeEvent(self, event):
+        """O X acompanha o canto."""
+        super().resizeEvent(event)
+        self.fechar.move(self.width() - self.fechar.width() - 10, 10)
 
     def _moldura(self, p):
         """O fundo arredondado do painel; devolve a área livre dentro dele."""

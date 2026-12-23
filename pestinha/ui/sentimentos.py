@@ -72,9 +72,9 @@ class PainelSentimentos(PainelFlutuante):
         app = self.app
         p = QPainter(self)
         area = self._moldura(p)
-        self._texto(p, QRectF(area.left() + 4, area.top(), area.width() - 130, 26), self.windowTitle(),
+        self._texto(p, QRectF(area.left() + 4, area.top(), area.width() - 166, 26), self.windowTitle(),
                     TEXTO, 15, forte=True)
-        self._texto(p, QRectF(area.right() - 124, area.top(), 120, 26), f"revoluções: {app.protest.revolutions}",
+        self._texto(p, QRectF(area.right() - 160, area.top(), 120, 26), f"revoluções: {app.protest.revolutions}",
                     SUAVE, 11, lado=Qt.AlignRight)
         x, y, w, vao = area.left(), area.top() + 34, area.width(), 10
         for ctl in (app.protest_ctl, app.sad_ctl):

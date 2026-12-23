@@ -1,5 +1,42 @@
 # Histórico de versões
 
+## O Kraken nada
+
+- Habilidades só do Kraken, no menu do botão direito, em **Habilidades**. Ele também usa todas sozinho:
+  - **Nadar pela tela:** com impulsos de polvo, juntando e abrindo os tentáculos. Desvia do cursor e desce devagar.
+  - **Ficar camuflado:** fica quase transparente e volta à cor quando você passa o mouse. Vale também no esconde-esconde.
+  - **Grudar na borda da tela:** sobe pela lateral com as ventosas e fica lá em cima, olhando.
+  - **Soltar tinta:** quando leva um susto, solta uma nuvem e foge nadando. Ela some em 3 segundos e não bloqueia cliques.
+- Ele não começa enquanto você digita ou trabalha, no foco nem em tela cheia. Para desligar: **Habilidades do personagem**.
+- Corrigido: dormindo na caixa de papelão, ele às vezes era tirado dela sem motivo.
+- Corrigido: ao levantar do notebook a pedido e sentar de novo em outro lugar, ele saltava para o lugar antigo.
+- Corrigido: parar uma brincadeira ou a camuflagem pelo menu agora também conta o descanso antes da próxima.
+- Corrigido: **Pedir para dormir** interrompe a brincadeira (menos a caixa, onde ele dorme), e com ele dormindo o menu avisa,
+  em vez de aceitar um pedido que não acontecia.
+
+## O ícone é o seu pet
+
+- O ícone da bandeja e das janelas mostra o personagem escolhido, com as cores e os acessórios dele.
+
+## Botão de fechar nos painéis
+
+- O monitor neural e o painel de sentimentos têm um **X** no canto superior direito. Para reabrir, use o menu do pet ou a bandeja.
+
+## Cinco brincadeiras novas
+
+- No menu do botão direito, **Brincar**:
+  - **Bolhas de sabão:** ele sopra e pula para estourar. O cursor também estoura.
+  - **Novelo de lã:** rola soltando fio; ele corre atrás e se enrola. Clique nele para ajudar, ou espere ele se soltar.
+  - **Caixa de papelão:** ele entra, espia pela borda e, com sono, dorme lá dentro. Clicar na caixa é bater na porta.
+  - **Esconde-esconde:** ele some e deixa um pedaço à mostra atrás de uma janela ou da borda da tela. Clique nele: três rodadas.
+  - **Pega-pega:** ele corre atrás do cursor.
+- **Segurar o cursor no pega-pega** é uma opção à parte, **desligada**. Ligada, ele pode segurar o cursor por até um segundo e
+  meio. Puxar ou apertar um botão solta na hora, e ele nunca clica. Só no Windows, por enquanto.
+- Entediado, ele também começa sozinho ou chama você, com os mesmos cuidados do convite da bolinha. Cada personagem tem as
+  suas favoritas, e ele **aprende de quais você gosta mais**.
+- O estado dele também pesa na escolha: com sono, a caixa; animado (depois de um carinho, por exemplo), o pega-pega; curioso
+  com alguma novidade, o novelo.
+
 ## Ligações que nasceram do aprendizado
 
 - No monitor neural, o botão **O que aprendeu** mostra só as ligações que não existiam quando ele nasceu e passaram a

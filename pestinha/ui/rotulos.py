@@ -24,7 +24,7 @@ CANAIS_SENSORIAIS = {
     "THROW": "arremesso",
     "IMPACT": "batida",
     "ANTICIPATE": "antecipação",
-    "TOY_NEAR": "bolinha perto",
+    "TOY_NEAR": "brinquedo perto",
     "TOY_TAKEN": "bolinha levada",
     "BOREDOM": "tédio",
     "PEDIDO": "pedido de trabalho",

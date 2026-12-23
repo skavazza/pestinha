@@ -98,6 +98,10 @@ class SessaoMixin:
         if not bola_visivel:
             self.ball.cancel_drag()                  # guardada ou escondida na mão: larga
         self.ball.setVisible(bola_visivel)
+        if not visible or not self.perms["brincadeiras"]:
+            self.brincadeiras.recolher(time.monotonic())
+        if not visible:
+            self.habilidades.recolher()
         if not visible or not self.perms["fogos"]:
             self.festa.fogos.recolher()
         self.tray.set_state(self.paused, self.hidden, self.perms["modo_teste"])
@@ -157,6 +161,9 @@ class SessaoMixin:
         self.convite.cancelar(now)                           # a espera não vence com o pet parado
         parado_agora = self.paused or not self.perms["ativo"]
         if parado_agora:
+            self.brincadeiras.recolher(now)
+            self.brincadeira_pedida = self.habilidade_pedida = None
+            self.habilidades.limpar()                        # ele fica onde está, até você retomar
             self.ouvido.cancelar()
             self.falas.cancelar()                            # nada de IA trabalhando com o pet parado
             if self._pausado_em is None:
@@ -232,6 +239,7 @@ class SessaoMixin:
             ("a memória", self.memory.save),
             ("o cantinho", self.castigo.salvar),
             ("os costumes", self.costumes.salvar),
+            ("as brincadeiras", self.preferencias.salvar),
             ("os sonhos", self.sonhos.salvar),
             ("as palavras", self.palavras.salvar),
             ("o humor", self.humor.salvar),
@@ -261,6 +269,8 @@ class SessaoMixin:
             self.mesa.fechar()
             self.festa.fechar()
             self.revolucao.fechar()
+            self.brincadeiras.recolher(time.monotonic())
+            self.habilidades.recolher()
             if not self.wiping:
                 self.protest_ctl.drop_sign()
                 self.sad_ctl.drop_sign()

@@ -84,6 +84,19 @@ ESPERA_CONVITE_S = 12.0         # s que ele espera ao lado da bolinha antes de d
 RODADAS_CONVITE = 5             # quantas vezes seguidas ele busca a bolinha que você joga
 INTERVALO_CONVITE_S = 900.0     # s entre convites; cada um ignorado aumenta mais um tanto destes
 INTERVALO_CONVITE_TESTE_S = 30.0    # o mesmo, no modo teste
+TAXA_PREFERENCIA = 0.2          # quanto cada resultado muda o gosto por uma brincadeira (core/brincadeiras.py)
+FORCA_PREFERENCIA = 0.9         # gosto de -1 a 1 vira peso de 0,4 a 2,5 no sorteio da brincadeira
+FORCA_ESTADO = 2.0              # sono, animação ou curiosidade no máximo: a brincadeira que combina pesa 1 + isto
+GANHO_HABILIDADE = 0.002        # habilidades por segundo, por Hz de WANDER mais SETTLE (core/habilidades.py)
+INTERVALO_HABILIDADE_S = 600.0  # s entre uma habilidade e outra, por vontade dele
+INTERVALO_HABILIDADE_TESTE_S = 30.0     # o mesmo, no modo teste
+NADO_S = 16.0                   # s nadando antes de descer
+CAMUFLADO_S = 30.0              # s camuflado antes de voltar à cor sozinho
+OPACIDADE_CAMUFLADO = 0.14      # quanto dele ainda se vê
+GRUDADO_S = 15.0                # s pendurado na borda da tela
+ESPERA_ESCONDE_S = 40.0         # s escondido antes de aparecer sozinho
+SEGURA_CURSOR_S = 1.5           # s que ele segura o cursor, no máximo, e só com a permissão
+PUXAO_SOLTA_PX = 90.0           # px que você precisa puxar para ele soltar o cursor
 TAXA_COSTUME = 0.2              # quanto cada resultado muda o costume daquela situação (core/costumes.py)
 EVIDENCIA_COSTUME = 3           # resultados numa situação antes de o costume valer
 SENTADO_EM_PAZ_S = 300.0        # s sentado sem ninguém tirar: conta como boa hora para trabalhar junto
@@ -238,6 +251,19 @@ _LIMITES = {
     "RODADAS_CONVITE": (int, 1, 100),
     "INTERVALO_CONVITE_S": (float, 0.0, 86400.0),
     "INTERVALO_CONVITE_TESTE_S": (float, 0.0, 86400.0),
+    "TAXA_PREFERENCIA": (float, 0.0, 1.0),
+    "FORCA_PREFERENCIA": (float, 0.0, 3.0),
+    "FORCA_ESTADO": (float, 0.0, 10.0),
+    "GANHO_HABILIDADE": (float, 0.0, 1.0),
+    "INTERVALO_HABILIDADE_S": (float, 0.0, 86400.0),
+    "INTERVALO_HABILIDADE_TESTE_S": (float, 0.0, 3600.0),
+    "NADO_S": (float, 1.0, 120.0),
+    "CAMUFLADO_S": (float, 1.0, 600.0),
+    "OPACIDADE_CAMUFLADO": (float, 0.05, 1.0),
+    "GRUDADO_S": (float, 1.0, 600.0),
+    "ESPERA_ESCONDE_S": (float, 5.0, 600.0),
+    "SEGURA_CURSOR_S": (float, 0.1, 3.0),
+    "PUXAO_SOLTA_PX": (float, 10.0, 400.0),
     "TAXA_COSTUME": (float, 0.0, 1.0),
     "EVIDENCIA_COSTUME": (int, 1, 100),
     "SENTADO_EM_PAZ_S": (float, 1.0, 86400.0),

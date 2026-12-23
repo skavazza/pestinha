@@ -38,6 +38,15 @@ DE_CIMA_ERGUIDO = [(22, 12), (38, 15), (44, 0), (46, -17), (54, -17), (55, -9)]
 DE_CIMA_CAIDO = [(22, 12), (36, 15), (43, 24), (47, 33), (51, 38), (55, 36)]
 DE_FORA = [(16, 14), (27, 21), (31, 31), (38, 38), (45, 35)]
 DE_DENTRO = [(7, 14), (11, 24), (9, 33), (15, 39), (22, 37)]
+# Nadando, os mesmos três: juntos para trás (no impulso) e abertos (deslizando).
+NADO_JUNTOS = ([(22, 12), (26, 22), (25, 33), (23, 45), (21, 56), (18, 64)],
+               [(16, 14), (18, 27), (17, 40), (14, 53), (12, 66)],
+               [(7, 14), (8, 28), (7, 42), (5, 56), (4, 70)])
+NADO_ABERTOS = ([(22, 12), (38, 16), (49, 25), (54, 37), (52, 48), (45, 53)],
+                [(16, 14), (27, 25), (34, 37), (36, 50), (30, 59)],
+                [(7, 14), (11, 28), (14, 42), (14, 55), (8, 64)])
+ALCANCE_NADO = 30               # px que os tentáculos passam da base do corpo, esticados
+QUADROS_NADO = 30
 
 
 def _curva(pontos, passos=4):
@@ -56,9 +65,15 @@ def _curva(pontos, passos=4):
 # Prontas aqui porque o desenho roda a cada quadro, o dia inteiro.
 CURVA_ERGUIDA, CURVA_CAIDA, CURVA_FORA, CURVA_DENTRO = map(
     _curva, (DE_CIMA_ERGUIDO, DE_CIMA_CAIDO, DE_FORA, DE_DENTRO))
+CURVAS_NADO = [(_curva(juntos), _curva(abertos)) for juntos, abertos in zip(NADO_JUNTOS, NADO_ABERTOS)]
 
 
-def _tentaculo(curva, lado, fase, agito, now):
+def _entre(a, b, parte):
+    """A curva a caminho de `a` para `b`."""
+    return [(p[0] + (q[0] - p[0]) * parte, p[1] + (q[1] - p[1]) * parte) for p, q in zip(a, b)]
+
+
+def _tentaculo(curva, lado, fase, agito, now, chao=CHAO):
     """
     O tentáculo já balançando (a base fica presa e a ponta mexe mais): uma lista de
     (x, y, normal x, normal y, t), com t de 0 na base a 1 na ponta.
@@ -69,7 +84,7 @@ def _tentaculo(curva, lado, fase, agito, now):
         t = i / fim
         onda = now * BALANCO + fase + 3 * t
         pontos.append((lado * (x + agito * t * math.sin(onda)),
-                       min(y + agito * t * 0.5 * math.cos(onda), CHAO)))
+                       min(y + agito * t * 0.5 * math.cos(onda), chao)))
     saida = []
     for i, (x, y) in enumerate(pontos):
         x0, y0 = pontos[max(i - 1, 0)]
@@ -114,32 +129,34 @@ CABECA_PELE = CABECA.translated(-4.5, 2.2).intersected(CABECA.translated(2.4, 2.
 _corpo = {"chave": None, "aparencia": None, "imagem": None}     # o último corpo desenhado (há um pet por vez)
 
 
-def _imagem_do_corpo(a, pose, now, escala):
+def _imagem_do_corpo(a, pose, now, escala, nado, margem):
     """O corpo sem os olhos, redesenhado só quando muda o quadro, a pose ou o pet."""
-    quadro = int(now * QUADROS_CORPO)
-    chave = (quadro, round(pose[0], 1), round(pose[1], 1), escala)
+    por_segundo = QUADROS_NADO if nado[0] else QUADROS_CORPO
+    quadro = int(now * por_segundo)
+    chave = (quadro, round(pose[0], 1), round(pose[1], 1), escala, round(nado[0], 1), nado[0] > 0)
     if _corpo["chave"] != chave or _corpo["aparencia"] is not a:
-        imagem = QImage(round((BODY_W + 2 * MARGEM) * escala), round((BODY_H + 2 * MARGEM) * escala),
+        imagem = QImage(round((BODY_W + 2 * margem) * escala), round((BODY_H + 2 * margem) * escala),
                         QImage.Format_ARGB32_Premultiplied)
         imagem.fill(0)
         p = QPainter(imagem)
         p.setRenderHint(QPainter.Antialiasing)
         p.scale(escala, escala)
-        p.translate(BODY_W / 2 + MARGEM, BODY_H / 2 + MARGEM)
-        _pintar_corpo(p, a, pose, quadro / QUADROS_CORPO)
+        p.translate(BODY_W / 2 + margem, BODY_H / 2 + margem)
+        _pintar_corpo(p, a, pose, quadro / por_segundo, nado)
         p.end()
         _corpo.update(chave=chave, aparencia=a, imagem=imagem)
     return _corpo["imagem"]
 
 
-def draw_polvo(p, shape, gaze, blink, emotion, carinho, aparencia, pose, now):
-    """Desenha o polvo com centro na origem do painter. `pose` é (altura, agito), como em POSES."""
+def draw_polvo(p, shape, gaze, blink, emotion, carinho, aparencia, pose, now, nado=(0.0, 0.0)):
+    """Desenha o polvo com centro na origem do painter. `pose` é (altura, agito), como em POSES; `nado`, ver PetState."""
     a = aparencia
     escala = 2 * p.device().devicePixelRatioF()            # o dobro da tela: girado, continua nítido
+    margem = MARGEM + (ALCANCE_NADO if nado[0] else 0)
     p.save()
     p.setRenderHint(QPainter.SmoothPixmapTransform)
-    p.drawImage(QRectF(-BODY_W / 2 - MARGEM, -BODY_H / 2 - MARGEM, BODY_W + 2 * MARGEM, BODY_H + 2 * MARGEM),
-                _imagem_do_corpo(a, pose, now, escala))
+    p.drawImage(QRectF(-BODY_W / 2 - margem, -BODY_H / 2 - margem, BODY_W + 2 * margem, BODY_H + 2 * margem),
+                _imagem_do_corpo(a, pose, now, escala, nado, margem))
     p.translate(0, -3)
     p.scale(ESCALA_OLHOS, ESCALA_OLHOS)
     p.setPen(Qt.NoPen)
@@ -147,15 +164,17 @@ def draw_polvo(p, shape, gaze, blink, emotion, carinho, aparencia, pose, now):
     p.restore()
 
 
-def _pintar_corpo(p, a, pose, now):
+def _pintar_corpo(p, a, pose, now, nado):
     """Tentáculos, cabeça e gravata: tudo menos os olhos."""
     altura, agito = pose
-    de_cima = [(c[0] + (e[0] - c[0]) * altura, c[1] + (e[1] - c[1]) * altura)
-               for e, c in zip(CURVA_ERGUIDA, CURVA_CAIDA)]
+    curvas = [_entre(CURVA_CAIDA, CURVA_ERGUIDA, altura), CURVA_FORA, CURVA_DENTRO]
+    if nado[0]:
+        curvas = [_entre(c, _entre(juntos, abertos, nado[1]), nado[0]) for c, (juntos, abertos) in zip(curvas, CURVAS_NADO)]
+    chao = CHAO + ALCANCE_NADO * nado[0]
 
     p.setPen(Qt.NoPen)
-    for ordem, curva in enumerate((de_cima, CURVA_FORA, CURVA_DENTRO)):   # de trás para a frente
-        par = [_tentaculo(curva, lado, ordem + lado, agito, now) for lado in (-1, 1)]
+    for ordem, curva in enumerate(curvas):   # de trás para a frente
+        par = [_tentaculo(curva, lado, ordem + lado, agito, now, chao) for lado in (-1, 1)]
         for t in par:
             _pintar_tentaculo(p, t, 5.1 + CONTORNO, 1.8 + CONTORNO, a.moldura)
         for t in par:

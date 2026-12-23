@@ -8,6 +8,7 @@ e é gravado a CADA mudança (se o programa cair, a escolha não se perde).
 import random
 
 from .ajustes import BATERIA_FRACA
+from .core.habilidades import validas
 from .paths import pet_id_valido
 from .store import read_json, read_lines, write_json
 
@@ -56,6 +57,9 @@ DEFAULT_PERMISSIONS = {
     "mostrar_emocao": False,   # só vale com modo_teste ligado
     "bolinha": True,           # a bolinha para ele brincar
     "convite": True,           # entediado, traz a bolinha e chama você para brincar
+    "brincadeiras": True,      # bolhas, novelo, caixa, esconde-esconde e pega-pega
+    "habilidades": True,       # as do personagem: o Kraken nada, solta tinta, se camufla e sobe pela borda
+    "segurar_cursor": False,   # no pega-pega, ele pode puxar e segurar o cursor por um instante
     "fogos": True,             # fogo de artifício quando ele fica feliz de verdade (rede)
 }
 
@@ -104,6 +108,19 @@ PERMISSION_GROUPS = [
         ("convite", "Convidar para brincar",
          "Entediado, ele traz a bolinha até perto do cursor e espera um pouco. Se você não quiser, ele desiste sem "
          "se frustrar. Não chama durante o foco, enquanto você digita ou trabalha, nem em tela cheia."),
+        ("brincadeiras", "Outras brincadeiras",
+         "Bolhas de sabão, novelo de lã, caixa de papelão, esconde-esconde e pega-pega. Estão no menu do botão direito, "
+         "em Brincar. Com \"Convidar para brincar\" ligado, entediado, ele também começa sozinho, e aprende de quais você "
+         "gosta mais."),
+        ("segurar_cursor", "Segurar o cursor no pega-pega",
+         "Quando ele alcança o cursor, pode puxá-lo e segurá-lo por até um segundo e meio, no máximo três vezes por "
+         "partida. Nunca clica. Puxar o mouse ou apertar um botão solta na hora. Por enquanto, só no Windows."),
+    ]),
+    ("Habilidades", [
+        ("habilidades", "Habilidades do personagem",
+         "Só alguns personagens têm. O Kraken nada pela tela, solta tinta quando se assusta, fica camuflado e sobe pela "
+         "borda. Ele não começa enquanto você digita ou trabalha, no foco nem em tela cheia, e desvia do cursor. Também "
+         "estão no menu do botão direito."),
     ]),
     ("Teste", [
         ("modo_teste", "Modo teste", "Tempos curtos: travessuras e emoções acontecem em segundos."),
@@ -289,8 +306,9 @@ FALA_MAXIMA = 500                 # letras do campo "fala": mais que isso não c
 DEFAULT_PET = {
     "nome": None,                       # sem nome no .json: o id com inicial maiúscula
     "seed": 7,
-    "brincadeira": {"bola": 1.0, "arremesso": 0.6, "postit": 0.5},   # pesos: 0 desliga
+    "brincadeira": {"bola": 1.0, "arremesso": 0.6, "postit": 0.5},   # pesos: 0 desliga; as outras (core/brincadeiras.py) valem 1
     "temperamento": {},
+    "habilidades": (),                  # ver core/habilidades.py
     "fala": "É brincalhão e gentil, com humor leve.",      # o jeito de escrever, contado para a IA local
     "reacao_notebook": "bravo",         # o que sente se arrancarem o notebook: "bravo" ou "triste"
 }
@@ -333,6 +351,8 @@ def _pet_valido(saved):
     temp = saved.get("temperamento")
     if isinstance(temp, dict) and all(isinstance(k, str) and _numero_ok(v) for k, v in temp.items()):
         out["temperamento"] = dict(temp)
+    if isinstance(saved.get("habilidades"), list):
+        out["habilidades"] = validas(saved["habilidades"])
     if saved.get("reacao_notebook") in ("bravo", "triste"):
         out["reacao_notebook"] = saved["reacao_notebook"]
     if isinstance(saved.get("aparencia"), dict):

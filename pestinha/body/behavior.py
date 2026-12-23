@@ -45,7 +45,7 @@ class Behavior:
         self.crossing_screen = False
         self.emotion = "observando"
         self.tipped_since = None
-        self.mission = None         # ("deliver", thing, x, prazo) | ("cross", x, prazo) | ("convite", controlador)
+        self.mission = None         # ("deliver", thing, x, prazo) | ("cross", x, prazo) | ("convite", "brincadeira" ou "habilidade", controlador)
         self.look = None            # (x, y, até) ponto que ele encara
         self.tone = state.tone      # o app atualiza com a rede a cada 100 ms
         self.glance = None          # ponto qualquer quando não está fixando o cursor
@@ -246,7 +246,7 @@ class Behavior:
                 else:
                     self._slide_to(target, 260.0)
                     return
-            elif self.mission[0] == "convite":
+            elif self.mission[0] in ("convite", "brincadeira", "habilidade"):
                 self.mission[1].mover(dt, now, body, cursor, left, right)
                 return
 

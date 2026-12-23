@@ -28,6 +28,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_auditoria_30.py` | Contratos dos 30 bugs da auditoria (docs/auditorias/AUDITORIA_30_BUGS.md). |
 | `test_bolinha.py` | Testes da bolinha e da tristeza (abandono). |
 | `test_brincadeira.py` | Bolinha: colisão com post-its e estilos de brincadeira por pet. |
+| `test_brincadeiras.py` | Bolhas, novelo, caixa, esconde-esconde e pega-pega: começam, acabam, não atrapalham, e ele aprende de qual você gosta. |
 | `test_cantinho_cenarios.py` | 100 cenários explícitos do cantinho. |
 | `test_cantinho_rede.py` | As 10 funções do cantinho que mexem na rede neural: entrada, aprendizado e efeito nos motores. |
 | `test_carinho.py` | Carinho: olhinhos fechados de felicidade enquanto ele recebe carinho, e voltam ao normal depois. |
@@ -47,6 +48,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_festa.py` | Fogos de artifício ligados à rede e brincadeira mais animada quando feliz. |
 | `test_frases.py` | Frases: regras de negação, intensidade e pedidos, e a IA local que só devolve o sentimento. |
 | `test_giro_antecipacao.py` | Antecipação do giro: antes de pular girando, ele se inclina para o lado oposto e só então pula. |
+| `test_habilidades.py` | Habilidades do personagem: nadar, tinta, camuflagem e borda da tela. |
 | `test_homeostase.py` | Homeostase: trabalhar é estímulo, então o tédio não sobe enquanto ele programa. |
 | `test_humor.py` | Humor: dura horas, tem limite, muda de leve a rede e não apaga a personalidade nem o que ele aprendeu. |
 | `test_incomodo.py` | Incômodo: insistir (cutucar, segurar, arremessar, acordar) frustra; brincar não, e carinho acalma. |

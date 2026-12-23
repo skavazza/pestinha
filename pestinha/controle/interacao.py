@@ -13,6 +13,8 @@ from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 from .. import config, plataforma
 from ..body.pet import cursor_pos
 from ..core.atalhos import Atalhos
+from ..core.brincadeiras import NOMES
+from ..core.habilidades import NOMES as NOMES_HABILIDADES
 from ..core.frases import analisar
 from ..mind.motivos import entendeu, ouviu
 from ..ajustes import (
@@ -25,6 +27,7 @@ from ..ajustes import (
 )
 
 FOCO_DO_MENU_MIN = 25
+PEDIDO_ESPERA_S = 10.0          # s que o pedido de uma brincadeira espera ele pousar ou se endireitar
 PEDIDO_BRINCAR_S = 60.0         # s em que o seu pedido vale mais que "está digitando"
 
 
@@ -35,6 +38,8 @@ class InteracaoMixin:
         if self._congelado():
             return
         now = time.monotonic()
+        if not self.asleep and self.brincadeiras.tocou():
+            return                                   # era uma jogada (achou, aceitou, ajudou), não uma cutucada
         if now - self.last_poke < POKE_COOLDOWN:
             return
         self.sad.grievance = max(0.0, self.sad.grievance - 0.25)     # cutucar alegra um pouco
@@ -142,6 +147,8 @@ class InteracaoMixin:
         menu.addSeparator()
         item("Jogar a bolinha perto dele", self.menu_place_ball, perms["bolinha"])
         item("Guardar a bolinha", self.menu_store_ball, perms["bolinha"] and not self.ball_stored)
+        self._menu_de_brincadeiras(menu)
+        self._menu_de_habilidades(menu)
         menu.addSeparator()
         item("Pedir para dormir", self.menu_sleep, not self.asleep)
         item("Pedir para trabalhar", self.menu_pedir_trabalho)
@@ -213,6 +220,68 @@ class InteracaoMixin:
         if self.janela_conversa and self.janela_conversa.isVisible():
             self.janela_conversa.mostrar(entendeu(sentimento, self.palavras))
 
+    def _por_que_nao(self):
+        """Por que ele não atenderia agora a um pedido de brincadeira ou habilidade, ou None."""
+        if self._congelado():
+            return "está em pausa"
+        return "está dormindo" if self.asleep else self.impedido_de_brincar(time.monotonic())
+
+    def _menu_de_brincadeiras(self, menu):
+        """Submenu Brincar: as cinco brincadeiras ou, se agora não dá, o motivo."""
+        brincar = menu.addMenu("Brincar")
+        motivo = ("ligue \"Outras brincadeiras\" nas configurações" if not self.perms["brincadeiras"]
+                  else self._por_que_nao())
+        if motivo:
+            brincar.addAction(f"Agora não: {motivo}").setEnabled(False)
+        if self.brincadeiras.ativo:
+            brincar.addAction("Parar a brincadeira").triggered.connect(lambda: self.brincadeiras.recolher(time.monotonic()))
+        for nome, jogo in self.brincadeiras.jogos.items():
+            acao = brincar.addAction(NOMES[nome])
+            acao.setEnabled(not motivo and (self.perms["cutucar"] or not jogo.convida))
+            acao.triggered.connect(lambda _=False, n=nome: self.menu_brincar(n))
+
+    def _menu_de_habilidades(self, menu):
+        """Submenu Habilidades, só para o personagem que tem alguma."""
+        if not self.habilidades.tem:
+            return
+        habilidades = menu.addMenu("Habilidades")
+        motivo = ("ligue \"Habilidades do personagem\" nas configurações" if not self.perms["habilidades"]
+                  else self._por_que_nao())
+        if motivo:
+            habilidades.addAction(f"Agora não: {motivo}").setEnabled(False)
+        elif self.habilidades.ativo:
+            habilidades.addAction("Parar").triggered.connect(lambda: self.habilidades.parar(time.monotonic()))
+        for nome in self.habilidades.tem:
+            acao = habilidades.addAction(NOMES_HABILIDADES[nome])
+            acao.setEnabled(not motivo)
+            acao.triggered.connect(lambda _=False, n=nome: self.menu_habilidade(n))
+
+    def menu_habilidade(self, nome):
+        """Menu: 'Habilidades' (levanta do notebook; no ar ou tombado, espera uns segundos)."""
+        if self._congelado():
+            return
+        now = time.monotonic()
+        self._largar_tudo(now)
+        self.habilidade_pedida = (nome, now + PEDIDO_ESPERA_S)
+
+    def menu_brincar(self, nome):
+        """Menu: 'Brincar' (levanta do notebook; no ar ou tombado, espera uns segundos)."""
+        if self._congelado():
+            return
+        now = time.monotonic()
+        self._largar_tudo(now)
+        self.brincadeira_pedida = (nome, now + PEDIDO_ESPERA_S)
+
+    def _largar_tudo(self, now):
+        """Você pediu outra coisa: vale o último pedido, ele desce se estiver nadando e sai do notebook."""
+        self.brincadeira_pedida = self.habilidade_pedida = None
+        self.habilidades.parar(now)
+        if self.mesa.sentado:
+            self.mesa.levantar_arrancado(now)
+            self.sentou_em = None
+            self.pet_state.at_desk, self.pet_state.desk_top = False, None
+            self.pet_state.para_frente = True
+
     def _menu_de_programas(self, menu):
         """Submenu com os programas que você escolheu nas configurações."""
         programas = menu.addMenu("Abrir programa")
@@ -262,6 +331,11 @@ class InteracaoMixin:
         """Menu: 'Dormir' (baixa a energia: ele cochila em vez de ficar acordado)."""
         if self._congelado():
             return
+        now = time.monotonic()
+        self.brincadeira_pedida = self.habilidade_pedida = None
+        self.habilidades.parar(now)
+        if self.brincadeiras.ativo and self.brincadeiras.atual.nome != "caixa":      # na caixa ele pode dormir
+            self.brincadeiras.encerrar(now)
         self.drives.energy = min(self.drives.energy, 0.1)
 
     def menu_foco(self):
@@ -271,6 +345,8 @@ class InteracaoMixin:
     def menu_mischief(self):
         """Menu: 'Aprontar' (pede uma travessura agora)."""
         self.convite.cancelar(time.monotonic())
+        self.brincadeiras.encerrar(time.monotonic())
+        self.habilidades.parar(time.monotonic())
         self.mischief_ctl.pedir(time.monotonic())
 
     def menu_alternar_notebook(self):
@@ -287,4 +363,6 @@ class InteracaoMixin:
         """Menu: 'Pedir para trabalhar' (ele pode aceitar, ou recusar com frustração)."""
         if not self.mesa.em_pedido:                  # insistir não conta de novo
             self.costumes.aprender("notebook", self.activity, 0.6)
+        self.brincadeiras.encerrar(time.monotonic())
+        self.habilidades.parar(time.monotonic())
         self.mesa.pedir(time.monotonic())
