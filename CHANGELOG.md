@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Ele se frustra com insistência
+
+- Novo sentido na rede, **incômodo**: cutucar muitas vezes seguidas, segurar por muito tempo, arremessar sem parar ou
+  acordar ele gera frustração. Brincar um pouco continua sendo só brincadeira. Passa sozinho, e carinho acalma rápido.
+- O resto da rede de cada personagem e a memória já salva não mudam.
+
 ## Memes da internet
 
 - Novo botão em Configurações: busca memes públicos do Reddit (em português ou de programação) e mostra um por vez para

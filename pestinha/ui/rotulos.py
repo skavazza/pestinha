@@ -36,6 +36,7 @@ CANAIS_SENSORIAIS = {
     "VISITA": "visita no canto",
     "RECEIO": "receio de fugir",
     "RANCOR": "rancor",
+    "INCOMODO": "incômodo",
 }
 
 INTERNEURONIOS = {

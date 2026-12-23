@@ -12,6 +12,15 @@ Os perfis de tempo (teste e normal) ficam em `pestinha/config.py`.
 # Interação com o mouse
 # ---------------------------------------------------------------------------
 COOLDOWN_CUTUCADA = 0.25        # s entre cutucadas que contam
+# Insistência: soma a cada interação e passa sozinha. Acima do que é "livre", incomoda e frustra.
+INSISTENCIA_CUTUCADA = 1.0      # por cutucada
+INSISTENCIA_ARREMESSO = 1.5     # por arremesso
+INSISTENCIA_SEGURAR = 0.5       # por segundo segurando ele
+INSISTENCIA_ACORDAR = 4.0       # acordar ele
+INSISTENCIA_LIVRE = 4.0         # até aqui é só brincadeira
+INSISTENCIA_MAXIMA = 10.0       # incômodo máximo
+INSISTENCIA_TAU = 25.0          # s para passar sozinha
+INSISTENCIA_TAU_CARINHO = 4.0   # s para passar com carinho
 TEMPO_MAX_CUTUCADA_MS = 350     # ms: clique mais longo que isso não é cutucada
 DISTANCIA_INICIO_ARRASTE = 5    # px que o mouse precisa andar para virar arraste
 VELOCIDADE_ARREMESSO = 700      # px/s: soltar mais rápido que isso é arremesso
@@ -145,6 +154,14 @@ ZZZ_PERIODO = 2.4               # s que cada Z leva para subir e sumir
 # nome: (tipo, mínimo, máximo) para números; listas e tuplas têm regra própria
 _LIMITES = {
     "COOLDOWN_CUTUCADA": (float, 0.0, 5.0),
+    "INSISTENCIA_CUTUCADA": (float, 0.0, 10.0),
+    "INSISTENCIA_ARREMESSO": (float, 0.0, 10.0),
+    "INSISTENCIA_SEGURAR": (float, 0.0, 10.0),
+    "INSISTENCIA_ACORDAR": (float, 0.0, 10.0),
+    "INSISTENCIA_LIVRE": (float, 0.0, 9.0),
+    "INSISTENCIA_MAXIMA": (float, 9.5, 100.0),
+    "INSISTENCIA_TAU": (float, 0.5, 3600.0),
+    "INSISTENCIA_TAU_CARINHO": (float, 0.5, 3600.0),
     "TEMPO_MAX_CUTUCADA_MS": (int, 50, 2000),
     "DISTANCIA_INICIO_ARRASTE": (int, 0, 100),
     "VELOCIDADE_ARREMESSO": (float, 100.0, 5000.0),

@@ -39,6 +39,7 @@ class InteracaoMixin:
         self.memory.on_interaction()
         if self.asleep:
             self.sleep.wake(startled=True)
+            self.senses.acordado()
         # a reação NÃO é fixa: mede-se o que a rede fez com a cutucada (ver poke_reflex)
         self.poke_probe = (now + POKE_PROBE, self.brain.motor_activity()["CHEER"])
 
@@ -78,6 +79,7 @@ class InteracaoMixin:
         self.memory.on_interaction()
         if self.asleep:
             self.sleep.wake(startled=True)
+            self.senses.acordado()
 
     def on_thrown(self, speed):
         """Você arremessou o pet: a velocidade vira intensidade do arremesso; ele não aprende com isso na pausa."""

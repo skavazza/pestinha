@@ -95,6 +95,9 @@ se marca **Abrir o Pestinha ao entrar no Windows**. Só uma cópia abre por vez.
 | Rodinha do mouse | Gira |
 | Botão direito | Menu: cutucar, carinho, bolinha, dormir, travessura, trabalhar, notebook, cantinho do castigo, painéis, configurações, esconder, fechar |
 
+Insistir demais (muitas cutucadas seguidas, segurar por muito tempo, arremessar sem parar ou acordar ele) incomoda e o
+deixa frustrado. Passa sozinho em menos de um minuto, e carinho acalma na hora.
+
 ### Pânico
 
 `Ctrl + Alt + Shift + B` desliga tudo na hora, e ele continua desligado até você religar em

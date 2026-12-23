@@ -9,6 +9,16 @@ import math
 import time
 
 from .. import plataforma
+from ..ajustes import (
+    INSISTENCIA_ACORDAR,
+    INSISTENCIA_ARREMESSO,
+    INSISTENCIA_CUTUCADA,
+    INSISTENCIA_LIVRE,
+    INSISTENCIA_MAXIMA,
+    INSISTENCIA_SEGURAR,
+    INSISTENCIA_TAU,
+    INSISTENCIA_TAU_CARINHO,
+)
 from ..mathutil import clamp
 
 # Nomes sem ".exe" e em minúsculo: vale para Windows, macOS e Linux (ver detect_activity)
@@ -179,6 +189,7 @@ class ComputerSenses:
         self.drag = 0.0
         self.dragging = False
         self.caress = 0.0
+        self.insistencia = 0.0                    # quanto você insistiu há pouco (ver incomodar)
         self.last = time.monotonic()
 
     def kick(self, channel, amount):
@@ -196,6 +207,18 @@ class ComputerSenses:
     def poke(self):
         """Pulso de cutucada."""
         self.kick("POKE", 0.8)
+        self.incomodar(INSISTENCIA_CUTUCADA)
+
+    def incomodar(self, quanto):
+        """
+        Soma insistência. Pouca não incomoda (até INSISTENCIA_LIVRE); a partir daí o canal INCOMODO sobe, e a
+        rede decide o quanto isso frustra. Passa sozinha, e carinho faz passar bem mais rápido.
+        """
+        self.insistencia = min(INSISTENCIA_MAXIMA, self.insistencia + quanto)
+
+    def acordado(self):
+        """Você acordou ele: incomoda um pouco já na primeira vez."""
+        self.incomodar(INSISTENCIA_ACORDAR)
 
     def set_dragging(self, dragging):
         """Marca se você está arrastando o pet agora."""
@@ -208,6 +231,7 @@ class ComputerSenses:
     def thrown(self, strength):
         """strength 0..1 (velocidade do arremesso)."""
         self.kick("THROW", 0.4 + 0.5 * strength)
+        self.incomodar(INSISTENCIA_ARREMESSO)
 
     def impact(self, strength):
         """strength 0..1 (velocidade da batida); a irritação acumula entre batidas."""
@@ -238,11 +262,16 @@ class ComputerSenses:
         caress_now = 1.0 if caressing else 0.0
         self.caress += (caress_now - self.caress) * (1.0 - math.exp(-dt / 0.8))
 
+        if self.dragging:
+            self.incomodar(INSISTENCIA_SEGURAR * dt)
+        self.insistencia *= math.exp(-dt / (INSISTENCIA_TAU_CARINHO if caressing else INSISTENCIA_TAU))
+
         intensities = dict(self.level)
         intensities.update(self.pulse)
         intensities["TYPING"] = self.typing
         intensities["DRAG"] = self.drag
         intensities["CARESS"] = self.caress
+        intensities["INCOMODO"] = clamp((self.insistencia - INSISTENCIA_LIVRE) / (INSISTENCIA_MAXIMA - INSISTENCIA_LIVRE))
         intensities["SILENCE"] = clamp((idle_seconds - 5.0) / 60.0)
         intensities.update(drives)
         return intensities

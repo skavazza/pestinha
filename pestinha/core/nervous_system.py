@@ -84,7 +84,12 @@ SENSORY_SPEC = {
     "VISITA":  (6,  60.0, 0.0,        1.0),   # você está perto dele enquanto ele está preso
     "RECEIO":  (6,  40.0, 0.0,        1.0),   # interno: fugas que deram errado (devolvido ao canto)
     "RANCOR":  (6,  40.0, 0.0,        1.0),   # interno: tempo de castigo acumulado, decai devagar
+    "INCOMODO": (6,  60.0, 0.0,        1.0),   # você insistiu: cutucadas, arremessos ou segurar demais, ou acordou ele
 }
+
+# Sentidos criados depois que os personagens já existiam. Ficam no fim de SENSORY_SPEC e têm sorteio próprio:
+# no sorteio principal, mudariam todas as conexões, e cada pet viraria outro "indivíduo".
+SENTIDOS_NOVOS = {"INCOMODO"}
 
 # ============================================================
 # APRENDIZADO POR CARINHO (regra de três fatores)
@@ -192,6 +197,8 @@ CONNECTIONS = [
     ("IMPACT",  "ALERT",   0.10, 0.6),
     ("IMPACT",  "FRUSTRATION", 0.06, 0.6),
     ("IMPACT",  "GLOOM",   0.02, 0.6),
+    ("INCOMODO", "FRUSTRATION", 0.12, 0.6),  # insistência: a graça acaba
+    ("INCOMODO", "ALERT",  0.03, 0.6),
     ("BOREDOM", "CURIOUS", 0.12, 0.6),
     ("BOREDOM", "PLAYFUL", 0.09, 0.6),
 
@@ -420,7 +427,10 @@ class LIFBrain(Brain):
             sl = slice(p["start"], p["start"] + p["n"])
             s_rate[sl], s_d[sl], s_tau_rec[sl] = rate, d, rec
 
-        tau_m *= rng.uniform(0.9, 1.1, self.N)       # heterogeneidade
+        n_novos = sum(SENSORY_SPEC[c][0] for c in SENTIDOS_NOVOS)
+        antigos = np.r_[0:self.Ns - n_novos, self.Ns:self.N]
+        tau_m[antigos] *= rng.uniform(0.9, 1.1, len(antigos))       # heterogeneidade
+        rng_novos = np.random.default_rng(self.seed + 2)
 
         Ns = self.Ns
         self.decay = np.exp(-1.0 / tau_m[Ns:])
@@ -439,8 +449,9 @@ class LIFBrain(Brain):
         def connect(pre, post, weight, density):
             """Liga dois pools com peso e densidade; o peso de cada ligação varia um pouco (lognormal, média 1)."""
             a, b = self.pool(pre), self.pool(post)
-            mask = rng.random((a["n"], b["n"])) < density
-            strength = rng.lognormal(0.0, 0.25, (a["n"], b["n"]))
+            sorteio = rng_novos if pre in SENTIDOS_NOVOS else rng
+            mask = sorteio.random((a["n"], b["n"])) < density
+            strength = sorteio.lognormal(0.0, 0.25, (a["n"], b["n"]))
             strength /= np.exp(0.25 ** 2 / 2)         # média 1
             block = weight * strength * mask
             W[a["start"]:a["start"] + a["n"], b["start"]:b["start"] + b["n"]] += block
