@@ -8,7 +8,7 @@ Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neura
 
 | Arquivo | O que faz |
 |---|---|
-| `anotacoes.py` | A janela das notas rápidas: escrever, copiar e apagar. |
+| `anotacoes.py` | A janela das notas rápidas: escrever, copiar, apagar e escolher quais o pet pode ler. |
 | `busca_memes.py` | A janela em que você busca memes na internet e escolhe quais o pet pode trazer. |
 | `conversa.py` | A janela para falar com o pet e ensinar palavras a ele. |
 | `estilo.py` | O visual comum das janelas: cores, peças de desenho dos painéis e folha de estilo das configurações. |

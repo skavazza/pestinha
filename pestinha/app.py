@@ -80,6 +80,7 @@ from .log import log
 from .mind.castigo_ctl import LIMIAR_PERDAO_HZ, CastigoController
 from .mind.convite import ConviteController
 from .mind.falas_ctl import FalasController
+from .mind.notas_ctl import PREFIXO, NotasController
 from .mind.ouvido import Ouvido
 from .mind.festa import FestaController
 from .mind.lembretes_ctl import LembretesController
@@ -194,7 +195,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.mischief.dismissed.connect(self.on_dismissed)
         self.falas = FalasController(self.nome, pet_def["fala"], self.conteudo, self.pet_paths.falas_ia)
         self.mischief.fala_da_ia = lambda tipo, emocao: (
-            self.falas.falar(tipo, self.activity, emocao, self.falas.hora()) if self.perms["falas_ia"] else None)
+            (self.notas.falar(emocao) or self.falas.falar(tipo, self.activity, emocao, self.falas.hora()))
+            if self.perms["falas_ia"] else None)
         self.mischief.tem_fala_de_trabalho = lambda: (
             self.perms["falas_ia"] and self.activity == "PROGRAMMING" and self.falas.tem_de_trabalho())
         self.behavior = Behavior(self.pet.body, self.pet_state, self.mischief)
@@ -228,6 +230,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.proxima_bateria = 0.0
         self.sentou_em = None           # quando sentou, até contar como tempo em paz
         self.anotacoes = Anotacoes(self.paths.anotacoes)
+        self.notas = self.falas.notas = NotasController(self.anotacoes, self.lembretes, self.mischief)
         self.floats = FloatManager(self)
         self.mischief_ctl.postit_weight = Play(self.play_weights).weight("postit")
         self.festa = FestaController(self.debugging)
@@ -484,6 +487,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self._entender_frase()
         if caressing and not self.asleep:
             self.palavras.aconteceu("carinho")
+            self.notas.carinho(now)
         sonho = self.sonhos.tick(dt, self.asleep, self.prof["sonho_espera"], self.prof["sonho_cena"])
         if sonho:
             self.agiu("Sonhou", causa=sonhou(*sonho))
@@ -645,13 +649,18 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         ocupado = not fixo and bool(body.held or not body.grounded or not body.upright()
                                        or (self.behavior.mission and not self.convite.ativo))   # o aviso passa na frente
         antes = self.behavior.mission
+        self.notas.tick(time.time(), pode=(
+            self.pet.isVisible() and not self.paused and not self.fullscreen and self.idle_seconds < PERTO_ATE_S
+            and not self.lembretes.focando(time.time())))
         self.lembretes.tick(
             time.time(), visivel=self.pet.isVisible(), tela_cheia=self.fullscreen,
             pode_levar=not fixo and not ocupado, ocupado=ocupado, ocioso=self.idle_seconds,
             bounds=self.bounds(), cursor=cursor_pos(), now=time.monotonic())
         depois = self.behavior.mission
         if depois is not antes and depois and depois[0] == "deliver" and depois[1].aviso is not None:
-            self.agiu("Trouxe um aviso", causa="você pediu")
+            cobranca = depois[1].aviso.startswith(PREFIXO)
+            self.agiu("Cobrou uma tarefa" if cobranca else "Trouxe um aviso",
+                      causa="você liberou a anotação" if cobranca else "você pediu")
 
     def frame(self):
         """Um quadro da tela: move o corpo pela física e atualiza a animação do pet."""

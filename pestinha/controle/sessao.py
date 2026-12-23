@@ -136,7 +136,9 @@ class SessaoMixin:
     def open_anotacoes(self):
         """Abre as anotações rápidas (ou traz para frente se já estiverem abertas)."""
         if not (self.janela_anotacoes and self.janela_anotacoes.isVisible()):
-            self.janela_anotacoes = JanelaAnotacoes(self.anotacoes)
+            self.janela_anotacoes = JanelaAnotacoes(
+                self.anotacoes, self.notas.sincronizar, self.lembretes.agenda.adicionar,
+                lambda: all(self.perms[p] for p in ("falas_ia", "travessuras", "bilhetes")))
             self.janela_anotacoes.show()
         self.janela_anotacoes.raise_()
         self.janela_anotacoes.activateWindow()

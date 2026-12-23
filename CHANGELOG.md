@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## Ele lê as anotações que você liberar
+
+- Cada anotação ganhou a caixa **O pet pode ler**, desligada por padrão. As que você já tinha continuam privadas.
+- **Comenta em post-its:** com "estou aprendendo violão", ele pode trazer "e o violão, já tem música nova?". Precisa das
+  Falas com IA local. Carinho logo depois faz o assunto voltar mais; fechar depressa, menos.
+- **Cobra tarefas:** "terminar o relatório" vira cobrança a cada 45 minutos, cada vez mais brava, até você clicar em
+  **Feito**. Não cobra no foco, em tela cheia nem com você longe.
+- **Apagou, esqueceu:** apagar a nota ou desligar a caixa apaga as falas e tira da tela os post-its dela.
+- **Criar lembrete:** ao guardar "dentista amanhã às 15h", a janela oferece o lembrete, que chega num post-it.
+
 ## Ele entende frases (IA local, desligado por padrão)
 
 - Com **Entender frases com IA local** ligado, a frase que você escreve em **Falar com ele...** é lida por uma IA neste

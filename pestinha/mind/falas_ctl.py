@@ -15,7 +15,8 @@ import psutil
 
 from .. import config
 from ..ajustes import CHANCE_FALA_IA, VOLTA_RECENTE_S
-from ..core.falas import MAX_POR_SITUACAO, Estoque, montar_pedido, situacao
+from ..core.falas import (FORMATO_NOTA, MAX_POR_SITUACAO, Estoque, filtrar, montar_pedido, montar_pedido_nota,
+                          situacao)
 from ..log import log
 from .ia_local import Cancelado, OllamaLocal
 
@@ -32,6 +33,7 @@ class FalasController:
         self.escritas = config.Notes(conteudo.notes)
         self.tristes = config.Notes(conteudo.notes_sad)
         self.nova_ia = nova_ia
+        self.notas = None               # NotasController, ligado pelo app
         self._ia = None                 # o pedido em andamento
         self._tarefa = None
         self._resultado = None          # (situação, frases ou erro): a outra thread só escreve aqui
@@ -51,6 +53,11 @@ class FalasController:
             return
         if not permitido or ocioso < espera or now < self._proximo or self.na_bateria():
             return
+        nota = self.notas.sem_fala() if self.notas else None
+        if nota:                                         # as notas que você liberou passam na frente
+            self._proximo = now + intervalo
+            self._rodar(nota, montar_pedido_nota(self.nome, self.jeito, nota[1]), FORMATO_NOTA)
+            return
         alvo = self.estoque.mais_vazia()
         if self.estoque.quantas(alvo) >= min(MINIMO, MAX_POR_SITUACAO):
             return
@@ -61,13 +68,16 @@ class FalasController:
         notas = self.tristes if alvo == "triste" else self.escritas
         notas.has_lines()                               # relê se mudou
         exemplos = random.sample(notas.lines, min(EXEMPLOS, len(notas.lines)))
-        pedido = montar_pedido(self.nome, self.jeito, alvo, exemplos)
+        self._rodar(alvo, montar_pedido(self.nome, self.jeito, alvo, exemplos))
+
+    def _rodar(self, alvo, *pedido):
+        """Pede à IA em outra thread. `alvo`: a situação ou, para uma nota, (id, texto)."""
         ia = self._ia = self.nova_ia()
         self._resultado = None
 
         def rodar():
             try:
-                self._resultado = (alvo, ia.gerar(pedido))
+                self._resultado = (alvo, ia.gerar(*pedido))
             except Exception as erro:                    # nada da IA pode derrubar o pet
                 self._resultado = (alvo, erro)
 
@@ -82,6 +92,9 @@ class FalasController:
             self._proximo = float("-inf")                # tenta de novo na próxima pausa sua
         elif isinstance(frases, Exception):
             self._avisar(f"sem falas novas: {frases}")
+        elif permitido and isinstance(alvo, tuple):
+            entraram = self.notas.guardar(alvo[0], filtrar(frases, [alvo[1], *self.notas.faladas]))
+            self._avisar(f"nota: {entraram} de {len(frases)} falas aproveitadas")      # nunca a nota no log
         elif permitido:
             escritas = self.escritas.lines + self.tristes.lines
             maiusculas = sum(l.isupper() for l in self.escritas.lines) * 2 > len(self.escritas.lines)

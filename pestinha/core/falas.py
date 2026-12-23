@@ -5,6 +5,7 @@ Só regras e arquivo: quem conversa com a IA é mind/ia_local.py, e quando, mind
 pequeno erra bastante, então nada vai para um post-it sem passar por `filtrar`.
 """
 
+import json
 import random
 import re
 import unicodedata
@@ -22,11 +23,22 @@ SITUACOES = {
     "triste": "você está triste e com saudade de companhia",
 }
 POR_LOTE = 6
+FORMATO_NOTA = {"type": "object", "required": ["frases"], "properties": {
+    "frases": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 3}}}
 MAX_POR_SITUACAO = 18
 MAX_USADAS = 60                 # as últimas que já apareceram, para não repetir
 MIN_LETRAS, MAX_LETRAS = 12, 70
 PARECIDA = 0.8                  # acima disso, é a mesma frase com outra roupa
 USADAS = "ja_usadas"
+
+EXEMPLOS_NOTA = (
+    ("estou aprendendo violão", ["e o violão, já tem música nova?", "qual foi o último acorde que você aprendeu?",
+                                 "toca um violão para mim depois?"]),
+    ("minha avó está no hospital", ["como está a sua avó hoje?", "torcendo pela sua avó daqui da tela.",
+                                    "já deu um abraço na sua avó? leva o meu junto."]),
+    ("montar a estante da sala", ["a estante da sala já saiu da caixa?", "sobrou parafuso na estante? sempre sobra.",
+                                  "o que vai primeiro na estante nova?"]),
+)
 
 _MARCADOR = re.compile(r"^\s*(?:\d+\s*[.)]|[-*•])\s+")
 _PROIBIDO = re.compile(r"https?:|www\.|\.com\b|@|r\$|\bpix\b|[\[\]{}<>#\\]", re.I)
@@ -59,6 +71,21 @@ def montar_pedido(nome, jeito, situacao_, exemplos):
               f"\n\nSituação: {SITUACOES[situacao_]}. "
               f"Escreva {POR_LOTE} post-its novos para esta situação, cada um com uma ideia diferente.")
     return [{"role": "system", "content": regras}, {"role": "user", "content": pedido}]
+
+
+def montar_pedido_nota(nome, jeito, nota):
+    """As mensagens para comentar uma anotação que a pessoa liberou. Leva o personagem e a nota, mais nada."""
+    regras = (f"Você é {nome}, um bichinho que mora na tela do computador de alguém. {jeito} "
+              "A pessoa liberou uma anotação dela para você ler. Escreva post-its curtos para ela sobre o assunto: uma "
+              f"pergunta curiosa, um incentivo ou uma brincadeira leve. Cada um é uma frase completa, em português do "
+              f"Brasil, com no máximo {MAX_LETRAS - 15} caracteres, falando com a pessoa como \"você\". Cite o assunto da "
+              "nota. Prefira perguntas simples. Se o assunto for triste ou de saúde, só carinho, sem piada. "
+              "Não invente fatos, não copie a nota inteira, não ofenda, sem inglês, emoji nem hashtag.")
+    mensagens = [{"role": "system", "content": regras}]
+    for exemplo, frases in EXEMPLOS_NOTA:
+        mensagens += [{"role": "user", "content": f"Anotação: {exemplo}"},
+                      {"role": "assistant", "content": json.dumps({"frases": frases}, ensure_ascii=False)}]
+    return [*mensagens, {"role": "user", "content": f"Anotação: {nota}"}]
 
 
 def _chave(frase):

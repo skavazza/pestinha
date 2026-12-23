@@ -44,7 +44,8 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Convite para brincar** | Entediado, ele traz a bolinha até perto do cursor e espera. Jogou, ele busca; ignorou, ele desiste sem se frustrar. Nunca durante o foco. |
 | **Notebook** | Quando você trabalha (VS Code, Visual Studio, PyCharm, Claude, Codex), ele pode sentar atrás do notebook e trabalhar junto. Você também pode pedir; ele decide se quer. |
 | **Lembretes e foco** | Traz um post-it azul na hora que você marcou. Na sessão de foco (25 ou 50 minutos), não apronta e tenta trabalhar junto. |
-| **Ações úteis** | Anotações rápidas, atalhos para os seus programas e aviso opcional de bateria fraca. |
+| **Lê as suas anotações** | Só as que você liberar: comenta o assunto em post-its e cobra as tarefas até você marcar Feito. |
+| **Ações úteis** | Anotações rápidas, com lembrete quando houver data, atalhos para os seus programas e aviso opcional de bateria fraca. |
 | **Aprende a hora certa** | Descobre com o uso em que situações você gosta que ele chame, apronte ou trabalhe junto. |
 | **Sonha** | Dormindo, revive o que aconteceu e fixa o que se repetiu. O tema aparece numa nuvem de pensamento. |
 | **Tem humor** | Um dia bom o deixa mais animado por horas; um dia ruim, mais quieto. Passa sozinho, e dormir ajuda. |

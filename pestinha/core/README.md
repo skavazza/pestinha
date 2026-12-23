@@ -12,6 +12,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `atalhos.py` | Os programas que a pessoa escolheu para abrir pelo menu do pet. |
 | `conditioning.py` | Ele aprende a reagir ANTES do que costuma acontecer com ele. |
 | `costumes.py` | Em que situações vale a pena chamar você, aprontar ou sentar para trabalhar. |
+| `datas.py` | Acha dia e hora num texto em português: "dentista amanhã às 15h" vira ("dentista", quando). |
 | `emotion.py` | Da atividade dos neurônios motores para UMA emoção. |
 | `episodic.py` | O que aconteceu de verdade, e o que fazer da próxima vez. |
 | `falas.py` | As frases escritas pela IA local: que situação é esta, o que se pede, o que se aceita e onde ficam. |

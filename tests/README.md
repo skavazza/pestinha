@@ -61,6 +61,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_migracao.py` | Etapa 1 do multipet: memória por pet (memory/pets/<pet>/) e a migração da versão antiga. |
 | `test_monitor.py` | Monitor neural e painel de protesto: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado. |
 | `test_motivos.py` | O porquê de cada ação: o motivo vem das ligações da rede, e o monitor mostra a última ação com ele. |
+| `test_notas.py` | Anotações que o pet pode ler: só as liberadas, comentário, cobrança, esquecimento e a oferta de lembrete. |
 | `test_nucleo.py` | Testes dos módulos puros: nada de Qt, nada de Windows. |
 | `test_paineis.py` | Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela. |
 | `test_palavras.py` | Palavras: a rede associa o que ouviu ao que aconteceu, sem guardar frases nem números. |

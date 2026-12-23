@@ -10,7 +10,8 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 
 ## Regras que não mudam
 
-- Nunca move nem clica o cursor, nunca rouba o foco, nunca culpa ou pressiona a pessoa.
+- Nunca move nem clica o cursor, nunca rouba o foco, nunca culpa ou pressiona a pessoa. Única exceção, pedida pelo dono do
+  projeto: cobrar tarefas de notas que a pessoa liberou (`mind/notas_ctl.py`).
 - Só lê nome do programa, ocioso, posição do cursor, geometria das janelas e bateria. Nunca título nem conteúdo.
 - Nada vai para a internet sozinho (só a busca de memes, com clique). Programas só abrem com clique da pessoa.
 - Camadas: `core < sense < body < world < mind < ui < controle < app`. `core/` é puro, sem Qt.
@@ -40,6 +41,8 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | Andar, pular, girar | `body/behavior.py`, `core/physics.py` | `test_giro_antecipacao` |
 | Desenho | `body/pet.py`, `body/desenho_rosto.py`, `body/desenho_polvo.py` (Kraken) | `test_kraken` |
 | Lembretes, foco, pausas, bateria | `core/lembretes.py`, `mind/lembretes_ctl.py`, `ui/lembretes.py` | `test_lembretes`, `test_acoes_uteis` |
+| Notas que o pet lê, cobrança | `core/anotacoes.py`, `mind/notas_ctl.py`, `ui/anotacoes.py` | `test_notas` |
+| Data no texto ("amanhã às 15h") | `core/datas.py` | `test_notas` |
 | Anotações e atalhos de programas | `core/anotacoes.py`, `core/atalhos.py`, `ui/anotacoes.py` | `test_acoes_uteis` |
 | Falas com IA local (Ollama) | `core/falas.py`, `mind/ia_local.py`, `mind/falas_ctl.py` | `test_falas_ia` |
 | Busca de memes | `mind/memes_web.py`, `ui/busca_memes.py` | `test_memes_web` |
@@ -120,8 +123,7 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
   perde 5%.
 - Medido com 100 palavras: 100% de acerto e 5% das nunca ouvidas despertam algo por engano (com 2048 neurônios, 40%; com
   160, todas). Três repetições já movem o corpo (uns 10 a 19 Hz). Ouvir custa uns 2 ms a mais por ciclo de 100 ms.
-- Só ouve o que a pessoa escreve em "Falar com ele...". **As anotações continuam privadas**; se um dia ele as ler, é nota
-  por nota, desligado por padrão.
+- Só ouve o que a pessoa escreve em "Falar com ele...". As anotações não passam por aqui.
 
 ### Frases (`core/frases.py`, `mind/ouvido.py`)
 
@@ -132,6 +134,14 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Medido com qwen2.5:3b (`ferramentas/medir_frases.py`): 46 de 50, e 23 de 24 frases inéditas. Primeira resposta de 9 a
   23 s, depois 1,6 s. Mudou a instrução ou os exemplos: meça de novo, com frases que não estejam nos exemplos.
 - O modelo fica 60 s na memória. Já carregado (`/api/ps`), a conta de memória livre não vale: ele mesmo a ocupa.
+
+### Notas que o pet lê (`mind/notas_ctl.py`)
+
+- Só por `anotacoes.legiveis()`. Tudo o que ele cria mora dentro da `Nota`, então apagar ou proibir apaga junto. Quem muda
+  uma nota pela janela chama `sincronizar`, que recolhe os post-its. **O texto da nota nunca vai para o log.**
+- Comentário: 3 falas por nota, no mesmo horário das outras falas da IA (longe do teclado, na tomada), com prioridade.
+- Cobrança: sem IA, uma por vez, a cada `COBRANCA_INTERVALO_S`, pelo canal dos lembretes (`avisar`, chave `nota:<id>`).
+- Medido com qwen2.5:3b em 6 notas: 17 de 18 falas passam no filtro e quase todas fazem sentido; assunto triste sai pior.
 
 ## Comandos
 

@@ -100,6 +100,7 @@ As decisões de comportamento saem dos motores de decisão da rede (tabela em
 | Humor | `core/humor.py` | Estado de fundo que dura horas e vira ganhos leves na rede, junto com a personalidade |
 | Horários | `core/rotina.py` | Opcional: em que horas a pessoa costuma estar por perto (vale para todos os pets) |
 | Palavras | `core/palavras.py` | Neurônios à parte, ligados à rede, que associam cada palavra ao que veio depois dela |
+| Notas liberadas | `core/anotacoes.py`, `mind/notas_ctl.py`, `core/datas.py` | Comentários e cobranças das notas com "O pet pode ler"; data no texto vira oferta de lembrete |
 | Frases | `core/frases.py`, `mind/ouvido.py` | Regras de negação e pedidos; a IA local (opcional) devolve só o sentimento da frase |
 | Cantinho | `mind/castigo_ctl.py` | Fugas que deram certo (memória de fuga) ou errado (receio) e rancor |
 
@@ -154,7 +155,7 @@ Toda leitura e escrita passa por `store.py`:
 - Ele nunca tira o foco da janela que você está usando.
 - Fechar, dispensar, pausar e o pânico sempre funcionam.
 - Nada de ler conteúdo ou título de janela.
-- Nada de culpar, pressionar ou bloquear a pessoa para ela usar mais o app.
+- Nada de culpar, pressionar ou bloquear a pessoa para ela usar mais o app. A cobrança de tarefas é só das notas que ela liberou.
 
 ## Como a decisão funciona
 

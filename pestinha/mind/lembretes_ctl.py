@@ -18,7 +18,7 @@ TEXTO_PAUSA = "Um gole de água e um descanso para os olhos?"
 
 @dataclass(frozen=True)
 class Aviso:
-    """O que vai no post-it. `chave` é o id do lembrete, "foco", "pausa" ou "bateria"."""
+    """O que vai no post-it. `chave` é o id do lembrete, "foco", "pausa", "bateria" ou "nota:<id>" (cobrança)."""
     chave: str
     titulo: str
     texto: str
@@ -76,6 +76,15 @@ class LembretesController:
         elif leitura[0] <= BATERIA_FRACA and not self.avisou_bateria:
             self.avisou_bateria = True
             self.extras["bateria"] = Aviso("bateria", "Bateria", f"{leitura[0]:.0f}% de bateria. Hora da tomada?", agora)
+
+    def avisar(self, chave, titulo, texto, agora):
+        """Um aviso de outra parte do pet (as cobranças de notas_ctl.py)."""
+        self.extras[chave] = Aviso(chave, titulo, texto, agora)
+
+    def retirar(self, chave):
+        """Desiste de um aviso que não vale mais, e o tira da tela."""
+        self.extras.pop(chave, None)
+        self._recolher(chave)
 
     def visto(self, thing):
         """A pessoa clicou no post-it: o aviso está dado."""
@@ -148,7 +157,7 @@ class LembretesController:
 
     def _notificar(self, aviso, tela_cheia):
         """Uma notificação por aviso. Em tela cheia (pode ser uma apresentação), sem mostrar o texto."""
-        if aviso.chave in self.notificados or (tela_cheia and aviso.chave == "pausa"):
+        if aviso.chave in self.notificados or (tela_cheia and aviso.chave.startswith(("pausa", "nota:"))):
             return                              # água e descanso podem esperar o filme acabar
         self.notificados.add(aviso.chave)
         self.notificar(aviso.titulo, "O post-it aparece quando você sair da tela cheia."

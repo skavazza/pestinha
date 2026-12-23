@@ -16,6 +16,7 @@ from ..core.atalhos import Atalhos
 from ..core.frases import analisar
 from ..mind.motivos import entendeu, ouviu
 from ..ajustes import (
+    DISPENSA_RAPIDA,
     INSATISFACAO_NOTEBOOK,
     COOLDOWN_CUTUCADA as POKE_COOLDOWN,
     ESPERA_MEDIDA_CUTUCADA as POKE_PROBE,
@@ -107,6 +108,7 @@ class InteracaoMixin:
             return
         if self._congelado():
             return                                   # o objeto some, mas não vira aprendizado na pausa
+        self.notas.dispensou(thing, elapsed < DISPENSA_RAPIDA)
         self.humor.aconteceu("dispensa")
         self.palavras.aconteceu("dispensa")
         self.mischief_ctl.on_dismissed(thing, elapsed, self.prof, time.monotonic())

@@ -83,9 +83,9 @@ class OllamaLocal:
         """Interrompe em instantes, mesmo esperando resposta: ao perder a conexão, o Ollama para de gerar."""
         self._cancelado = True
 
-    def gerar(self, pedido):
+    def gerar(self, pedido, formato=FORMATO):
         """Devolve as frases (ainda sem filtro). Levanta SemIA ou Cancelado."""
-        dados = self.conversar(pedido, FORMATO, {"num_ctx": 1024, "num_predict": 260, "temperature": 0.8})
+        dados = self.conversar(pedido, formato, {"num_ctx": 1536, "num_predict": 260, "temperature": 0.8})
         frases = dados.get("frases") if isinstance(dados, dict) else None
         if not isinstance(frases, list):
             raise SemIA("a resposta não é uma lista de frases")

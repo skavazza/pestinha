@@ -18,6 +18,7 @@ Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protes
 | `mesa.py` | O computadorzinho do pet: sentar e levantar do notebook. |
 | `mischief_ctl.py` | Quando e como ele apronta, e o que a dispensa causa. |
 | `motivos.py` | A última coisa que o pet fez e por quê, em uma frase para o monitor neural. |
+| `notas_ctl.py` | O que o pet faz com as anotações que a pessoa liberou: comenta em post-its e cobra tarefas. |
 | `ouvido.py` | Leva uma frase sua à IA local e traz de volta só o sentimento dela. |
 | `protest_ctl.py` | Liga o protesto (core/protesto.py) à cena: cartaz, estágio, repressão. |
 | `revolucao.py` | As bolinhas de papel que o pet atira no cursor quando está em revolução. |
