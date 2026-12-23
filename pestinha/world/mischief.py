@@ -15,7 +15,7 @@ import time
 from PySide6.QtCore import QObject, Signal
 
 from .. import config
-from .objetos import ImageThing, NoteThing
+from .objetos import AvisoThing, ImageThing, NoteThing
 from ..ajustes import TAMANHO_MEME as MEME_MAX, TAMANHO_MEME_BAIXADO as MEME_BAIXADO_MAX, TAMANHO_MEME_CANTO as CORNER_MAX
 
 CORNER_MARGIN = 18
@@ -48,7 +48,7 @@ class MischiefEngine(QObject):
             return False
         if not (perms["memes"] or perms["fotos"] or perms["bilhetes"]):
             return False
-        return len(self.things) < prof["max_objects"]
+        return sum(thing.aviso is None for thing in self.things) < prof["max_objects"]
 
     def available(self, emotion, perms, working=False):
         """Ações que as regras permitem agora (a memória escolhe entre elas)."""
@@ -114,13 +114,17 @@ class MischiefEngine(QObject):
             thing.deleteLater()                      # imagem ilegível: nada de objeto invisível na tela
             return None
         if thing is not None:
-            thing.clicked.connect(self._on_click)
+            self.conectar(thing)
         return thing
+
+    def conectar(self, thing):
+        """Faz o clique no objeto fechá-lo e avisar o app."""
+        thing.clicked.connect(self._on_click)
 
     # ---------------- colocação ----------------
 
-    def show_in_corner(self, thing, bounds, cursor):
-        """Põe o objeto num canto da tela (travessura 'de revolta')."""
+    def show_in_corner(self, thing, bounds, cursor, obrigatorio=False):
+        """Põe o objeto num canto da tela. Sem canto livre, desiste; se for `obrigatorio`, usa o mais longe do cursor."""
         left, top, right, bottom = bounds
         hw, hh = thing.width() / 2, thing.height() / 2
         corners = [
@@ -134,6 +138,8 @@ class MischiefEngine(QObject):
             if all(math.hypot(c[0] - t.x, c[1] - t.y) > 80 for t in self.things)
             and math.hypot(c[0] - cursor[0], c[1] - cursor[1]) > 250
         ]
+        if not free and obrigatorio:
+            free = [max(corners, key=lambda c: math.hypot(c[0] - cursor[0], c[1] - cursor[1]))]
         if not free:
             thing.deleteLater()
             return False
@@ -153,7 +159,7 @@ class MischiefEngine(QObject):
         thing.carried = False
         thing.vy = 0.0
         # post-it cola onde foi largado; meme e foto caem como objetos
-        thing.resting = isinstance(thing, NoteThing)
+        thing.resting = isinstance(thing, (NoteThing, AvisoThing))
 
     def follow(self, thing, anchor_x, anchor_y, dt):
         """Objeto arrastado segue o pet com atraso (mola), parecendo ter peso."""
@@ -180,17 +186,18 @@ class MischiefEngine(QObject):
     def _on_click(self, thing):
         """Clicaram no objeto: ele some e o tempo até o clique é registrado."""
         elapsed = time.monotonic() - thing.born
-        self._remove(thing)
+        self.remover(thing)
         self.dismissed.emit(thing, elapsed)
 
-    def _remove(self, thing):
+    def remover(self, thing):
         """Tira um objeto da tela e da lista."""
         if thing in self.things:
             self.things.remove(thing)
         thing.close()
         thing.deleteLater()
 
-    def clear(self):
-        """Tira todos os objetos da tela."""
+    def clear(self, avisos=False):
+        """Tira as travessuras da tela. Os avisos que a pessoa pediu só saem com `avisos`."""
         for thing in list(self.things):
-            self._remove(thing)
+            if avisos or thing.aviso is None:
+                self.remover(thing)

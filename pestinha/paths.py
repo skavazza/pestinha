@@ -238,6 +238,11 @@ class Paths:
         return self.memory / "permissions.json"
 
     @property
+    def lembretes(self):
+        """Seus lembretes, a sessão de foco e o intervalo dos avisos de pausa (valem para todos os pets)."""
+        return self.memory / "lembretes.json"
+
+    @property
     def timeline(self):
         """Sua rotina, um minuto por linha (só com 'Aprender minha rotina' ligado)."""
         return self.memory / "timeline.csv"

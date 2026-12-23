@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## Lembretes e foco
+
+- **Lembretes:** em "Lembretes e foco..." (menu do botão direito ou bandeja), você escreve o texto e escolhe daqui a quanto
+  tempo ou a que horas. O pet traz um post-it azul, que fica até você clicar. Se ele não estiver na tela, sai uma
+  notificação; em tela cheia, sem mostrar o texto.
+- **Sessão de foco** de 25 ou 50 minutos: ele não faz travessuras, tenta trabalhar junto no notebook e avisa no fim.
+- **Água e descanso para os olhos:** aviso opcional, desligado por padrão, no intervalo que você escolher.
+- Só avisa do que você pediu. Fechar um aviso não frustra o pet, e "Limpar travessuras" não leva os lembretes.
+
 ## Ele se frustra com insistência
 
 - Novo sentido na rede, **incômodo**: cutucar muitas vezes seguidas, segurar por muito tempo, arremessar sem parar ou

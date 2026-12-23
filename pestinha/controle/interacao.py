@@ -19,6 +19,8 @@ from ..ajustes import (
     RESPOSTA_MINIMA as POKE_MIN_RESPONSE,
 )
 
+FOCO_DO_MENU_MIN = 25
+
 
 class InteracaoMixin:
     """Ações do usuário sobre o pet: cutucar, arrastar, arremessar, dispensar travessuras e o menu do botão direito. Vira atributo de PestinhaApp."""
@@ -94,6 +96,9 @@ class InteracaoMixin:
 
     def on_dismissed(self, thing, elapsed):
         """Você dispensou uma travessura: ela some, e o tempo até você fechar vira aprendizado (fechar rápido é pior)."""
+        if thing.aviso is not None:
+            self.lembretes.visto(thing)              # um aviso que você pediu: fechar não é dispensar o pet
+            return
         if self._congelado():
             return                                   # o objeto some, mas não vira aprendizado na pausa
         self.mischief_ctl.on_dismissed(thing, elapsed, self.prof, time.monotonic())
@@ -128,7 +133,14 @@ class InteracaoMixin:
         item("Pedir para trabalhar", self.menu_pedir_trabalho)
         item("Mostrar o notebook" if self.mesa.escondido else "Esconder o notebook",
              self.menu_alternar_notebook)
-        item("Fazer uma travessura agora", self.menu_mischief, perms["travessuras"])
+        focando = self.lembretes.focando(time.time())
+        item("Fazer uma travessura agora", self.menu_mischief, perms["travessuras"] and not focando)
+        menu.addSeparator()
+        item("Lembretes e foco...", self.open_lembretes)
+        if focando:
+            item("Encerrar o foco", self.lembretes.agenda.encerrar_foco)
+        else:
+            item(f"Foco de {FOCO_DO_MENU_MIN} minutos", self.menu_foco)
         menu.addSeparator()
         item("Cantinho do castigo", lambda: self.castigo.toggle(self.bounds()))
         item("Painel de protesto", lambda: self.floats.toggle("greve"))
@@ -171,6 +183,10 @@ class InteracaoMixin:
         if self._congelado():
             return
         self.drives.energy = min(self.drives.energy, 0.1)
+
+    def menu_foco(self):
+        """Menu: 'Foco de 25 minutos' (ele não apronta e tenta trabalhar junto)."""
+        self.lembretes.iniciar_foco(FOCO_DO_MENU_MIN, time.time())
 
     def menu_mischief(self):
         """Menu: 'Aprontar' (pede uma travessura agora)."""

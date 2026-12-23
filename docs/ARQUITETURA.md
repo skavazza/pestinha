@@ -60,6 +60,7 @@ Tudo roda na thread do Qt, em relógios (`QTimer`) criados em `PestinhaApp.__ini
 | 100 ms | `think` | Sentidos → rede → motores → emoção, protesto, sono, aprendizado, festa, mesa |
 | 250 ms | `scan_windows` | Barras de título onde ele pode pousar |
 | 500 ms | `sense` | Programa ativo, tempo ocioso, tela cheia |
+| 1 s | `ver_lembretes` | Entrega os lembretes, o fim do foco e os avisos de pausa que venceram (também com o pet pausado) |
 | 30 s | `save` | Grava rede, homeostase, memória, condicionamento, protesto e cantinho |
 
 `think` integra pelo **tempo real** decorrido (em passos de até 100 ms, com no máximo 2 s por atraso),

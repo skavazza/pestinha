@@ -35,6 +35,12 @@ QCheckBox {{ color: {TEXTO.name()}; font-size: 13px; font-weight: 400; }}
 QCheckBox:disabled {{ color: {APAGADO.name()}; }}
 QComboBox {{ background: {TRILHO.name()}; color: {TEXTO.name()}; border: 1px solid {BORDA.name()};
              border-radius: 6px; padding: 5px 10px; font-size: 13px; font-weight: 400; }}
+QLineEdit, QTimeEdit {{ background: {TRILHO.name()}; color: {TEXTO.name()}; border: 1px solid {BORDA.name()};
+             border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: 400;
+             selection-background-color: #2563b8; selection-color: white; }}
+QLineEdit:hover, QLineEdit:focus, QTimeEdit:hover, QTimeEdit:focus {{ border-color: {LIGADO.name()}; }}
+QTimeEdit QLineEdit {{ background: transparent; border: none; padding: 0 0 0 10px; }}
+QTimeEdit::up-button, QTimeEdit::down-button {{ width: 0; border: none; }}
 QComboBox::drop-down {{ border: none; width: 26px; }}
 QComboBox:hover, QComboBox:focus {{ border-color: {LIGADO.name()}; }}
 QComboBox:disabled, QLabel:disabled {{ color: {APAGADO.name()}; }}

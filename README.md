@@ -42,6 +42,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Carinho** | Passe o mouse de um lado para o outro em cima dele: fecha os olhinhos de felicidade e aprende com isso. |
 | **Bolinha** | Ele chuta e arremessa uma bolinha de tênis; você pode pegar, levar embora (ele reage) ou guardar. |
 | **Notebook** | Quando você trabalha (VS Code, Visual Studio, PyCharm, Claude, Codex), ele pode sentar atrás do notebook e trabalhar junto. Você também pode pedir; ele decide se quer. |
+| **Lembretes e foco** | Traz um post-it azul na hora que você marcou. Na sessão de foco (25 ou 50 minutos), não apronta e tenta trabalhar junto. |
 | **Travessuras** | Traz memes, fotos e post-its para a tela. Com que frequência é decidido pela rede (tédio, curiosidade). |
 | **Protesto** | Bravo por muito tempo: reclamação, manifestação, greve e revolução contra o cursor, com cartazes e bolinhas de papel. |
 | **Tristeza** | Sozinho ou ignorado, fica triste, vai para o cantinho e cola bilhetes tristes. |
@@ -117,6 +118,17 @@ plano, o tempo sem usar teclado e mouse, a posição do cursor e a geometria das
 conteúdo nem título de janela. Tudo o que ele grava fica na pasta de dados e pode ser apagado pela tela de
 configurações: `memory/`, rodando pelo código, ou `%LOCALAPPDATA%\Pestinha`, no executável do Windows.
 Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
+
+## Lembretes e foco
+
+Clique nele com o botão direito (ou use o ícone da bandeja) e abra **Lembretes e foco...**:
+
+- **Lembretes:** escreva o texto e escolha daqui a quanto tempo ou a que horas. O post-it fica na tela até você clicar.
+- **Sessão de foco:** 25 ou 50 minutos sem travessuras, com aviso no fim. Os 25 minutos também estão direto no menu.
+- **Água e descanso para os olhos:** desligado por padrão; você escolhe o intervalo.
+
+O programa precisa estar aberto para avisar. O que venceu com ele fechado aparece quando você abrir. No pânico, nada
+avisa até você religar.
 
 ## Memes da internet (opcional)
 

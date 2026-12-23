@@ -34,7 +34,7 @@ Com essa opção ligada, parte dos post-its é escrita por uma IA que roda **nes
 - Quanto tempo você está sem usar teclado ou mouse, e se o teclado ou o mouse foram usados agora.
 - A posição do cursor, para saber se ele encostou na bolinha, se você está em cima do pet (carinho,
   cutucar) ou perto dele no cantinho do castigo.
-- Se uma janela cobre a tela inteira (para não aparecer em jogos ou apresentações).
+- Se uma janela cobre a tela inteira (para não aparecer em jogos ou apresentações, nem mostrar o texto de um lembrete).
 - A posição e o tamanho das janelas abertas, para ele poder pousar nas barras de título.
 - No KDE Plasma com Wayland, essas leituras vêm de um script do KWin (`pestinha/plataforma/kwin_ponte.js`)
   que só existe enquanto o pet está aberto e manda geometria, pid e estado das janelas, nunca títulos.
@@ -52,6 +52,7 @@ Do app e seu, direto em `memory/`:
 | Arquivo | Conteúdo |
 |---|---|
 | `permissions.json` | As opções que você escolheu |
+| `lembretes.json` | Os lembretes que você escreveu e ainda não viu, o foco em andamento e o intervalo das pausas. Um lembrete sai do arquivo quando você clica nele ou o apaga |
 | `timeline.csv` | Uma linha por minuto: hora, categoria de programa, trocas de janela, ocioso. Só com "Registrar minha rotina" ligado, que vem desligado. O pet ainda não usa esse histórico |
 | `memes/<pet>/` | Os memes da internet que você guardou para cada personagem |
 | `panels.json` | Posição dos painéis, do notebook e da placa |

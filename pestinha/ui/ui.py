@@ -302,6 +302,7 @@ class SettingsDialog(QDialog):
 class Tray(QObject):
     """Ícone da bandeja do sistema, com o menu de controle do pet."""
     open_settings = Signal()
+    open_lembretes = Signal()
     open_monitor = Signal()
     open_panel = Signal()
     toggle_floating = Signal()
@@ -321,6 +322,7 @@ class Tray(QObject):
         self.actions = {}
         for key, text, signal in [
             ("settings", "Configurações...", self.open_settings),
+            ("lembretes", "Lembretes e foco...", self.open_lembretes),
             ("monitor", "Monitor neural", self.open_monitor),
             ("panel", "Painel de protesto", self.open_panel),
             ("floating", "Esconder painéis de teste", self.toggle_floating),

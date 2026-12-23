@@ -12,6 +12,7 @@ from ..log import log
 import time
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 from .. import config, store
+from ..ui.lembretes import JanelaLembretes
 from ..ui.ui import SettingsDialog
 
 
@@ -63,7 +64,7 @@ class SessaoMixin:
                 self.pet.cancel_interaction()        # escondido ou desligado no meio do arraste
                 self.senses.set_dragging(False)
         self.mischief.set_visible(visible)
-        if not self.perms["travessuras"] and self.mischief.things:
+        if not self.perms["travessuras"] and any(t.aviso is None for t in self.mischief.things):
             self.clear_things()                      # travessuras desligadas: o que estava na tela sai
         self.mesa.set_visible(visible)
         self.castigo.set_visible(visible)
@@ -103,6 +104,14 @@ class SessaoMixin:
         self._atualizar_parada()
         self.festa.fogos.pausar(self.paused)
         self.update_visibility()
+
+    def open_lembretes(self):
+        """Abre a janela de lembretes e foco (ou traz para frente se já estiver aberta)."""
+        if not (self.janela_lembretes and self.janela_lembretes.isVisible()):
+            self.janela_lembretes = JanelaLembretes(self.lembretes, self.nome)
+            self.janela_lembretes.show()
+        self.janela_lembretes.raise_()
+        self.janela_lembretes.activateWindow()
 
     def _atualizar_parada(self):
         """Marca quando o pet parou (pausa ou pânico) e, ao voltar, empurra os prazos pelo tempo parado."""
@@ -207,7 +216,7 @@ class SessaoMixin:
                 self.sad_ctl.drop_sign()
                 if self.perms["rotina"]:
                     self.timeline.close()
-                self.mischief.clear()
+                self.mischief.clear(avisos=True)
         except Exception as error:
             log(f"[app] erro ao fechar: {error}")
         finally:

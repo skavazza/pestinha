@@ -11,6 +11,7 @@ Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neura
 | `busca_memes.py` | A janela em que você busca memes na internet e escolhe quais o pet pode trazer. |
 | `estilo.py` | O visual comum das janelas: cores, peças de desenho dos painéis e folha de estilo das configurações. |
 | `float_manager.py` | Os painéis flutuantes (monitor neural e painel de protesto). |
+| `lembretes.py` | A janela em que você cria lembretes, começa uma sessão de foco e liga os avisos de pausa. |
 | `monitor.py` | O que a rede está fazendo agora, sincronizado com o corpo. |
 | `onboarding.py` | Passo a passo da primeira vez, com aviso de projeto em desenvolvimento. |
 | `panel.py` | Medidor de protesto: quanto falta para ele entrar em greve. |

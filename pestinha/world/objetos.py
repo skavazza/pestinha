@@ -8,7 +8,7 @@ import random
 import time
 
 from PySide6.QtCore import QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
 from ..body.pet import overlay_flags, set_no_activate
@@ -20,6 +20,7 @@ NOTE_SIZE = (180, 150)
 class Thing(QWidget):
     """Objeto genérico na tela (post-it, meme ou foto): uma janela sem moldura que pode ser clicada, arrastada e cai."""
     clicked = Signal(object)
+    aviso = None                # só nos avisos que a pessoa pediu: qual deles é (ver AvisoThing)
 
     def __init__(self, w, h):
         """Cria a janela do objeto com o tamanho `w` x `h`, transparente e sem foco."""
@@ -116,4 +117,51 @@ class NoteThing(Thing):
         p.setPen(QColor("#3a3320"))
         p.setFont(QFont("Segoe Print", 9 if self.small else 11))
         p.drawText(rect.adjusted(10, 18, -10, -8), Qt.AlignCenter | Qt.TextWordWrap, self.text)
+        p.end()
+
+
+class AvisoThing(Thing):
+    """Post-it azul de um aviso que a pessoa pediu (lembrete, foco ou pausa). Não é travessura: ver lembretes_ctl.py."""
+    LARGURA, ALTURA, FAIXA = 210, 160, 28
+    ALINHAMENTO = Qt.AlignCenter
+
+    def __init__(self, titulo, texto, aviso):
+        """`aviso` identifica o aviso, para ele sair da agenda quando a pessoa clicar."""
+        super().__init__(self.LARGURA + 24, self.ALTURA + 24)
+        self.titulo, self.texto, self.aviso = titulo, texto, aviso
+        self.tilt = random.uniform(-3.0, 3.0)
+        self.setToolTip("clique quando tiver visto")
+
+    def _fonte_que_cabe(self, area):
+        """A maior letra em que o texto cabe inteiro; uma palavra comprida demais é quebrada no meio."""
+        for tamanho in range(13, 6, -1):
+            fonte = QFont("Segoe Print", tamanho)
+            caixa = QFontMetricsF(fonte).boundingRect(area, self.ALINHAMENTO | Qt.TextWordWrap, self.texto)
+            if caixa.width() <= area.width() and caixa.height() <= area.height():
+                return fonte, Qt.TextWordWrap
+        return QFont("Segoe Print", 8), Qt.TextWrapAnywhere
+
+    def paintEvent(self, _event):
+        """Desenha o papel, a faixa com o título e o texto da pessoa."""
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.translate(self.width() / 2, self.height() / 2)
+        p.rotate(self.tilt)
+        papel = QRectF(-self.LARGURA / 2, -self.ALTURA / 2, self.LARGURA, self.ALTURA)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(0, 0, 0, 50))
+        p.drawRect(papel.translated(3, 4))
+        p.setBrush(QColor("#cfe6ff"))
+        p.drawRect(papel)
+        faixa = QRectF(papel.left(), papel.top(), papel.width(), self.FAIXA)
+        p.setBrush(QColor("#2563b8"))
+        p.drawRect(faixa)
+        p.setPen(QColor("white"))
+        p.setFont(QFont("Segoe UI", 10, QFont.DemiBold))
+        p.drawText(faixa.adjusted(10, 0, -10, 0), Qt.AlignLeft | Qt.AlignVCenter, self.titulo)
+        area = papel.adjusted(10, self.FAIXA + 6, -10, -8)
+        fonte, quebra = self._fonte_que_cabe(area)
+        p.setPen(QColor("#12263f"))
+        p.setFont(fonte)
+        p.drawText(area, self.ALINHAMENTO | quebra, self.texto)
         p.end()

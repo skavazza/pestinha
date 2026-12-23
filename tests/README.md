@@ -48,6 +48,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_janela_na_frente.py` | No macOS o pet não some ao trocar de programa; as Configurações pedem o foco. |
 | `test_jorge.py` | Etapa 4 do multipet: o Jorge, segundo personagem, feito só de configuração e conteúdo. |
 | `test_kraken.py` | O Kraken, terceiro personagem: o primeiro com outro corpo (polvo) em vez da telinha. |
+| `test_lembretes.py` | Lembretes e foco: a agenda guarda o que a pessoa pediu, o pet entrega na hora e fechar o aviso não frustra. |
 | `test_macos_real.py` | Janelas, atalho e leituras do sistema num Mac real, sem imitar o AppKit. |
 | `test_melhorias_windows.py` | Melhorias para o Windows: tela cheia, vários monitores, pasta de dados, uma cópia só, início automático e fechamento seguro. |
 | `test_memes_web.py` | Memes da internet: o que a busca aceita, para onde ela pode ir, e nada gravado sem você clicar em Guardar. |

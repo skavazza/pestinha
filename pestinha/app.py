@@ -6,6 +6,7 @@ Relógios (todos na thread do Qt):
     100 ms  homeostase, cérebro, emoção, protesto, sono e aprendizado
     250 ms  janelas onde ele pode pousar
     500 ms  sensores do sistema (janela ativa, ocioso, tela cheia)
+    1 s     lembretes, foco e pausas
     30 s    salva cérebro, homeostase, memória e protesto
 
 Este arquivo cria tudo e roda os três ciclos. O resto mora em mixins:
@@ -41,6 +42,7 @@ from .ajustes import (
     DURACAO_TONTURA as DIZZY_SECONDS,
     INTERVALO_BATIDA as IMPACT_COOLDOWN,
     LIMIAR_CANTO_HZ,
+    PEDIDO_NO_FOCO,
     PUNICAO_DISPENSA as DISMISS_PENALTY,
     RECOMPENSA_CARINHO as CARESS_REWARD,
     SILENCIO_MOUSE as MOUSE_QUIET,
@@ -59,12 +61,14 @@ from .core.conditioning import Conditioning
 from .core.emotion import PRIORITY, EmotionState
 from .core.episodic import EpisodicMemory
 from .core.homeostasis import Drives
+from .core.lembretes import Agenda
 from .core.nervous_system import LIFBrain
 from .core.protesto import Protesto
 from .log import log
 from .mind.castigo_ctl import CastigoController
 from .mind.falas_ctl import FalasController
 from .mind.festa import FestaController
+from .mind.lembretes_ctl import LembretesController
 from .mind.mesa import MesaController, pull
 from .mind.mischief_ctl import MischiefController
 from .mind.protest_ctl import ProtestController
@@ -180,6 +184,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.last_cursor_push = -1e9
         self.mischief_ctl = MischiefController(self.mischief, self.memory, self.drives, self.senses,
                                                self.behavior, self.emotion, self.debugging)
+        self.lembretes = LembretesController(
+            Agenda(self.paths.lembretes), self.mischief, self.behavior,
+            lambda titulo, texto: self.tray.icon.showMessage(titulo, texto, QSystemTrayIcon.Information, 10_000))
         self.floats = FloatManager(self)
         self.mischief_ctl.postit_weight = Play(self.play_weights).weight("postit")
         self.festa = FestaController(self.debugging)
@@ -197,8 +204,10 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
 
         # ----- interface -----
         self.settings = None
+        self.janela_lembretes = None
         self.tray = Tray(self.nome)
         self.tray.open_settings.connect(self.open_settings)
+        self.tray.open_lembretes.connect(self.open_lembretes)
         self.tray.open_monitor.connect(lambda: self.floats.open("neural"))
         self.tray.open_panel.connect(lambda: self.floats.open("greve"))
         self.tray.toggle_floating.connect(self.toggle_floating)
@@ -221,6 +230,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self._timer(100, self.think)
         self._timer(250, self.scan_windows)
         self._timer(500, self.sense)
+        self._timer(1000, self.ver_lembretes)
         self._timer(SAVE_EVERY_MS, self.save)
 
         self._apply_settings()
@@ -414,7 +424,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.senses.kick("TOY_TAKEN", 0.9)
         intensities["TOY_NEAR"] = near if self.perms["bolinha"] and not self.ball_stored else 0.0
         # sinais de estado: o pedido seu, o cantinho, a memória de fugas e a recusa
-        intensities["PEDIDO"] = self.mesa.intensidade_pedido(now)
+        intensities["PEDIDO"] = max(self.mesa.intensidade_pedido(now),
+                                    PEDIDO_NO_FOCO if self.lembretes.focando(time.time()) else 0.0)
         intensities.update(self.castigo.sinais(body))  # preso, memória de fuga, placa, visita, receio, rancor
         intensities["RECUSA"] = self.pulso_recusa
         self.pulso_recusa = 0.0
@@ -487,6 +498,19 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         st.affect = (self.emotion.valence, self.emotion.arousal)
         st.forced = self.emotion.override is not None
         self.behavior.on_emotion(emotion, time.monotonic())
+
+    def ver_lembretes(self):
+        """De 1 em 1 s: entrega o que venceu. Pausado, os post-its aparecem direto; no pânico, esperam ele voltar."""
+        if not self.perms["ativo"] or self.wiping:
+            return
+        body = self.pet.body
+        fixo = (self.paused or self.asleep or self.mesa.sentado or self.castigo.dentro
+                or self.castigo.fuga is not None or self.pet_state.protest_stage == 3)
+        ocupado = not fixo and bool(body.held or not body.grounded or not body.upright() or self.behavior.mission)
+        self.lembretes.tick(
+            time.time(), visivel=self.pet.isVisible(), tela_cheia=self.fullscreen,
+            pode_levar=not fixo and not ocupado, ocupado=ocupado, ocioso=self.idle_seconds,
+            bounds=self.bounds(), cursor=cursor_pos(), now=time.monotonic())
 
     def frame(self):
         """Um quadro da tela: move o corpo pela física e atualiza a animação do pet."""
@@ -585,6 +609,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
     def maybe_mischief(self, now, dt, bounds, cursor, motores):
         """Decide se vai aprontar uma travessura agora (não aprontar de castigo nem dormindo)."""
         if self.castigo.dentro:                      # de castigo não apronta (e não deixa objeto solto)
+            return
+        if self.lembretes.focando(time.time()):      # sessão de foco: nada de travessura
             return
         self.mischief_ctl.maybe_act(
             now, dt, bounds, cursor, self.pet.body, motores=motores,
