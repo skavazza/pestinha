@@ -25,4 +25,5 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `physics.py` | Corpo 2D do pet: gravidade, inércia, rotação, quique e pouso. |
 | `porque.py` | De onde veio uma ação: segue na rede, de trás para frente, a ligação que mais empurrou. |
 | `protesto.py` | A insatisfação do pet e o estágio em que ele está. |
+| `rotina.py` | Em que horas a pessoa costuma estar por perto (só com "Conhecer meus horários" ligado). |
 | `sonhos.py` | Dormindo, o pet revive o que aconteceu no dia e fixa na rede o que se repetiu. |

@@ -25,6 +25,7 @@ Quem faz o quê:
 
 import math
 import time
+from datetime import datetime
 
 from PySide6.QtCore import QObject, QTimer
 from PySide6.QtGui import QGuiApplication
@@ -36,6 +37,7 @@ from . import migracao
 from . import plataforma
 from .store import pasta_gravavel
 from .ajustes import (
+    AUSENCIA_CHEGADA_S,
     ATIVIDADE_MINIMA_VOO as REFLEX_MIN_HZ,
     BATIDA_FORTE as HARD_IMPACT,
     BATIDA_TONTA as DIZZY_IMPACT,
@@ -44,6 +46,7 @@ from .ajustes import (
     INTERVALO_BATIDA as IMPACT_COOLDOWN,
     LIMIAR_CANTO_HZ,
     PEDIDO_NO_FOCO,
+    PERTO_ATE_S,
     ROSTO_HUMOR,
     SENTADO_EM_PAZ_S,
     PUNICAO_DISPENSA as DISMISS_PENALTY,
@@ -64,6 +67,7 @@ from .core.conditioning import Conditioning
 from .core.anotacoes import Anotacoes
 from .core.costumes import Costumes
 from .core.humor import NOMES as NOMES_HUMOR, Humor
+from .core.rotina import Rotina
 from .core.sonhos import Sonhos
 from .core.emotion import PRIORITY, EmotionState
 from .core.episodic import EpisodicMemory
@@ -162,6 +166,12 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.keyboard_active = False
         self.last_cursor = (0, 0)
         self.mouse_moved_at = 0.0
+        self.rotina = Rotina(self.paths.rotina, self.perms["horarios"])
+        if not self.perms["horarios"]:
+            self.rotina.esquecer()       # desligou com o programa fechado: também apaga
+        self.longe_de_costume = False    # você está longe, como costuma estar nesta hora
+        self._saiu_em = None             # quando você saiu do computador (relógio de parede), ou None
+        self._ultimo_sense = None        # última leitura (relógio de parede)
         self.timeline = TimelineRecorder(self.paths.timeline, lambda: self.perms["rotina"])
 
         # ----- corpo e travessuras -----
@@ -377,6 +387,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.activity = senses.detect_activity(app, self.idle_seconds, self.prof["away_after"])
         events = self.tracker.observe(app, self.activity)
         self.senses.on_events(events)
+        self._acompanhar_rotina()
         for event in events:
             if event == "APP_CHANGED":
                 self.drives.stimulate("app")
@@ -429,7 +440,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         moving = min(1.0, abs(body.vx) / 200.0 + (0.0 if body.grounded else 1.0))
         self.drives.update(dt, self.prof, self.asleep, moving, self.emotion.arousal,
                            self.activity == "AWAY", engaged=self.activity in ("PROGRAMMING", "DESIGNING"),
-                           preso=self.castigo.dentro, visitado=self.castigo.visita > 0.5)
+                           preso=self.castigo.dentro, visitado=self.castigo.visita > 0.5,
+                           longe_de_costume=self.longe_de_costume)
         self.castigo.tick_lento(dt)
         if caressing:
             self.drives.stimulate("caress", dt)
@@ -531,12 +543,14 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.timeline.note_interaction(dt)
 
         dormia = self.asleep
-        self.sleep.tick(now, body, self.in_flight, self.protest.stage, self.behavior.mission)
+        self.sleep.tick(now, body, self.in_flight, self.protest.stage, self.behavior.mission,
+                        sozinho=self.longe_de_costume)
         if dormia and not self.asleep:
             self.humor.aconteceu("sono")
         if self.asleep != dormia:
             self.agiu(*(("Acordou", None, "já descansou") if dormia else
-                        ("Dormiu", None, f"a energia caiu para {self.drives.energy:.0%}")))
+                        ("Dormiu", None, "você costuma estar longe nesta hora" if self.longe_de_costume
+                         else f"a energia caiu para {self.drives.energy:.0%}")))
 
         emotion = self.emotion.update(motor, dt, self.prof)
         if self.protest.stage >= 2 and not self.asleep:
@@ -555,6 +569,39 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         st.affect = (self.emotion.valence + ROSTO_HUMOR * self.humor.valor, self.emotion.arousal)
         st.forced = self.emotion.override is not None
         self.behavior.on_emotion(emotion, time.monotonic())
+
+    def _acompanhar_rotina(self):
+        """Só com "Conhecer meus horários": vê se há alguém, aprende a hora e festeja quem chegou."""
+        agora = time.time()                          # relógio de parede: conta o tempo com o computador suspenso
+        quando = datetime.fromtimestamp(agora)
+        antes = self._ultimo_sense if self._ultimo_sense is not None else agora
+        self._ultimo_sense = agora
+        if not self.perms["horarios"]:
+            self.longe_de_costume, self._saiu_em = False, None
+            return
+        perto = self.idle_seconds < PERTO_ATE_S or self.fullscreen        # num filme ninguém mexe no mouse
+        self.rotina.observar(quando, agora - antes, perto)
+        if agora - antes >= AUSENCIA_CHEGADA_S and self._saiu_em is None:
+            self._saiu_em = antes                    # estava suspenso: você saiu quando ele parou de ver
+        self.longe_de_costume = not perto and self.rotina.espera_longe(quando)
+        if not perto:
+            if self._saiu_em is None:
+                self._saiu_em = agora - self.idle_seconds
+        elif self._saiu_em is not None:
+            longe, self._saiu_em = agora - self._saiu_em, None
+            if longe >= AUSENCIA_CHEGADA_S and self.rotina.espera_perto(quando):
+                self._festejar_chegada(time.monotonic())
+
+    def _festejar_chegada(self, now):
+        """Você chegou na hora de costume: um pulinho e um olhar. Dormindo, sentado, bravo ou preso, deixa para lá."""
+        body = self.pet.body
+        if (self.asleep or not self.pet.isVisible() or not body.grounded or body.held or self.behavior.mission
+                or self.mesa.sentado or self.castigo.dentro or self.pet_state.protest_stage):
+            return
+        body.jump(0.0, -380.0)
+        self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
+        self.behavior.look_at(*cursor_pos(), now)
+        self.agiu("Festejou", causa="você chegou na hora de costume")
 
     def _motores(self):
         """Hz de cada motor. Sonhando, tudo zero: a rede revive a cena, mas o corpo não anda, não protesta nem foge."""

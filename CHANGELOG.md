@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Ele conhece os seus horários (desligado por padrão)
+
+- Com **Conhecer meus horários** ligado, o pet aprende em que horas você costuma estar no computador. Enquanto você está longe
+  na hora de sempre, ele cochila e sente menos falta. Quando você chega na hora de costume, dá um pulinho.
+- Guarda só uma média por hora do dia, em dias úteis e fins de semana, sem datas nem programas. A tela mostra o que ele
+  sabe, e desligar apaga tudo.
+
 ## O humor dele dura
 
 - Um dia bom (brincadeira, carinho, uma boa soneca) deixa o pet mais animado por horas. Um dia ruim (castigo, travessuras

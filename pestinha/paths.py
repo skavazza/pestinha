@@ -269,8 +269,13 @@ class Paths:
 
     @property
     def timeline(self):
-        """Sua rotina, um minuto por linha (só com 'Aprender minha rotina' ligado)."""
+        """Sua rotina, um minuto por linha (só com 'Registrar minha rotina' ligado)."""
         return self.memory / "timeline.csv"
+
+    @property
+    def rotina(self):
+        """Em que horas você costuma estar por perto (só com 'Conhecer meus horários' ligado)."""
+        return self.memory / "rotina.json"
 
     @property
     def panels(self):

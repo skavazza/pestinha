@@ -25,10 +25,12 @@ class SessaoMixin:
 
     def apply_perms(self, new):
         """Chamado pela tela de configurações: aplica e grava na hora."""
-        was_routine = self.perms["rotina"]
+        was_routine, conhecia = self.perms["rotina"], self.perms["horarios"]
         self.store.update(new)
         if was_routine and not self.perms["rotina"]:
             self.timeline.close()      # grava o minuto em andamento e para
+        if conhecia and not self.perms["horarios"]:
+            self.rotina.esquecer()     # a tela avisa: desligar apaga
         self.prof = config.profile(self.perms)
         self.conditioning.rate = self.prof["cond_rate"]
         self._aplicar_personalidade()
@@ -104,6 +106,7 @@ class SessaoMixin:
             self.settings.changed.connect(self.apply_perms)
             self.settings.wipe_all.connect(self.wipe_all_data)
             self.settings.history_wiped.connect(self.timeline.discard)
+            self.settings.history_wiped.connect(self.rotina.esquecer)
             self.settings.show()
         self.settings.raise_()
         self.settings.activateWindow()      # veio do pet ou da bandeja: o programa pode nem estar ativo
@@ -153,6 +156,7 @@ class SessaoMixin:
             self.mesa.deslocar(parado)                       # nem o pedido de trabalho
             self.conditioning.deslocar(parado)               # nem as janelas de condicionamento
             self._pausado_em = None
+            self._ultimo_sense = None                        # você não saiu: era o pet que estava parado
             self._ultimo_think = now                         # a retomada não cobra o tempo parado
 
     def menu_close(self):
@@ -215,6 +219,7 @@ class SessaoMixin:
             ("os costumes", self.costumes.salvar),
             ("os sonhos", self.sonhos.salvar),
             ("o humor", self.humor.salvar),
+            ("os horários", lambda: self.perms["horarios"] and self.rotina.salvar()),
             ("o condicionamento", self.conditioning.save),
             ("o protesto", self.protest_ctl.save),
             ("a tristeza", self.sad.save),

@@ -57,6 +57,7 @@ Do app e seu, direto em `memory/`:
 | `anotacoes.json` | As anotações que você escreveu, até você apagar cada uma |
 | `atalhos.json` | Nome e caminho dos programas que você escolheu para o menu |
 | `timeline.csv` | Uma linha por minuto: hora, categoria de programa, trocas de janela, ocioso. Só com "Registrar minha rotina" ligado, que vem desligado. O pet ainda não usa esse histórico |
+| `rotina.json` | Para cada hora do dia, em dias úteis e fins de semana, a fração do tempo em que houve alguém no computador e em quantos dias isso foi visto. Sem datas nem programas. Só com "Conhecer meus horários" ligado, que vem desligado; desligar apaga o arquivo |
 | `memes/<pet>/` | Os memes da internet que você guardou para cada personagem |
 | `panels.json` | Posição dos painéis, do notebook e da placa |
 | `logs/pestinha.log` | Mensagens do programa e erros inesperados (sem conteúdo de janelas) |
@@ -85,7 +86,7 @@ os arquivos antigos e avisa no ícone da bandeja.
 ## Como apagar
 
 - Na tela de configurações, **Apagar histórico** apaga a rotina (`timeline.csv`), inclusive o minuto que
-  ainda estava na memória.
+  ainda estava na memória, e os horários aprendidos (`rotina.json`).
 - **Apagar todos os dados do Pestinha** apaga a pasta `memory/` inteira, com a memória de todos os personagens (pede confirmação, desliga o início com o Windows e fecha o programa). Se algum arquivo não puder ser apagado, ele avisa quais foram antes de fechar.
 - Você também pode apagar a pasta `memory/` manualmente, com o programa fechado.
 

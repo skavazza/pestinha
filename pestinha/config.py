@@ -50,6 +50,7 @@ DEFAULT_PERMISSIONS = {
     "tela_cheia": False,       # experimental: aparecer em jogo/vídeo/apresentação
     "aviso_bateria": False,    # post-it quando a bateria do notebook fica fraca
     "rotina": False,           # grava a timeline por minuto (só categorias); nada usa esses dados ainda
+    "horarios": False,         # ele aprende em que horas você costuma estar por perto (core/rotina.py)
     "modo_teste": False,       # desligado por padrão: o modo teste é só para desenvolvimento
     "mostrar_emocao": False,   # só vale com modo_teste ligado
     "bolinha": True,           # a bolinha para ele brincar
@@ -84,6 +85,10 @@ PERMISSION_GROUPS = [
          f"Traz um post-it quando a bateria chega a {BATERIA_FRACA}% fora da tomada. Só em notebooks."),
     ]),
     ("Rotina", [
+        ("horarios", "Conhecer meus horários",
+         "Ele aprende em que horas você costuma estar no computador: cochila enquanto você está longe, sente menos "
+         "falta e festeja a sua chegada. Guarda só uma média por hora do dia, separada em dias úteis e fins de "
+         "semana, sem datas nem programas. Desligar apaga o que ele aprendeu."),
         ("rotina", "Registrar minha rotina",
          "Grava 1 linha por minuto em timeline.csv, na pasta de dados: hora, categoria de atividade, "
          "trocas de programa, ocioso. Nunca títulos, sites ou conteúdo. O pet ainda não usa esse histórico."),

@@ -25,7 +25,9 @@ from PySide6.QtWidgets import (
 )
 
 from .. import config
+from ..core.rotina import Rotina
 from ..sense import timeline
+from ..store import apagar_arquivo
 from ..core.atalhos import ATALHOS_MAXIMO, Atalhos
 from ..core.emotion import EYE_SHAPES
 from ..body.pet import draw_face
@@ -155,6 +157,11 @@ class SettingsDialog(QDialog):
                 desc.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 10)
                 self.descricoes[key] = desc
                 layout.addWidget(desc)
+                if key == "horarios":
+                    self.horarios_resumo = QLabel()
+                    self.horarios_resumo.setWordWrap(True)
+                    self.horarios_resumo.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 12)
+                    layout.addWidget(self.horarios_resumo)
             if group_title == "Travessuras":
                 self.resumo = self._asset_summary()
                 layout.addWidget(self.resumo)
@@ -184,6 +191,7 @@ class SettingsDialog(QDialog):
                 pasta.setWordWrap(True)
                 layout.addWidget(pasta)
                 self._update_history_label()
+                self._mostrar_horarios()
             root.addWidget(group)
 
         if not first_run:
@@ -361,16 +369,24 @@ class SettingsDialog(QDialog):
         self.busca_memes.finished.connect(lambda _r: self._atualizar_resumo())
         self.busca_memes.open()
 
+    def _mostrar_horarios(self):
+        """Mostra o que ele sabe dos seus horários, para você conferir. Desligado, a linha some."""
+        ligado = self.perms["horarios"]
+        self.horarios_resumo.setVisible(ligado)
+        if ligado:
+            self.horarios_resumo.setText(Rotina(self.paths.rotina, True).resumo())
+
     def _update_history_label(self):
         """Mostra quantos minutos de rotina estão gravados."""
         minutes = timeline.count_rows(self.paths.timeline)
         self.history_label.setText(f"Histórico: {minutes} minutos ({minutes / 60:.1f} h) gravados.")
 
     def _wipe_history(self):
-        """Apaga a rotina (timeline.csv) depois de pedir confirmação."""
+        """Apaga a rotina (timeline.csv e os horários aprendidos) depois de pedir confirmação."""
         answer = QMessageBox.question(
             self, "Apagar histórico",
-            f"Apagar todo o histórico da sua rotina ({self.paths.timeline})? Não dá para desfazer.",
+            f"Apagar todo o histórico da sua rotina ({self.paths.timeline}) e os horários que ele aprendeu? "
+            "Não dá para desfazer.",
         )
         if answer == QMessageBox.Yes:
             try:
@@ -378,7 +394,9 @@ class SettingsDialog(QDialog):
             except OSError as error:
                 QMessageBox.warning(self, "Apagar histórico", f"Não deu para apagar: {error}")
             self.history_wiped.emit()             # o app descarta também o minuto que ainda está em RAM
+            apagar_arquivo(self.paths.rotina)
             self._update_history_label()
+            self._mostrar_horarios()
 
     def _wipe_everything(self):
         """Apaga todos os dados do app depois de pedir confirmação; o app fecha em seguida."""
@@ -412,6 +430,8 @@ class SettingsDialog(QDialog):
         self.perms[key] = value
         self._sync_enabled()
         self.changed.emit({key: value})          # só o campo mudado: o resto é do app
+        if key == "horarios":
+            self._mostrar_horarios()
 
     def _sync_enabled(self):
         """Liga ou desliga os itens que dependem de 'Travessuras' (memes, fotos, bilhetes)."""

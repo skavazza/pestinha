@@ -30,6 +30,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | **Qual** travessura fazer | `core/episodic.py`, `mind/mischief_ctl.py` | `test_nucleo` |
 | Sono / sonhos | `mind/sleep.py` / `core/sonhos.py`, `app.think`, `app._motores` | `test_sonhos` |
 | Humor que dura | `core/humor.py`, `app._atualizar_humor`, `config.ganhos_da_rede` | `test_humor` |
+| Horários da pessoa (opcional) | `core/rotina.py`, `app._acompanhar_rotina` | `test_rotina` |
 | Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
@@ -76,7 +77,6 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Simulado (10 dias, 6 h/dia): navegando, com 10% de aceite, cai de 3 ou 4 convites por dia para 1; com música, 80% de
   aceite, sobe de uns 10 para 15.
 - O monitor mostra os Hz de `SENTAR` sem o ganho do costume.
-- Ideia ainda não feita: conhecer os horários da pessoa (guarda horários: tem de vir desligado).
 
 ### Sonhos (`core/sonhos.py`)
 
@@ -98,6 +98,16 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Medido nos extremos: alegria e passeio mudam uns 15 a 30%, e `SENTAR` com a bolinha perto fica entre 7 e 12 Hz (limiar 6).
 - Simulado: dia bom chega a +0,4; seis horas de provocação chegam a -0,8, e na manhã seguinte volta a 0.
 - O pet nunca comenta o humor com a pessoa (seria pressão): só o rosto, de leve, e o monitor.
+
+### Horários (`core/rotina.py`)
+
+- Permissão `horarios`, desligada; é outra coisa que `rotina`, que grava `timeline.csv` por minuto e o pet não usa.
+- Uma fração de presença por hora, em dias úteis e fins de semana. Vale a partir de 4 dias. **Nunca guardar datas nem
+  programas aqui.** Desligar apaga `rotina.json`, também se foi com o app fechado (ao abrir).
+- Usa em três coisas: cochilar com menos de 45% de energia, carência três vezes mais lenta, e festejar a chegada depois de
+  20 min fora. Só festeja: nunca reclama de atraso nem de falta (seria pressão).
+- Presente é menos de 5 min sem mexer, ou tela cheia. Computador suspenso conta como ausência; pausa do pet, não.
+- Simulado: aprende na primeira semana útil e troca de horário em cerca de uma.
 
 ## Comandos
 

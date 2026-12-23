@@ -94,6 +94,11 @@ ESQUECE_SONHO = 0.5             # o que aconteceu uma vez só fica com este tant
 FORCA_HUMOR = 0.25              # quanto o humor no extremo muda cada ganho da rede (core/humor.py)
 SONO_CURA_HUMOR = 0.4           # parte de um humor ruim que some quando ele dorme até descansar
 ROSTO_HUMOR = 0.15              # quanto o humor no extremo aparece no rosto em repouso (valência)
+TAXA_ROTINA = 0.15              # quanto cada dia muda a rotina daquela hora (core/rotina.py)
+EVIDENCIA_ROTINA = 4            # dias vistos numa hora antes de ele contar com ela
+AUSENCIA_CHEGADA_S = 1200.0     # s longe do computador para a volta contar como chegada
+PERTO_ATE_S = 300.0             # s sem teclado nem mouse em que você ainda conta como presente
+COCHILO_ENERGIA = 0.45          # abaixo disso, sozinho numa hora em que você costuma estar longe, ele cochila
 INTERVALO_PAPEL = 0.45          # s entre bolinhas de papel na revolução
 
 # ---------------------------------------------------------------------------
@@ -235,6 +240,11 @@ _LIMITES = {
     "FORCA_HUMOR": (float, 0.0, 0.6),
     "SONO_CURA_HUMOR": (float, 0.0, 1.0),
     "ROSTO_HUMOR": (float, 0.0, 0.5),
+    "TAXA_ROTINA": (float, 0.0, 1.0),
+    "EVIDENCIA_ROTINA": (int, 1, 100),
+    "AUSENCIA_CHEGADA_S": (float, 60.0, 86400.0),
+    "PERTO_ATE_S": (float, 1.0, 3600.0),
+    "COCHILO_ENERGIA": (float, 0.2, 0.6),
     "INTERVALO_PAPEL": (float, 0.05, 60.0),
     "HISTERESE": (float, 0.0, 1.0),
     "INSATISFACAO_MAXIMA": (float, 0.1, 10.0),
