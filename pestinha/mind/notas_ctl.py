@@ -2,15 +2,17 @@
 NOTAS CONTROLLER - o que o pet faz com as anotações que a pessoa liberou: comenta em post-its e cobra tarefas.
 
 Os comentários são escritos pela IA local, junto com as outras falas (falas_ctl.py). A cobrança não precisa de IA:
-sai como um aviso (lembretes_ctl.py), volta a cada COBRANCA_INTERVALO_S e fica mais brava, até a tarefa ser marcada
-como feita, a leitura ser desligada ou a nota ser apagada. Nunca ofende, e não cobra no foco nem em tela cheia.
+as tarefas em aberto pesam na rede (core/pendencia.py) e, quando o motor COBRAR firma acima do limiar, sai um aviso
+(lembretes_ctl.py). Insiste, cada vez mais bravo, até a tarefa ser marcada como feita, a leitura ser desligada ou a
+nota ser apagada. Nunca ofende, e não cobra no foco nem em tela cheia. Terminar uma tarefa é um alívio para ele.
 """
 
+import math
 import random
 import time
 
-from ..ajustes import CHANCE_FALA_NOTA, COBRANCA_INTERVALO_S
-from ..core.anotacoes import e_tarefa
+from ..ajustes import CHANCE_FALA_NOTA, COBRANCA_FIRME_S, COBRANCA_MINIMA_S, LIMIAR_COBRAR_HZ
+from ..core.pendencia import mais_urgente, sentida, tarefas
 
 PREFIXO = "nota:"
 TEXTO_COBRANCA = 60             # letras da nota no post-it
@@ -31,24 +33,43 @@ class NotasController:
         self.anotacoes, self.lembretes, self.engine = anotacoes, lembretes, engine
         self.faladas = {}               # texto do post-it -> id da nota
         self._ultima = (None, 0.0)      # (id, quando) do último comentário, à espera de um carinho
+        self.vontade = 0.0              # Hz de COBRAR, em média de COBRANCA_FIRME_S
+        self.ao_terminar = lambda: None     # ligado pelo app: você marcou uma tarefa como feita
+        self._abertas = self._ids_abertos()
+
+    def _ids_abertos(self):
+        """As tarefas em aberto agora, para notar quando uma termina."""
+        return {n.id for n in tarefas(self.anotacoes.legiveis())}
 
     # ---------------- cobrar ----------------
 
+    def pendencia(self, agora):
+        """O que o sentido PENDENCIA mede agora, de 0 a 1."""
+        return sentida(self.anotacoes.legiveis(), agora)
+
+    def sentir(self, hz, dt):
+        """O motor COBRAR, a cada passo da rede: só vale o que firma, não um pico de ruído."""
+        self.vontade += (hz - self.vontade) * (1.0 - math.exp(-dt / COBRANCA_FIRME_S))
+
     def tick(self, agora, pode):
-        """Uma vez por segundo. `pode`: a pessoa está aqui, sem foco nem tela cheia, e o pet está na tela."""
-        if not pode or any(chave.startswith(PREFIXO) for chave in self.lembretes.extras):
-            return
-        tarefas = [n for n in self.anotacoes.legiveis() if e_tarefa(n.texto)]
-        if not tarefas:
-            return
-        nota = min(tarefas, key=lambda n: n.cobrada)
-        ultima = max((n.cobrada for n in tarefas if n.cobrancas), default=nota.cobrada)
-        if nota.cobrada > agora:                         # o relógio do computador voltou
-            self.anotacoes.alterar(nota.id, cobrada=agora)
-        elif agora - max(nota.cobrada, ultima) >= COBRANCA_INTERVALO_S:
-            vez = nota.cobrancas + 1
-            if self.anotacoes.alterar(nota.id, cobrancas=vez, cobrada=agora):
-                self.lembretes.avisar(PREFIXO + nota.id, f"Cobrança · {vez}ª vez", self._bronca(nota.texto, vez), agora)
+        """
+        Uma vez por segundo. `pode`: a pessoa está aqui, sem foco nem tela cheia, e o pet está acordado na tela.
+        Devolve True se cobrou.
+        """
+        if not pode or self.vontade < LIMIAR_COBRAR_HZ or any(c.startswith(PREFIXO) for c in self.lembretes.extras):
+            return False
+        nota = mais_urgente(self.anotacoes.legiveis(), agora)
+        if nota is None:
+            return False
+        ultima = max((n.cobrada for n in self.anotacoes.legiveis() if n.cobrancas), default=0.0)
+        if 0 <= agora - ultima < COBRANCA_MINIMA_S:
+            return False
+        vez = nota.cobrancas + 1
+        if not self.anotacoes.alterar(nota.id, cobrancas=vez, cobrada=agora):
+            return False
+        self.vontade = 0.0
+        self.lembretes.avisar(PREFIXO + nota.id, f"Cobrança · {vez}ª vez", self._bronca(nota.texto, vez), agora)
+        return True
 
     @staticmethod
     def _bronca(texto, vez):
@@ -121,3 +142,7 @@ class NotasController:
             if self.faladas.get(getattr(thing, "text", None), "") not in ("", *validas):
                 self.engine.remover(thing)
         self.faladas = {t: i for t, i in self.faladas.items() if i in validas}
+        antes, self._abertas = self._abertas, self._ids_abertos()
+        if any((nota := self.anotacoes.achar(id_)) and nota.feita for id_ in antes - self._abertas):
+            self.vontade = 0.0
+            self.ao_terminar()

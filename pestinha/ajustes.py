@@ -123,7 +123,10 @@ TAMANHO_MEME = 230              # px, lado maior de um meme entregue
 TAMANHO_MEME_BAIXADO = 380      # px, lado maior de um meme da internet (o texto deles é miúdo)
 TAMANHO_MEME_CANTO = 120        # px, meme pequeno de revolta no cantinho
 CHANCE_FALA_NOTA = 0.4          # parte dos post-its sobre uma anotação que ele pode ler, se houver fala pronta
-COBRANCA_INTERVALO_S = 2700.0   # s entre cobranças de tarefas anotadas (mind/notas_ctl.py)
+COBRANCA_MINIMA_S = 1200.0      # s, no mínimo, entre duas cobranças de tarefas anotadas (mind/notas_ctl.py)
+COBRANCA_RECUPERA_S = 5400.0    # s para a pendência voltar a pesar inteira depois de uma cobrança
+LIMIAR_COBRAR_HZ = 10.0         # COBRAR acima disso, em média de COBRANCA_FIRME_S: cobra
+COBRANCA_FIRME_S = 20.0
 CHANCE_FALA_IA = 0.33           # parte dos post-its que vem da IA local, quando ligada e com fala pronta
 VOLTA_RECENTE_S = 180.0         # s depois de você voltar em que a situação ainda é "voltou"
 MEMORIA_SOBRA_GB = 0.5          # GB que precisam sobrar livres com o modelo da IA local carregado
@@ -265,7 +268,10 @@ _LIMITES = {
     "TAMANHO_MEME_BAIXADO": (int, 16, 2000),
     "TAMANHO_MEME_CANTO": (int, 16, 2000),
     "CHANCE_FALA_NOTA": (float, 0.0, 1.0),
-    "COBRANCA_INTERVALO_S": (float, 60.0, 86400.0),
+    "COBRANCA_MINIMA_S": (float, 60.0, 86400.0),
+    "COBRANCA_RECUPERA_S": (float, 60.0, 86400.0),
+    "LIMIAR_COBRAR_HZ": (float, 0.0, 200.0),
+    "COBRANCA_FIRME_S": (float, 1.0, 600.0),
     "CHANCE_FALA_IA": (float, 0.0, 1.0),
     "VOLTA_RECENTE_S": (float, 0.0, 3600.0),
     "MEMORIA_SOBRA_GB": (float, 0.0, 64.0),

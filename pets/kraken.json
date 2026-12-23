@@ -16,7 +16,9 @@
     "DISMISS->FRUSTRATION": 0.7,
     "DRAG->FRUSTRATION": 0.5,
     "IMPACT->FRUSTRATION": 0.7,
-    "INCOMODO->FRUSTRATION": 0.8
+    "INCOMODO->FRUSTRATION": 0.8,
+    "PENDENCIA->FOCUS": 1.6,
+    "PENDENCIA->FRUSTRATION": 0.5
   },
   "brincadeira": {
     "bola": 0.8,

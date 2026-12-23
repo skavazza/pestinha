@@ -231,6 +231,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.sentou_em = None           # quando sentou, até contar como tempo em paz
         self.anotacoes = Anotacoes(self.paths.anotacoes)
         self.notas = self.falas.notas = NotasController(self.anotacoes, self.lembretes, self.mischief)
+        self.notas.ao_terminar = self._aliviar
         self.floats = FloatManager(self)
         self.mischief_ctl.postit_weight = Play(self.play_weights).weight("postit")
         self.festa = FestaController(self.debugging)
@@ -481,6 +482,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         intensities["PEDIDO"] = max(self.mesa.intensidade_pedido(now),
                                     PEDIDO_NO_FOCO if self.lembretes.focando(time.time()) else 0.0)
         intensities.update(self.castigo.sinais(body))  # preso, memória de fuga, placa, visita, receio, rancor
+        intensities["PENDENCIA"] = 0.0 if self.asleep or self.castigo.dentro else self.notas.pendencia(time.time())
         intensities["RECUSA"] = self.pulso_recusa
         self.pulso_recusa = 0.0
         self.palavras.tick(dt)
@@ -503,6 +505,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.intensities = intensities
         motor = self._motores()
         st.tone.update(motor, dt)
+        self.notas.sentir(motor["COBRAR"], dt)
 
         change = self.protest_ctl.tick(dt, st.tone, self.prof, caressing, now)
         if change:
@@ -606,10 +609,18 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         elif self._saiu_em is not None:
             longe, self._saiu_em = agora - self._saiu_em, None
             if longe >= AUSENCIA_CHEGADA_S and self.rotina.espera_perto(quando):
-                self._festejar_chegada(time.monotonic())
+                self._festejar(time.monotonic(), "você chegou na hora de costume")
 
-    def _festejar_chegada(self, now):
-        """Você chegou na hora de costume: um pulinho e um olhar. Dormindo, sentado, bravo ou preso, deixa para lá."""
+    def _aliviar(self):
+        """Você marcou uma tarefa como feita: a rede sente o alívio, o humor melhora e ele comemora."""
+        if self._congelado() or self.asleep:
+            return
+        self.senses.kick("ALIVIO", 1.0)
+        self.humor.aconteceu("tarefa")
+        self._festejar(time.monotonic(), "você terminou uma tarefa")
+
+    def _festejar(self, now, causa):
+        """Um pulinho e um olhar. Dormindo, sentado, bravo ou preso, deixa para lá."""
         body = self.pet.body
         if (self.asleep or not self.pet.isVisible() or not body.grounded or body.held or self.behavior.mission
                 or self.mesa.sentado or self.castigo.dentro or self.pet_state.protest_stage):
@@ -617,7 +628,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         body.jump(0.0, -380.0)
         self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
         self.behavior.look_at(*cursor_pos(), now)
-        self.agiu("Festejou", causa="você chegou na hora de costume")
+        self.agiu("Festejou", causa=causa)
 
     def _motores(self):
         """Hz de cada motor. Sonhando, tudo zero: a rede revive a cena, mas o corpo não anda, não protesta nem foge."""
@@ -649,18 +660,19 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         ocupado = not fixo and bool(body.held or not body.grounded or not body.upright()
                                        or (self.behavior.mission and not self.convite.ativo))   # o aviso passa na frente
         antes = self.behavior.mission
-        self.notas.tick(time.time(), pode=(
-            self.pet.isVisible() and not self.paused and not self.fullscreen and self.idle_seconds < PERTO_ATE_S
-            and not self.lembretes.focando(time.time())))
+        cobrou = self.notas.tick(time.time(), pode=(
+            self.pet.isVisible() and not self.paused and not self.asleep and not self.fullscreen
+            and self.idle_seconds < PERTO_ATE_S and not self.lembretes.focando(time.time())))
         self.lembretes.tick(
             time.time(), visivel=self.pet.isVisible(), tela_cheia=self.fullscreen,
             pode_levar=not fixo and not ocupado, ocupado=ocupado, ocioso=self.idle_seconds,
             bounds=self.bounds(), cursor=cursor_pos(), now=time.monotonic())
         depois = self.behavior.mission
         if depois is not antes and depois and depois[0] == "deliver" and depois[1].aviso is not None:
-            cobranca = depois[1].aviso.startswith(PREFIXO)
-            self.agiu("Cobrou uma tarefa" if cobranca else "Trouxe um aviso",
-                      causa="você liberou a anotação" if cobranca else "você pediu")
+            if not depois[1].aviso.startswith(PREFIXO):
+                self.agiu("Trouxe um aviso", causa="você pediu")
+        if cobrou:
+            self.agiu("Cobrou uma tarefa", "COBRAR")
 
     def frame(self):
         """Um quadro da tela: move o corpo pela física e atualiza a animação do pet."""

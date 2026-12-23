@@ -13,10 +13,10 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QLineEdi
                                QVBoxLayout, QWidget)
 
 from .. import config
-from ..ajustes import COBRANCA_INTERVALO_S
 from ..core.anotacoes import NOTA_MAXIMA, NOTAS_MAXIMO, e_tarefa
 from ..core.datas import achar
 from ..core.lembretes import TEXTO_MAXIMO, por_extenso
+from ..core.pendencia import prazo
 from .estilo import FOLHA
 from .lembretes import dica
 
@@ -134,9 +134,9 @@ class JanelaAnotacoes(QDialog):
             return "Nada anotado ainda. " + texto
         if not any(n.pode_ler for n in notas):
             return texto
-        minutos = round(COBRANCA_INTERVALO_S / 60)
         return (f"{texto} O assunto delas aparece em post-its na tela, à vista de quem estiver por perto. Tarefas, "
-                f"como \"terminar o relatório\", ele cobra a cada {minutos} minutos até você clicar em Feito." +
+                "como \"terminar o relatório\", pesam para ele: quanto mais antigas, importantes ou perto do prazo, "
+                "mais ele cobra, até você clicar em Feito." +
                 ("" if self.comenta() else " Para ele comentar os outros assuntos, ligue Travessuras, Deixar bilhetes "
                                            "e Falas com IA local nas Configurações."))
 
@@ -150,6 +150,12 @@ class JanelaAnotacoes(QDialog):
         linha.addWidget(caixa)
         linha.addStretch(1)
         if nota.pode_ler and e_tarefa(nota.texto):
+            if not nota.feita:
+                marca = QCheckBox("Importante")
+                marca.setChecked(nota.importante)
+                marca.setAccessibleName(f"Importante: {nota.texto[:40]}")
+                marca.toggled.connect(lambda on, i=nota.id: self._mudar(self.anotacoes.alterar(i, importante=on)))
+                linha.insertWidget(1, marca)
             feito = QPushButton("Reabrir" if nota.feita else "Feito")
             feito.setAutoDefault(False)
             feito.setAccessibleName(f"{feito.text()}: {nota.texto[:40]}")
@@ -176,7 +182,11 @@ class JanelaAnotacoes(QDialog):
             rotulo.setTextFormat(Qt.PlainText)
             rotulo.setWordWrap(True)
             textos.addWidget(rotulo)
-            estado = " · feito" if nota.feita else " · ele cobra" if nota.pode_ler and e_tarefa(nota.texto) else ""
+            estado = ""
+            if nota.pode_ler and e_tarefa(nota.texto):
+                limite = prazo(nota)
+                estado = " · feito" if nota.feita else " · ele cobra" + (
+                    f", prazo {por_extenso(limite, agora)}" if limite else "")
             textos.addWidget(dica(por_extenso(nota.quando, agora) + estado))
             textos.addLayout(self._controles(nota))
             linha.addLayout(textos, 1)

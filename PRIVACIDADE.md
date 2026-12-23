@@ -45,6 +45,7 @@ Cada anotação tem a caixa **O pet pode ler**, que nasce desligada. Sem ela mar
 - **Com a caixa marcada**, o texto da nota vai para a IA deste computador, se "Falas com IA local" estiver ligada, para
   ela escrever post-its sobre o assunto. As regras são as mesmas acima: só `127.0.0.1`, nada de modelos na nuvem.
 - **Tarefas** (notas que começam com um verbo) são cobradas em post-its com o texto da nota. Isso não usa IA.
+  O peso delas (idade, prazo escrito na nota e a caixa **Importante**) é calculado aqui e não é gravado.
 - **Esses post-its aparecem na tela.** Quem estiver por perto pode ler o assunto. Não marque notas com senhas.
 - **Apagar a nota ou desligar a caixa** apaga as falas, a contagem de cobranças e o gosto pelo assunto, e recolhe os
   post-its que estiverem na tela. Marcar **Feito** apaga as falas e para as cobranças.
@@ -78,7 +79,7 @@ Do app e seu, direto em `memory/`:
 |---|---|
 | `permissions.json` | As opções que você escolheu |
 | `lembretes.json` | Os lembretes que você escreveu e ainda não viu, o foco em andamento e o intervalo das pausas. Um lembrete sai do arquivo quando você clica nele ou o apaga |
-| `anotacoes.json` | As anotações que você escreveu, até você apagar cada uma. Nas que o pet pode ler, também as falas prontas sobre ela, quantas vezes ele cobrou, quando, e se você gostou do assunto |
+| `anotacoes.json` | As anotações que você escreveu, até você apagar cada uma. Nas que o pet pode ler, também as falas prontas sobre ela, quantas vezes ele cobrou, quando, se é importante e se você gostou do assunto |
 | `atalhos.json` | Nome e caminho dos programas que você escolheu para o menu |
 | `timeline.csv` | Uma linha por minuto: hora, categoria de programa, trocas de janela, ocioso. Só com "Registrar minha rotina" ligado, que vem desligado. O pet ainda não usa esse histórico |
 | `rotina.json` | Para cada hora do dia, em dias úteis e fins de semana, a fração do tempo em que houve alguém no computador e em quantos dias isso foi visto. Sem datas nem programas. Só com "Conhecer meus horários" ligado, que vem desligado; desligar apaga o arquivo |

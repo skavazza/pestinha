@@ -21,6 +21,7 @@ from ..store import read_json, write_json
 ACONTECIMENTOS = {
     "brincadeira": (0.15, "você brincou com ele"),
     "carinho": (0.012, "você fez carinho"),
+    "tarefa": (0.10, "você terminou uma tarefa"),
     "sono": (0.06, "dormiu bem"),
     "dispensa": (-0.06, "a travessura foi dispensada"),
     "castigo": (-0.15, "ficou de castigo"),

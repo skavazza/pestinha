@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 import pytest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QCheckBox, QPushButton  # noqa: E402
 
-from pestinha.ajustes import COBRANCA_INTERVALO_S  # noqa: E402
+from pestinha.ajustes import COBRANCA_MINIMA_S  # noqa: E402
 from pestinha.core.anotacoes import Anotacoes, e_tarefa  # noqa: E402
 from pestinha.core.datas import achar  # noqa: E402
 from pestinha.core.falas import FORMATO_NOTA, montar_pedido_nota  # noqa: E402
@@ -169,6 +169,11 @@ def cobrancas(m):
     return [t for t in test_lembretes.avisos(m) if t.aviso.startswith(notas_ctl.PREFIXO)]
 
 
+def insistir(b):
+    """O motor COBRAR firme: aqui se testa o que vem depois dele (a rede inteira está em test_pendencia)."""
+    b.notas.vontade = 30.0
+
+
 def test_cobra_volta_mais_bravo_e_para_no_feito(mundo):
     m, b = mundo, mundo.b
     a = b.anotacoes
@@ -177,38 +182,44 @@ def test_cobra_volta_mais_bravo_e_para_no_feito(mundo):
     id_ = a.adicionar("terminar o relatório", m.agora()).id
     a.permitir(id_, True, m.agora())
     m.rodar(3)
-    assert not cobrancas(m)
+    assert not cobrancas(m)                                                 # sem vontade, não cobra
     for vez in (1, 2, 3):
-        m.pular(COBRANCA_INTERVALO_S)
+        m.pular(COBRANCA_MINIMA_S)
+        insistir(b)
         m.rodar(3)
         (post,) = cobrancas(m)
         assert f"{vez}ª vez" in post.titulo and "terminar o relatório" in post.texto
         m.rodar(2)
         assert len(cobrancas(m)) == 1                                       # uma por vez
         b.mischief._on_click(post)
+        insistir(b)                                                         # com vontade, mas cedo demais
         m.rodar(2)
         assert not cobrancas(m)
-    m.pular(COBRANCA_INTERVALO_S)
+    m.pular(COBRANCA_MINIMA_S)
     m.rodar(3)
     a.marcar_feita(id_, True, m.agora())
     b.notas.sincronizar()
     assert not cobrancas(m)
-    m.pular(COBRANCA_INTERVALO_S * 3)
+    m.pular(COBRANCA_MINIMA_S * 3)
+    insistir(b)
     m.rodar(3)
     assert not cobrancas(m)
 
 
-@pytest.mark.parametrize("motivo", ["foco", "tela_cheia", "longe", "pausa"])
+@pytest.mark.parametrize("motivo", ["foco", "tela_cheia", "longe", "sono", "pausa"])
 def test_nao_cobra_quando_atrapalha(mundo, motivo):
     m, b = mundo, mundo.b
     b.anotacoes.permitir(b.anotacoes.adicionar("terminar o relatório", m.agora()).id, True, m.agora())
-    m.pular(COBRANCA_INTERVALO_S)
+    m.pular(COBRANCA_MINIMA_S)
+    insistir(b)
     if motivo == "foco":
         b.lembretes.iniciar_foco(25, m.agora())
     elif motivo == "tela_cheia":
         b.fullscreen = True
     elif motivo == "longe":
         b.idle_seconds = 9999
+    elif motivo == "sono":
+        b.sleep.asleep = True
     else:
         b.paused = True
     m.rodar(3)

@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## Ele sente as suas responsabilidades
+
+- As tarefas em aberto das anotações que você liberou agora pesam na rede neural dele: mais quando ficam velhas, quando o prazo
+  escrito nelas chega perto ou quando você marca a nova caixa **Importante**.
+- Com pendências ele brinca menos e fica mais voltado para o trabalho. O Kraken vai para o notebook; o Jorge se irrita mais.
+- **Cobra quando aperta**, não mais a cada 45 minutos: de meia em meia hora, no aperto, a mais de uma hora numa tarefa nova.
+  Nunca com menos de 20 minutos entre uma cobrança e outra, e espera mais se você já está trabalhando.
+- **Feito** é um alívio: o peso cai, o humor dele melhora e ele comemora.
+- A rede passou de 476 para 498 neurônios. As conexões que já existiam não mudaram, nem o que ele aprendeu.
+
 ## Ele lê as anotações que você liberar
 
 - Cada anotação ganhou a caixa **O pet pode ler**, desligada por padrão. As que você já tinha continuam privadas.

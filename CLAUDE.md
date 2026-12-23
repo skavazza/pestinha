@@ -1,6 +1,6 @@
 # Guia do projeto (leia primeiro)
 
-Pet de desktop em Python 3.11+ e PySide6, com uma rede neural de disparo (476 neurônios). Este arquivo existe para
+Pet de desktop em Python 3.11+ e PySide6, com uma rede neural de disparo (498 neurônios). Este arquivo existe para
 não ser preciso reler o código inteiro a cada mudança: ache a linha em "Onde mexer", abra só aqueles arquivos e,
 no fim, **atualize este guia** se algo daqui mudou. Fale com a pessoa em português simples.
 
@@ -42,6 +42,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | Desenho | `body/pet.py`, `body/desenho_rosto.py`, `body/desenho_polvo.py` (Kraken) | `test_kraken` |
 | Lembretes, foco, pausas, bateria | `core/lembretes.py`, `mind/lembretes_ctl.py`, `ui/lembretes.py` | `test_lembretes`, `test_acoes_uteis` |
 | Notas que o pet lê, cobrança | `core/anotacoes.py`, `mind/notas_ctl.py`, `ui/anotacoes.py` | `test_notas` |
+| Peso das tarefas, vontade de cobrar | `core/pendencia.py`, sentidos `PENDENCIA` e `ALIVIO`, motor `COBRAR` | `test_pendencia` |
 | Data no texto ("amanhã às 15h") | `core/datas.py` | `test_notas` |
 | Anotações e atalhos de programas | `core/anotacoes.py`, `core/atalhos.py`, `ui/anotacoes.py` | `test_acoes_uteis` |
 | Falas com IA local (Ollama) | `core/falas.py`, `mind/ia_local.py`, `mind/falas_ctl.py` | `test_falas_ia` |
@@ -63,7 +64,7 @@ sentidos (0 a 1) → rede → Hz dos motores → vontade → regras de "pode ago
 - `LIFBrain.ajustar` multiplica por cima, sem acumular e sem apagar o aprendizado. `brain.save` guarda só a semente,
   a habituação e o que foi aprendido; os pesos nascem da semente.
 - Mudar a rede muda "quem ele é": `test_incomodo` confere a assinatura das conexões. Canal novo vai **no fim** e em
-  `SENTIDOS_NOVOS`.
+  `SENTIDOS_NOVOS`; motor novo, no fim e em `MOTORES_NOVOS` (não compete com os outros motores).
 
 ### Costumes (`core/costumes.py`)
 
@@ -116,7 +117,7 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 
 ### Palavras (`core/palavras.py`)
 
-- Área à parte ligada por `brain.ouvido` (somada em `_substep` só enquanto ele escuta): os 476 neurônios, as conexões e o
+- Área à parte ligada por `brain.ouvido` (somada em `_substep` só enquanto ele escuta): os 498 neurônios, as conexões e o
   "quem ele é" não mudam. Não é modelo de linguagem: palavra → sentimento, sem ordem, frase nem negação.
 - Cada palavra acende 8 de 8192 neurônios (4 pelo começo dela, 4 pela palavra inteira). Só os acesos são calculados.
 - Aprende pelo erro de previsão, até 20 s depois da fala, uma vez por fala e por acontecimento. Dita sem nada acontecer,
@@ -140,8 +141,22 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Só por `anotacoes.legiveis()`. Tudo o que ele cria mora dentro da `Nota`, então apagar ou proibir apaga junto. Quem muda
   uma nota pela janela chama `sincronizar`, que recolhe os post-its. **O texto da nota nunca vai para o log.**
 - Comentário: 3 falas por nota, no mesmo horário das outras falas da IA (longe do teclado, na tomada), com prioridade.
-- Cobrança: sem IA, uma por vez, a cada `COBRANCA_INTERVALO_S`, pelo canal dos lembretes (`avisar`, chave `nota:<id>`).
+- Cobrança: sem IA, uma por vez, pelo canal dos lembretes (`avisar`, chave `nota:<id>`). Quem decide a hora é a rede.
 - Medido com qwen2.5:3b em 6 notas: 17 de 18 falas passam no filtro e quase todas fazem sentido; assunto triste sai pior.
+
+### Pendência (`core/pendencia.py`)
+
+- Cada tarefa liberada pesa de 0 a 1 (idade, prazo escrito na nota, caixa **Importante**). Juntas viram o sentido `PENDENCIA`,
+  que não habitua; dormindo ou preso, vale 0. O prazo conta do dia em que a nota foi escrita (`achar(texto, nota.quando)`).
+- `PENDENCIA` puxa `FOCUS` (e por ele `SENTAR`), tira de `PLAYFUL`, incomoda um pouco e acende `COBRAR`. Foco, brincadeira e
+  cansaço seguram `COBRAR`. Ele cobra com a média de `COBRANCA_FIRME_S` acima de `LIMIAR_COBRAR_HZ`.
+- Cobrar zera o peso sentido, que volta em `COBRANCA_RECUPERA_S` (90 min); nunca antes de `COBRANCA_MINIMA_S` (20 min).
+- Marcar **Feito** acende `ALIVIO` (4 s), melhora o humor e ele festeja. Apagar a nota, não.
+- Medido, minutos entre cobranças navegando: tarefa nova de 56 (Jorge) a 77 (Kraken), atrasada de 34 a 46, prazo a mais de 3
+  dias nunca. Com você trabalhando, uns 10 a 20 min a mais, e o Bryan nem cobra a tarefa nova.
+- Medido com pendência máxima, navegando: `SENTAR` do Kraken passa de 0 para uns 10 Hz (limiar 6), o dos outros fica em 4 a 5.
+- **Cuidado com `PENDENCIA->FRUSTRATION`:** ela dura horas, e raiva média acima de 0,50 vira protesto. Pior caso (Jorge, mau
+  humor, ganho 1,6): 0,46. Com 0,03 no peso geral em vez de 0,012, a raiva triplicava.
 
 ## Comandos
 

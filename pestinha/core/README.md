@@ -25,6 +25,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `motor.py` | A atividade dos neurônios motores controla o corpo DIRETAMENTE. |
 | `nervous_system.py` | A rede neural pulsada do pet (neurônios de integração e disparo com vazamento). |
 | `palavras.py` | A área da rede que aprende o que cada palavra faz o pet sentir. |
+| `pendencia.py` | Quanto pesam, para o pet, as tarefas em aberto das anotações que a pessoa liberou. |
 | `physics.py` | Corpo 2D do pet: gravidade, inércia, rotação, quique e pouso. |
 | `porque.py` | De onde veio uma ação: segue na rede, de trás para frente, a ligação que mais empurrou. |
 | `protesto.py` | A insatisfação do pet e o estágio em que ele está. |

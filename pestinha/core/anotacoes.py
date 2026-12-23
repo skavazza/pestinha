@@ -39,6 +39,7 @@ class Nota:
     falas: tuple = ()               # post-its prontos sobre ela, escritos pela IA local
     cobrancas: int = 0
     cobrada: float = 0.0            # a última cobrança (ou quando a leitura foi liberada)
+    importante: bool = False
     gosto: float = 0.0              # -1 a 1: como a pessoa recebeu os post-its sobre ela
 
 
@@ -59,7 +60,8 @@ def _ler(item):
         return nota
     try:
         falas = tuple(f for f in item["falas"] if isinstance(f, str) and 0 < len(f) <= FALA_MAXIMA)[:FALAS_POR_NOTA]
-        return replace(nota, pode_ler=True, feita=item["feita"] is True, falas=falas,
+        return replace(nota, pode_ler=True, feita=item["feita"] is True,
+                       importante=item.get("importante") is True, falas=falas,
                        cobrancas=int(valor_real(item["cobrancas"], 0, 1e6)),
                        cobrada=valor_real(item["cobrada"], 0.0, HORA_MAXIMA), gosto=valor_real(item["gosto"], -1.0, 1.0))
     except (TypeError, KeyError, ValueError):

@@ -66,6 +66,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_paineis.py` | Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela. |
 | `test_palavras.py` | Palavras: a rede associa o que ouviu ao que aconteceu, sem guardar frases nem números. |
 | `test_pedido.py` | Pedir para trabalhar: o neurônio SENTAR decide. |
+| `test_pendencia.py` | Pendência: o peso das tarefas em aberto, o que ele faz na rede de cada pet, a cobrança e o alívio. |
 | `test_personalidade.py` | Personalidade ajustável: os controles mudam a rede na hora, só do pet escolhido, sem apagar o que ele aprendeu. |
 | `test_plataforma.py` | Plataforma: cada sistema expõe as mesmas funções, e as leituras de texto (wmctrl, xdotool, ioreg, janelas do Quartz) são testadas com saídas de exemplo, em qualquer sistema. |
 | `test_robustez.py` | Robustez: arquivo corrompido, assets faltando, log em arquivo. |

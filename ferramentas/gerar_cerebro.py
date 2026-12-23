@@ -40,14 +40,14 @@ TRONCO = [((0.0, -0.72, -0.30), (0.12, 0.40, 0.13))]
 
 # Onde fica cada grupo. É uma ilustração: a rede do pet não tem anatomia de verdade.
 REGIOES = {
-    "frente": ("SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR"),                 # decisões
+    "frente": ("SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR", "COBRAR"),                 # decisões
     "topo": ("STARTLE", "WATCH", "WANDER", "CHEER", "SETTLE", "DROWSE", "ANGRY", "SAD"),                # expressões
     "centro": tuple(nome for nome, *_resto in ns.INTER_SPEC),                                           # emoções
     "fundo": ("MOTION", "TYPING", "NOVELTY", "SILENCE", "WORK", "PLAY", "SOUND", "SOCIAL", "WEB"),       # o computador
     "lados": ("POKE", "DRAG", "DISMISS", "CARESS", "TOY_NEAR", "TOY_TAKEN", "THROW", "IMPACT", "INCOMODO",
-              "PEDIDO", "RECUSA"),                                                                      # você
+              "PEDIDO", "RECUSA", "ALIVIO"),                                                                      # você
     "cerebelo": ("PRESO", "LEMBRA_FUGA", "PLACA", "ANTECIPA_PLACA", "VISITA", "RECEIO", "RANCOR", "ANTICIPATE"),
-    "tronco": ("FATIGUE", "LONELY", "BOREDOM"),                                                         # o corpo
+    "tronco": ("FATIGUE", "LONELY", "BOREDOM", "PENDENCIA"),                                                         # o corpo
 }
 ESPACO = 0.085                  # distância mínima entre dois neurônios
 

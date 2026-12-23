@@ -2,7 +2,7 @@
 
 > Gerado por `ferramentas/gerar_doc_rede.py` a partir do código. Não edite à mão: rode o script.
 
-A rede tem **476 neurônios** de integração e disparo com vazamento (LIF), **16032 sinapses**, **31 canais sensoriais**, **10 populações de interneurônios** e **15 populações motoras**.
+A rede tem **498 neurônios** de integração e disparo com vazamento (LIF), **16574 sinapses**, **33 canais sensoriais**, **10 populações de interneurônios** e **16 populações motoras**.
 
 ## Como o sinal anda
 
@@ -60,20 +60,22 @@ computador e você ──► sentidos (0..1) ──► neurônios sensoriais (Po
 | `RECEIO` | receio de fugir | não | interno: fugas que deram errado (devolvido ao canto) |
 | `RANCOR` | rancor | não | interno: tempo de castigo acumulado, decai devagar |
 | `INCOMODO` | incômodo | não | você insistiu: cutucadas, arremessos ou segurar demais, ou acordou ele |
+| `PENDENCIA` | tarefas em aberto | não | interno: o peso das tarefas em aberto que você liberou (não habitua) |
+| `ALIVIO` | tarefa terminada | não | você terminou uma tarefa que ele acompanhava |
 
 ## Interneurônios
 
 | População | Nome no monitor | Tipo | Neurônios | Entradas (peso) |
 |---|---|---|---:|---|
 | `ALERT` | alerta | excitatória | 16 | MOTION (+0.14), ANTICIPATE (+0.12), ANTECIPA_PLACA (+0.12), IMPACT (+0.10), POKE (+0.08), NOVELTY (+0.06), DRAG (+0.06), TOY_TAKEN (+0.06), CALM (−0.06), THROW (+0.05), TIRED (−0.05), QUIET (−0.04), INHIB (−0.04), PRESO (+0.04), PLAY (+0.03), DISMISS (+0.03), INCOMODO (+0.03), TYPING (+0.02), PLACA (+0.02) |
-| `FOCUS` | foco | excitatória | 16 | WORK (+0.14), PEDIDO (+0.12), QUIET (−0.08), TYPING (+0.05), INHIB (−0.03) |
+| `FOCUS` | foco | excitatória | 16 | WORK (+0.14), PEDIDO (+0.12), QUIET (−0.08), TYPING (+0.05), PENDENCIA (+0.05), INHIB (−0.03) |
 | `CURIOUS` | curiosidade | excitatória | 16 | BOREDOM (+0.12), NOVELTY (+0.10), DRAG (+0.07), WEB (+0.06), TOY_NEAR (+0.06), POKE (+0.05), ALERT (+0.05), QUIET (−0.05), SOCIAL (+0.04), GLOOM (−0.04), TIRED (−0.04), THROW (+0.03), INHIB (−0.03) |
-| `PLAYFUL` | brincadeira | excitatória | 12 | TOY_NEAR (+0.10), BOREDOM (+0.09), PLAY (+0.08), POKE (+0.08), THROW (+0.08), GLOOM (−0.06), DRAG (+0.05), CARESS (+0.05), FRUSTRATION (−0.05), TIRED (−0.05), INHIB (−0.03), SOUND (+0.02) |
-| `CALM` | calma | excitatória | 12 | CARESS (+0.07), SOUND (+0.06), FRUSTRATION (−0.06), VISITA (+0.05), WORK (+0.03), SILENCE (+0.03) |
+| `PLAYFUL` | brincadeira | excitatória | 12 | ALIVIO (+0.14), TOY_NEAR (+0.10), BOREDOM (+0.09), PLAY (+0.08), POKE (+0.08), THROW (+0.08), GLOOM (−0.06), DRAG (+0.05), CARESS (+0.05), FRUSTRATION (−0.05), TIRED (−0.05), PENDENCIA (−0.05), INHIB (−0.03), SOUND (+0.02) |
+| `CALM` | calma | excitatória | 12 | CARESS (+0.07), SOUND (+0.06), FRUSTRATION (−0.06), VISITA (+0.05), ALIVIO (+0.05), WORK (+0.03), SILENCE (+0.03) |
 | `TIRED` | cansaço | excitatória | 12 | FATIGUE (+0.08), SILENCE (+0.06) |
 | `QUIET` | quietude | inibitória | 12 | SILENCE (+0.08), FATIGUE (+0.03), LONELY (+0.03) |
 | `INHIB` | inibição | inibitória | 20 | ALERT (+0.10), FOCUS (+0.06), CURIOUS (+0.06), PLAYFUL (+0.06), FRUSTRATION (+0.04) |
-| `FRUSTRATION` | frustração | excitatória | 12 | RECUSA (+0.25), CARTAZ (−0.20), DISMISS (+0.12), INCOMODO (+0.12), TOY_TAKEN (+0.10), PRESO (+0.10), IMPACT (+0.06), RANCOR (+0.04), DRAG (+0.03), CALM (−0.03) |
+| `FRUSTRATION` | frustração | excitatória | 12 | RECUSA (+0.25), CARTAZ (−0.20), DISMISS (+0.12), INCOMODO (+0.12), TOY_TAKEN (+0.10), PRESO (+0.10), ALIVIO (−0.10), IMPACT (+0.06), RANCOR (+0.04), DRAG (+0.03), CALM (−0.03), PENDENCIA (+0.01) |
 | `GLOOM` | desânimo | excitatória | 12 | TOY_TAKEN (+0.10), VISITA (−0.10), LONELY (+0.08), PLAYFUL (−0.05), RECUSA (+0.05), RECEIO (+0.04), DISMISS (+0.03), TIRED (+0.03), IMPACT (+0.02) |
 
 ## Motores
@@ -95,6 +97,7 @@ computador e você ──► sentidos (0..1) ──► neurônios sensoriais (Po
 | `TRAVESSURA` | decisão | aprontar | PLACA (−0.60), GLOOM (−0.50), BOREDOM (+0.30), CALM (−0.30), CURIOUS (+0.20), RANCOR (+0.15), PLAYFUL (+0.12) | apronta uma travessura (a taxa vira a frequência) |
 | `PAPEL` | decisão | atirar papel | FRUSTRATION (+0.40), CALM (−0.40) | atira bolinha de papel (na revolução) |
 | `ACEITAR` | decisão | aceitar o castigo | CALM (+0.45), FRUSTRATION (−0.40), CARESS (+0.30), RANCOR (−0.20), VISITA (+0.08) | aceita o castigo e sai do canto por conta própria (perdão) |
+| `COBRAR` | decisão | cobrar tarefa | PENDENCIA (+0.30), TIRED (−0.20), FOCUS (−0.12), PLAYFUL (−0.10) | cobra uma tarefa em aberto |
 
 ## Decisões pela rede
 

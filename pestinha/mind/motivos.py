@@ -53,6 +53,8 @@ CAUSAS = {
     "RECEIO": "ele tinha receio de fugir",
     "RANCOR": "ele ainda guardava rancor do castigo",
     "INCOMODO": "você insistiu demais",
+    "PENDENCIA": "há tarefa sua em aberto",
+    "ALIVIO": "você terminou uma tarefa",
 }
 
 TRAVESSURAS = {

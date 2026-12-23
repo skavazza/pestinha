@@ -190,7 +190,7 @@ class ComputerSenses:
     """
 
     PULSE_TAU = {"MOTION": 2.0, "NOVELTY": 3.0, "POKE": 1.5, "DISMISS": 6.0, "THROW": 2.0, "IMPACT": 4.0,
-                 "TOY_TAKEN": 4.0}
+                 "TOY_TAKEN": 4.0, "ALIVIO": 4.0}
 
     def __init__(self):
         """Estado dos sentidos: pulsos que decaem, níveis de atividade e se você está arrastando ou fazendo carinho."""

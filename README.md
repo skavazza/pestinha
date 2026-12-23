@@ -12,7 +12,7 @@ Pets de tela para Windows, macOS e Linux, cada um com o próprio cérebro. São 
 - **Kraken**, o polvo mascote da Kraken Tech: um colega de TI simpático, com tentáculos que balançam conforme o humor.
 
 Os três têm a mesma rede neural, mas cada um tem seu temperamento, seu conteúdo e sua memória, separados.
-Quem decide o que o pet sente e faz é uma **rede neural pulsada** de 470 neurônios (integração e disparo com
+Quem decide o que o pet sente e faz é uma **rede neural pulsada** de 498 neurônios (integração e disparo com
 vazamento), alimentada pelo que acontece no seu computador e pelo que você faz com ele. Algumas regras
 do programa (limiares, o que pode ou não acontecer) são escritas à mão; a seção
 [Como a decisão funciona](docs/ARQUITETURA.md#como-a-decisão-funciona) explica o que é aprendido e o que é regra.
@@ -44,7 +44,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Convite para brincar** | Entediado, ele traz a bolinha até perto do cursor e espera. Jogou, ele busca; ignorou, ele desiste sem se frustrar. Nunca durante o foco. |
 | **Notebook** | Quando você trabalha (VS Code, Visual Studio, PyCharm, Claude, Codex), ele pode sentar atrás do notebook e trabalhar junto. Você também pode pedir; ele decide se quer. |
 | **Lembretes e foco** | Traz um post-it azul na hora que você marcou. Na sessão de foco (25 ou 50 minutos), não apronta e tenta trabalhar junto. |
-| **Lê as suas anotações** | Só as que você liberar: comenta o assunto em post-its e cobra as tarefas até você marcar Feito. |
+| **Lê as suas anotações** | Só as que você liberar: comenta o assunto em post-its, sente o peso das tarefas em aberto (idade, prazo, importância) e cobra até você marcar Feito. |
 | **Ações úteis** | Anotações rápidas, com lembrete quando houver data, atalhos para os seus programas e aviso opcional de bateria fraca. |
 | **Aprende a hora certa** | Descobre com o uso em que situações você gosta que ele chame, apronte ou trabalhe junto. |
 | **Sonha** | Dormindo, revive o que aconteceu e fixa o que se repetiu. O tema aparece numa nuvem de pensamento. |

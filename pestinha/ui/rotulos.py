@@ -37,6 +37,8 @@ CANAIS_SENSORIAIS = {
     "RECEIO": "receio de fugir",
     "RANCOR": "rancor",
     "INCOMODO": "incômodo",
+    "PENDENCIA": "tarefas em aberto",
+    "ALIVIO": "tarefa terminada",
 }
 
 INTERNEURONIOS = {
@@ -68,6 +70,7 @@ MOTORES = {
     "TRAVESSURA": "aprontar",
     "PAPEL": "atirar papel",
     "ACEITAR": "aceitar o castigo",
+    "COBRAR": "cobrar tarefa",
 }
 
 GRUPOS = {"sensory": "sentido", "inter": "interneurônio", "motor": "motor"}

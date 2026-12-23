@@ -11,7 +11,8 @@
     "TOY_TAKEN->FRUSTRATION": 0.6,
     "TOY_NEAR->PLAYFUL": 1.3,
     "DISMISS->FRUSTRATION": 1.3,
-    "IMPACT->FRUSTRATION": 1.2
+    "IMPACT->FRUSTRATION": 1.2,
+    "PENDENCIA->PLAYFUL": 0.6
   },
   "brincadeira": {
     "bola": 1.0,

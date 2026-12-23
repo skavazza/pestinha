@@ -85,11 +85,14 @@ SENSORY_SPEC = {
     "RECEIO":  (6,  40.0, 0.0,        1.0),   # interno: fugas que deram errado (devolvido ao canto)
     "RANCOR":  (6,  40.0, 0.0,        1.0),   # interno: tempo de castigo acumulado, decai devagar
     "INCOMODO": (6,  60.0, 0.0,        1.0),   # você insistiu: cutucadas, arremessos ou segurar demais, ou acordou ele
+    "PENDENCIA": (6, 60.0, 0.0,        1.0),   # interno: o peso das tarefas em aberto que você liberou (não habitua)
+    "ALIVIO":  (6,  80.0, 0.0,        1.0),   # você terminou uma tarefa que ele acompanhava
 }
 
-# Sentidos criados depois que os personagens já existiam. Ficam no fim de SENSORY_SPEC e têm sorteio próprio:
+# Sentidos e motores criados depois que os personagens já existiam. Ficam no fim das listas e têm sorteio próprio:
 # no sorteio principal, mudariam todas as conexões, e cada pet viraria outro "indivíduo".
-SENTIDOS_NOVOS = {"INCOMODO"}
+SENTIDOS_NOVOS = {"INCOMODO", "PENDENCIA", "ALIVIO"}
+MOTORES_NOVOS = {"COBRAR"}
 
 # ============================================================
 # APRENDIZADO POR CARINHO (regra de três fatores)
@@ -143,6 +146,7 @@ MOTOR_SPEC = [
     ("TRAVESSURA", 10, 60.0, 0.030, 4.0),   # apronta uma travessura (a taxa vira a frequência)
     ("PAPEL",   10, 60.0, 0.030, 4.0),      # atira bolinha de papel (na revolução)
     ("ACEITAR", 10, 80.0, 0.020, 4.0),      # aceita o castigo e sai do canto por conta própria (perdão)
+    ("COBRAR",  10, 80.0, 0.020, 4.0),      # cobra uma tarefa em aberto
 ]
 
 # ============================================================
@@ -297,9 +301,21 @@ CONNECTIONS = [
     ("RECEIO",  "GLOOM",   0.04, 0.6),
     ("CARTAZ",  "FRUSTRATION", -0.20, 0.6), # 9) colar cartaz é desabafo
     ("BOREDOM", "FUGIR",   0.15, 0.6),      # 10) entediado no canto, foge do tédio
+
+    # ---- responsabilidade: as tarefas em aberto pesam, e terminar alivia ----
+    ("PENDENCIA", "FOCUS",  0.05, 0.6),     # inquieto para trabalhar
+    ("PENDENCIA", "PLAYFUL", -0.05, 0.6),   # ...e com menos cabeça para brincar
+    ("PENDENCIA", "FRUSTRATION", 0.012, 0.6),  # incomoda, mas sozinha não pode virar protesto
+    ("PENDENCIA", "COBRAR", 0.30, 0.6),
+    ("FOCUS",   "COBRAR", -0.12, 0.6),      # você já está trabalhando: ele espera
+    ("PLAYFUL", "COBRAR", -0.10, 0.6),      # brincando, ele se distrai
+    ("TIRED",   "COBRAR", -0.20, 0.6),
+    ("ALIVIO",  "PLAYFUL", 0.14, 0.6),
+    ("ALIVIO",  "CALM",    0.05, 0.6),
+    ("ALIVIO",  "FRUSTRATION", -0.10, 0.6),
 ]
 
-DECISION_MOTORS = {"SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR"}   # decisões, não expressão
+DECISION_MOTORS = {"SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR", "COBRAR"}   # decisões, não expressão
 LATERAL_INHIBITION = 0.05      # cada motor inibe os outros
 STARTLE_INHIBITION = 0.10      # o susto inibe mais forte
 
@@ -428,7 +444,8 @@ class LIFBrain(Brain):
             s_rate[sl], s_d[sl], s_tau_rec[sl] = rate, d, rec
 
         n_novos = sum(SENSORY_SPEC[c][0] for c in SENTIDOS_NOVOS)
-        antigos = np.r_[0:self.Ns - n_novos, self.Ns:self.N]
+        n_motores = sum(n for nome, n, *_resto in MOTOR_SPEC if nome in MOTORES_NOVOS)
+        antigos = np.r_[0:self.Ns - n_novos, self.Ns:self.N - n_motores]
         tau_m[antigos] *= rng.uniform(0.9, 1.1, len(antigos))       # heterogeneidade
         rng_novos = np.random.default_rng(self.seed + 2)
 
@@ -449,7 +466,7 @@ class LIFBrain(Brain):
         def connect(pre, post, weight, density):
             """Liga dois pools com peso e densidade; o peso de cada ligação varia um pouco (lognormal, média 1)."""
             a, b = self.pool(pre), self.pool(post)
-            sorteio = rng_novos if pre in SENTIDOS_NOVOS else rng
+            sorteio = rng_novos if pre in SENTIDOS_NOVOS or post in MOTORES_NOVOS else rng
             mask = sorteio.random((a["n"], b["n"])) < density
             strength = sorteio.lognormal(0.0, 0.25, (a["n"], b["n"]))
             strength /= np.exp(0.25 ** 2 / 2)         # média 1
@@ -461,7 +478,7 @@ class LIFBrain(Brain):
                 weight *= self.temperament.get(f"{pre}->{post}", self.temperament.get(post, 1.0))
             connect(pre, post, weight, density)
 
-        motors = [m[0] for m in MOTOR_SPEC]
+        motors = [m[0] for m in MOTOR_SPEC if m[0] not in MOTORES_NOVOS]     # os novos não competem com os outros
         for a in motors:
             for b in motors:
                 # motores de expressão (corpo) e de decisão (sentar, fugir...) competem só dentro do seu grupo

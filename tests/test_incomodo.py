@@ -13,7 +13,7 @@ import pytest  # noqa: E402
 
 from pestinha import config  # noqa: E402
 from pestinha.ajustes import INSISTENCIA_MAXIMA  # noqa: E402
-from pestinha.core.nervous_system import SENSORY_SPEC, SENTIDOS_NOVOS, LIFBrain  # noqa: E402
+from pestinha.core.nervous_system import MOTORES_NOVOS, SENSORY_SPEC, SENTIDOS_NOVOS, LIFBrain  # noqa: E402
 from pestinha.paths import Paths  # noqa: E402
 from pestinha.sense import senses  # noqa: E402
 
@@ -54,7 +54,7 @@ def viver(relogio, s, segundos, cada_segundo=lambda: None, carinho=False, cerebr
 def test_o_sentido_novo_nao_muda_quem_ele_e(pet):
     b = cerebro(pet)
     antigos = np.concatenate([np.arange(p["start"], p["start"] + p["n"])
-                              for p in b.pools if p["name"] not in SENTIDOS_NOVOS])
+                              for p in b.pools if p["name"] not in SENTIDOS_NOVOS | MOTORES_NOVOS])
     conexoes = np.packbits(b.W_base[np.ix_(antigos, antigos)] != 0).tobytes()
     assert hashlib.sha256(conexoes).hexdigest()[:16] == CONEXOES[pet]
 
