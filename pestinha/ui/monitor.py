@@ -1,7 +1,7 @@
 """
 NEURAL MONITOR - o que a rede está fazendo agora, sincronizado com o corpo.
 
-    no alto    a última coisa que ele fez e por quê (mind/motivos.py)
+    no alto    a última coisa que ele fez e por quê, e o que aprendeu com você (mind/motivos.py)
     esquerda   duas vistas, trocadas no título do cartão:
                cérebro    os neurônios em 3D, acendendo ao vivo (ui/grafo.py);
                           arrastar gira, a roda aproxima, duplo clique volta
@@ -23,6 +23,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
+from ..mind.motivos import aprendido
 from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
 from .grafo import GrafoVivo
 from .rotulos import nome_canal
@@ -41,7 +42,7 @@ HZ_CHEIO = 12.0                 # Hz que enche a barra de uma decisão
 HABITUADO = 0.995               # eficácia abaixo disso: o canal já perdeu força, e o painel mostra quanto
 QUADRO_MS = 50                  # da teia de neurônios
 PAINEL_A_CADA = {"cérebro": 4, "disparos": 2}   # quadros entre dois desenhos do painel inteiro (números e barras)
-FAIXA = 32                      # px da linha "por que ele fez isso"
+FAIXA = 54                      # px das duas linhas: por que ele fez isso e o que aprendeu com você
 LIMIARES = {"SENTAR": LIMIAR_SENTAR_HZ, "FUGIR": LIMIAR_FUGA_HZ, "CANTO": LIMIAR_CANTO_HZ}
 
 
@@ -88,7 +89,7 @@ class NeuralMonitor(PainelFlutuante):
     """Janela de diagnóstico: mostra os disparos da rede, a atividade dos motores e as necessidades do pet em tempo real."""
     def __init__(self, app, default_pos):
         """Cria a janela do monitor e um relógio para redesenhar."""
-        super().__init__(app, "neural", f"{app.nome} · Monitor neural", (1180, 740), (980, 660), default_pos)
+        super().__init__(app, "neural", f"{app.nome} · Monitor neural", (1180, 762), (980, 682), default_pos)
         self.vista = "cérebro"
         self.grafo = GrafoVivo(app.brain, COR_DO_TIPO)
         self._caixa = None              # área do cérebro 3D, onde arrastar gira em vez de mover o painel
@@ -208,12 +209,15 @@ class NeuralMonitor(PainelFlutuante):
         p.end()
 
     def _motivo(self, p, area):
-        """Uma linha: o que ele fez por último, por quê e há quanto tempo."""
+        """Duas linhas: o que ele fez por último, por quê e há quanto tempo; e os costumes que aprendeu."""
         p.setPen(QPen(BORDA, 1))
         p.setBrush(CARTAO)
         p.drawRoundedRect(area, 10, 10)
         motivos = self.app.motivos
         dentro = area.adjusted(14, 0, -14, 0)
+        dentro, embaixo = dentro.adjusted(0, 5, 0, -26), dentro.adjusted(0, 28, 0, -5)
+        self._texto(p, embaixo, aprendido(self.app.costumes)
+                    or "Ainda está aprendendo em que horas você gosta de companhia.", SUAVE, 12)
         if motivos.texto is None:
             self._texto(p, dentro, "Ele ainda não fez nada. Aqui aparece a última ação e o motivo.", SUAVE, 13)
             return

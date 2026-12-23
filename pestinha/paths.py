@@ -95,6 +95,11 @@ class PetPaths:
         return self.base / "castigo.json"
 
     @property
+    def costumes(self):
+        """Em que situações costuma dar certo chamar, aprontar e sentar (não existia na versão antiga)."""
+        return self.base / "costumes.json"
+
+    @property
     def falas_ia(self):
         """Falas escritas pela IA local, por situação (só com 'Falas com IA local' ligado)."""
         return self.base / "falas_ia.txt"

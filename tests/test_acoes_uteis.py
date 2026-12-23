@@ -19,8 +19,12 @@ from pestinha.core.atalhos import ATALHOS_MAXIMO, Atalhos  # noqa: E402
 from pestinha.sense import senses  # noqa: E402
 from pestinha.ui import ui as ui_mod  # noqa: E402
 from pestinha.ui.anotacoes import JanelaAnotacoes  # noqa: E402
-from test_configuracoes import janela  # noqa: E402,F401
-from test_lembretes import avisos, mundo  # noqa: E402,F401
+import test_configuracoes  # noqa: E402
+import test_lembretes  # noqa: E402
+
+janela = test_configuracoes.janela
+avisos = test_lembretes.avisos
+mundo = test_lembretes.mundo          # fixtures de outros arquivos
 
 
 def botao(raiz, texto):
@@ -90,7 +94,7 @@ def test_atalhos_sem_repetir_em_ordem_e_com_limite(tmp_path):
     assert len(a.itens) == ATALHOS_MAXIMO
 
 
-def test_escolher_e_tirar_nas_configuracoes(janela, monkeypatch, tmp_path):  # noqa: F811
+def test_escolher_e_tirar_nas_configuracoes(janela, monkeypatch, tmp_path):
     monkeypatch.setattr(plataforma, "EXTENSOES", (".exe", ".lnk"))
     escolha = [str(tmp_path / "Editor.lnk")]
     monkeypatch.setattr(ui_mod.QFileDialog, "getOpenFileName", lambda *a, **k: (escolha[0], ""))
@@ -102,7 +106,7 @@ def test_escolher_e_tirar_nas_configuracoes(janela, monkeypatch, tmp_path):  # n
     assert Atalhos(janela.paths.atalhos).itens == []
 
 
-def test_so_abre_com_o_clique_e_avisa_se_falhar(mundo, monkeypatch):  # noqa: F811
+def test_so_abre_com_o_clique_e_avisa_se_falhar(mundo, monkeypatch):
     m, b = mundo, mundo.b
     abertos, recados = [], []
     monkeypatch.setattr(plataforma, "abrir_programa", abertos.append)
@@ -143,7 +147,7 @@ def test_leitura_da_bateria(monkeypatch):
     assert senses.bateria() is None
 
 
-def test_bateria_avisa_uma_vez_por_descarga(mundo, monkeypatch):  # noqa: F811
+def test_bateria_avisa_uma_vez_por_descarga(mundo, monkeypatch):
     m, b = mundo, mundo.b
     estado = [(15.0, False)]
     monkeypatch.setattr(senses, "bateria", lambda: estado[0])

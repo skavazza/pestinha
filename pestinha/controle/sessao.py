@@ -144,6 +144,8 @@ class SessaoMixin:
             parado = now - self._pausado_em
             self.memory.deslocar(parado)                     # o tempo parado não expira episódios
             self.castigo.deslocar(parado)                    # nem a fuga, a entrada e o cartaz
+            if self.sentou_em is not None:
+                self.sentou_em += parado                     # nem o tempo sentado em paz
             self.mesa.deslocar(parado)                       # nem o pedido de trabalho
             self.conditioning.deslocar(parado)               # nem as janelas de condicionamento
             self._pausado_em = None
@@ -206,6 +208,7 @@ class SessaoMixin:
             ("a homeostase", lambda: self.drives.save(self.pet_paths.drives)),
             ("a memória", self.memory.save),
             ("o cantinho", self.castigo.salvar),
+            ("os costumes", self.costumes.salvar),
             ("o condicionamento", self.conditioning.save),
             ("o protesto", self.protest_ctl.save),
             ("a tristeza", self.sad.save),

@@ -84,6 +84,9 @@ ESPERA_CONVITE_S = 12.0         # s que ele espera ao lado da bolinha antes de d
 RODADAS_CONVITE = 5             # quantas vezes seguidas ele busca a bolinha que você joga
 INTERVALO_CONVITE_S = 900.0     # s entre convites; cada um ignorado aumenta mais um tanto destes
 INTERVALO_CONVITE_TESTE_S = 30.0    # o mesmo, no modo teste
+TAXA_COSTUME = 0.2              # quanto cada resultado muda o costume daquela situação (core/costumes.py)
+EVIDENCIA_COSTUME = 3           # resultados numa situação antes de o costume valer
+SENTADO_EM_PAZ_S = 300.0        # s sentado sem ninguém tirar: conta como boa hora para trabalhar junto
 INTERVALO_PAPEL = 0.45          # s entre bolinhas de papel na revolução
 
 # ---------------------------------------------------------------------------
@@ -215,6 +218,9 @@ _LIMITES = {
     "RODADAS_CONVITE": (int, 1, 100),
     "INTERVALO_CONVITE_S": (float, 0.0, 86400.0),
     "INTERVALO_CONVITE_TESTE_S": (float, 0.0, 86400.0),
+    "TAXA_COSTUME": (float, 0.0, 1.0),
+    "EVIDENCIA_COSTUME": (int, 1, 100),
+    "SENTADO_EM_PAZ_S": (float, 1.0, 86400.0),
     "INTERVALO_PAPEL": (float, 0.05, 60.0),
     "HISTERESE": (float, 0.0, 1.0),
     "INSATISFACAO_MAXIMA": (float, 0.1, 10.0),

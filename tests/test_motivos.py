@@ -12,7 +12,9 @@ from pestinha.core.nervous_system import INTER_SPEC, MOTOR_SPEC, SENSORY_SPEC, L
 from pestinha.core.porque import caminho  # noqa: E402
 from pestinha.mind.motivos import CAUSAS, SENTIMENTOS, frase  # noqa: E402
 from pestinha.ui.monitor import ha_quanto_tempo  # noqa: E402
-from test_monitor import monitor  # noqa: E402,F401  (o app inteiro com o monitor aberto)
+import test_monitor  # noqa: E402
+
+monitor = test_monitor.monitor          # o app inteiro com o monitor aberto
 
 
 def sentindo(segundos=4, **sentidos):
@@ -77,7 +79,7 @@ def test_ha_quanto_tempo(segundos, texto):
     assert ha_quanto_tempo(segundos) == texto
 
 
-def test_monitor_mostra_a_ultima_acao(monitor):  # noqa: F811
+def test_monitor_mostra_a_ultima_acao(monitor):
     app = monitor.app
     antes = monitor.grab().toImage()
     app.agiu("Dormiu", causa="a energia caiu para 17%")
@@ -85,7 +87,7 @@ def test_monitor_mostra_a_ultima_acao(monitor):  # noqa: F811
     assert monitor.grab().toImage() != antes
 
 
-def test_cutucada_e_passeio_chegam_ao_monitor(monitor):  # noqa: F811
+def test_cutucada_e_passeio_chegam_ao_monitor(monitor):
     app = monitor.app
     app.pet.body.grounded = True
     app.poke_reflex(50.0)

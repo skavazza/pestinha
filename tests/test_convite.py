@@ -91,9 +91,9 @@ def test_ignorado_desiste_sem_frustracao_e_demora_mais_para_chamar(mundo):
     b.convite.comecar(mundo.agora())
     assert mundo.esperar()
     assert mundo.rodar(ESPERA_CONVITE_S + 1, lambda: b.convite.fase is None)
-    assert b.behavior.mission is None and b.convite.ignorados == 1
+    assert b.behavior.mission is None and b.convite.ignorados == {None: 1}
     assert (b.protest.grievance, b.sad.grievance) == antes
-    assert b.convite.proximo - mundo.agora() == pytest.approx(2 * INTERVALO_CONVITE_S, abs=1)
+    assert b.convite.proximo(None) - mundo.agora() == pytest.approx(2 * INTERVALO_CONVITE_S, abs=1)
 
 
 def test_aceito_ele_fica_feliz_busca_de_novo_e_uma_hora_cansa(mundo):
@@ -164,8 +164,8 @@ def test_nao_chama_e_para_na_hora_quando_nao_pode(mundo, monkeypatch, motivo):
         b.sleep.asleep = True
     entediar(b, monkeypatch)
     mundo.rodar(0.1)
-    assert not b.convite.ativo and b.convite.ignorados == 0
-    b.convite.proximo = 0.0
+    assert not b.convite.ativo and not b.convite.ignorados
+    b.convite.terminou = -1e9
     assert not mundo.rodar(1, lambda: b.convite.ativo)
 
 
@@ -179,7 +179,7 @@ def test_pegar_o_pet_ou_pausar_encerra_sem_contar_como_ignorado(mundo):
     b.convite.comecar(mundo.agora())
     b.toggle_pause()
     b.toggle_pause()
-    assert b.convite.fase is None and b.convite.ignorados == 0
+    assert b.convite.fase is None and not b.convite.ignorados
 
 
 def test_lembrete_passa_na_frente_do_convite(mundo):

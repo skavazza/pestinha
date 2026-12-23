@@ -2,6 +2,7 @@
 
 | Documento | Para quê |
 |---|---|
+| [../CLAUDE.md](../CLAUDE.md) | Guia rápido: onde mexer para mudar cada coisa, comandos, decisões e armadilhas. |
 | [ARQUITETURA.md](ARQUITETURA.md) | Como as partes conversam: camadas, ciclos, política de sessão, aprendizado, persistência e como acrescentar um comportamento. |
 | [REDE_NEURAL.md](REDE_NEURAL.md) | Canais, interneurônios, motores, conexões e decisões da rede. Gerado do código. |
 | [cerebro.html](cerebro.html) | Ilustração animada: a rede de cada personagem funcionando ao vivo. Baixe e abra no navegador. Gerada do código. |

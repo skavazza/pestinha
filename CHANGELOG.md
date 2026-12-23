@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## Ele aprende a hora certa
+
+- O pet aprende em que situações você gosta que ele chame para brincar, apronte ou sente para trabalhar. Se você ignora o
+  convite quando navega e brinca quando ouve música, ele passa a chamar menos em uma e mais na outra.
+- Aprende devagar: só depois de três resultados na mesma situação, e nunca desiste de vez.
+- O monitor neural mostra o que ele aprendeu com você, abaixo da última ação.
+- `CLAUDE.md`: um guia curto do projeto, com onde mexer para mudar cada coisa.
+
 ## Pequenas ações úteis
 
 - **Anotações**, no menu dele e no ícone da bandeja: escrever, copiar e apagar notas rápidas. Ficam só no computador.

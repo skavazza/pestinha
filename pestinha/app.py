@@ -44,6 +44,7 @@ from .ajustes import (
     INTERVALO_BATIDA as IMPACT_COOLDOWN,
     LIMIAR_CANTO_HZ,
     PEDIDO_NO_FOCO,
+    SENTADO_EM_PAZ_S,
     PUNICAO_DISPENSA as DISMISS_PENALTY,
     RECOMPENSA_CARINHO as CARESS_REWARD,
     SILENCIO_MOUSE as MOUSE_QUIET,
@@ -60,6 +61,7 @@ from .controle.interacao import InteracaoMixin
 from .controle.sessao import SessaoMixin
 from .core.conditioning import Conditioning
 from .core.anotacoes import Anotacoes
+from .core.costumes import Costumes
 from .core.emotion import PRIORITY, EmotionState
 from .core.episodic import EpisodicMemory
 from .core.homeostasis import Drives
@@ -134,6 +136,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.drives.load(self.pet_paths.drives, self.prof)
         self.memory = EpisodicMemory(self.pet_paths.episodes, self.pet_paths.preferences)
         self.memory.load()
+        self.costumes = Costumes(self.pet_paths.costumes)
+        self.memory.ao_resolver = self._aprender_travessura
         self.emotion = EmotionState()
         self.pet_state = PetState()
         self.conditioning = Conditioning(self.pet_paths.conditioning, self.prof["cond_rate"])
@@ -201,6 +205,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             Agenda(self.paths.lembretes), self.mischief, self.behavior,
             lambda titulo, texto: self.tray.icon.showMessage(titulo, texto, QSystemTrayIcon.Information, 10_000))
         self.proxima_bateria = 0.0
+        self.sentou_em = None           # quando sentou, até contar como tempo em paz
         self.anotacoes = Anotacoes(self.paths.anotacoes)
         self.floats = FloatManager(self)
         self.mischief_ctl.postit_weight = Play(self.play_weights).weight("postit")
@@ -628,18 +633,27 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         chamava, rates = self.convite.ativo, self.brain.pool_rates()
         resposta = self.convite.tick(
             dt, now, pode=self._pode_convidar(now, bounds, cursor), tedio=self.drives.channels()["BOREDOM"],
-            rates=rates, empurrou=self.last_cursor_push == now, teste=self.perms["modo_teste"])
+            rates=rates, empurrou=self.last_cursor_push == now, teste=self.perms["modo_teste"],
+            situacao=self.activity, ganho=self.costumes.ganho("convite", self.activity))
         if self.convite.ativo and not chamava:
             self.agiu("Foi buscar a bolinha para chamar você", max(("PLAYFUL", "CURIOUS"), key=rates.get))
         elif resposta == "ignorado":
             self.agiu("Parou de chamar para brincar", causa="o convite ficou sem resposta")
+            self.costumes.aprender("convite", self.convite.situacao, -0.6)
         elif resposta == "jogou":
             self.agiu("Foi buscar a bolinha", causa="você jogou com ele")
+            if self.convite.rodadas == 1:            # um convite, um resultado: as rodadas seguintes não contam
+                self.costumes.aprender("convite", self.convite.situacao, 1.0)
             self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
             self.drives.stimulate("play")
             self.drives.touched("play")
             self.memory.on_interaction()
             self.timeline.note_interaction()
+
+    def _aprender_travessura(self, contexto, acao, valencia):
+        """O fim de uma travessura ensina se aquela era uma boa hora (não fazer nada, ou não ter reação, não ensina)."""
+        if acao != "nada" and abs(valencia) > 0.1:
+            self.costumes.aprender("travessura", contexto.partition("|")[0], valencia)
 
     def _pode_convidar(self, now, bounds, cursor):
         """Só chama quando você está no computador sem trabalhar nem digitar, e ele e a bolinha estão livres."""
@@ -677,7 +691,13 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.pet_state.exclamacao_until = now + EXCLAMACAO_SEGUNDOS     # quer trabalhar, mas o notebook está longe
         pode_sentar = pode_sentar and self._notebook_perto()
         levantou = self.pet_state.at_desk and not self.mesa.sentado
-        mudou = self.mesa.tick(now, rates, motores["SENTAR"], pode_sentar, self.behavior.play)
+        sentar = motores["SENTAR"] * self.costumes.ganho("notebook", self.activity)
+        mudou = self.mesa.tick(now, rates, sentar, pode_sentar, self.behavior.play)
+        if mudou:
+            self.sentou_em = now if self.mesa.sentado else None
+        elif self.sentou_em is not None and now - self.sentou_em >= SENTADO_EM_PAZ_S:
+            self.sentou_em = None                    # uma vez por sentada
+            self.costumes.aprender("notebook", self.activity, 0.4)
         if mudou and self.mesa.sentado:
             self.agiu("Sentou no notebook", "SENTAR")
         elif mudou and pode_sentar:
@@ -713,6 +733,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             activity=self.activity, emotion=self.pet_state.emotion, perms=self.perms, prof=self.prof,
             fullscreen=self.fullscreen, asleep=self.asleep, protest_stage=self.protest.stage,
             working=self.activity in ("PROGRAMMING", "DESIGNING") and not self.mesa.sentado,
+            ganho=1.0 if self.protest.stage == 4 else self.costumes.ganho("travessura", self.activity),
         )
         if acao in TRAVESSURAS:                      # "nada" também é uma escolha, mas não se vê
             self.agiu(TRAVESSURAS[acao], "TRAVESSURA", "você pediu pelo menu" if pedido else None)

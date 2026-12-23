@@ -109,6 +109,8 @@ class InteracaoMixin:
     def arrancar_notebook(self, now):
         """Arrancaram o notebook dele: ele levanta e fica bravo ou triste, conforme o pet."""
         self.mesa.levantar_arrancado(now)
+        self.sentou_em = None
+        self.costumes.aprender("notebook", self.activity, -0.8)
         self.agiu("Saiu do notebook", causa="o notebook foi levado")
         self.senses.dismissed()                    # a dispensa entra na rede como frustração
         alvo = self.sad_ctl if self.reacao_notebook == "triste" else self.protest_ctl
@@ -219,6 +221,9 @@ class InteracaoMixin:
 
     def menu_alternar_notebook(self):
         """Menu: mostra ou esconde o notebook; sem o notebook, ele não pode sentar nele."""
+        if self.mesa.sentado:
+            self.sentou_em = None
+            self.costumes.aprender("notebook", self.activity, -0.6)     # tirou enquanto ele trabalhava
         self.mesa.alternar_notebook()
         self.pet_state.at_desk = self.mesa.sentado
         if not self.mesa.sentado:
@@ -226,4 +231,6 @@ class InteracaoMixin:
 
     def menu_pedir_trabalho(self):
         """Menu: 'Pedir para trabalhar' (ele pode aceitar, ou recusar com frustração)."""
+        if not self.mesa.em_pedido:                  # insistir não conta de novo
+            self.costumes.aprender("notebook", self.activity, 0.6)
         self.mesa.pedir(time.monotonic())

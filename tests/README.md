@@ -39,6 +39,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_configuracoes.py` | Janela de configurações: os interruptores funcionam com mouse e teclado, e um caminho comprido não corta as opções. |
 | `test_conteudo.py` | Etapa 2 do multipet: conteúdo por pet (frases, cartazes, memes, imagens). |
 | `test_convite.py` | Convite para brincar: entediado, ele traz a bolinha, espera, e aceitar ou ignorar tem o efeito certo. |
+| `test_costumes.py` | Costumes: ele aprende em que situação vale a pena chamar, aprontar ou sentar, devagar e sem nunca desistir de vez. |
 | `test_digitacao.py` | Balanço de digitação: só enquanto ele está sentado no notebook, pequeno e rítmico. |
 | `test_escolha_pet.py` | Etapa 3 do multipet: escolha do personagem nas configurações e o nome certo em cada texto. |
 | `test_expressao_continua.py` | Rosto contínuo: a forma dos olhos segue (valência, ativação) do cérebro, misturando as predefinidas. |

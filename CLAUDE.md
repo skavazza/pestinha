@@ -1,0 +1,119 @@
+# Guia do projeto (leia primeiro)
+
+Pet de desktop em Python 3.11+ e PySide6, com uma rede neural de disparo (476 neurônios). Este arquivo existe para
+não ser preciso reler o código inteiro a cada mudança: ache a linha em "Onde mexer", abra só aqueles arquivos e,
+no fim, **atualize este guia** se algo daqui mudou. Fale com a pessoa em português simples.
+
+Detalhes: [docs/ARQUITETURA.md](docs/ARQUITETURA.md) (camadas, ciclos, persistência),
+[docs/REDE_NEURAL.md](docs/REDE_NEURAL.md) (gerado), o README de cada pasta de `pestinha/` (gerado, uma linha por
+arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
+
+## Regras que não mudam
+
+- Nunca move nem clica o cursor, nunca rouba o foco, nunca culpa ou pressiona a pessoa.
+- Só lê nome do programa, ocioso, posição do cursor, geometria das janelas e bateria. Nunca título nem conteúdo.
+- Nada vai para a internet sozinho (só a busca de memes, com clique). Programas só abrem com clique da pessoa.
+- Camadas: `core < sense < body < world < mind < ui < controle < app`. `core/` é puro, sem Qt.
+- Números de comportamento em `ajustes.py`, com faixa em `_LIMITES` (um teste recusa constante sem uso).
+- Arquivos só por `store.py`, caminhos só por `paths.py`. Estado salvo é validado ao ler e tem teste com lixo.
+- A primeira frase da docstring do módulo vai para o README da pasta.
+
+## Onde mexer
+
+| Para mudar... | Abra | Testes |
+|---|---|---|
+| Rede: canais, neurônios, conexões | `core/nervous_system.py` (`SENSORY_SPEC`, `INTER_SPEC`, `MOTOR_SPEC`, `CONNECTIONS`) | `test_nucleo`, `test_incomodo` |
+| Jeito de cada pet | `pets/<id>.json` (`temperamento`) | `test_kraken`, `test_jorge` |
+| Controles de personalidade | `config.TRACOS`, `LIFBrain.ajustar`, `ui/ui.py` (`_grupo_personalidade`) | `test_personalidade` |
+| O que os sentidos medem | `sense/senses.py`; valores entram em `app.think` | `test_incomodo` |
+| **Quando** é boa hora (por situação) | `core/costumes.py`; ligado em `app.py` | `test_costumes` |
+| **Qual** travessura fazer | `core/episodic.py`, `mind/mischief_ctl.py` | `test_nucleo` |
+| Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
+| Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
+| Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
+| Castigo | `mind/castigo_ctl.py` | `test_castigo*` |
+| Andar, pular, girar | `body/behavior.py`, `core/physics.py` | `test_giro_antecipacao` |
+| Desenho | `body/pet.py`, `body/desenho_rosto.py`, `body/desenho_polvo.py` (Kraken) | `test_kraken` |
+| Lembretes, foco, pausas, bateria | `core/lembretes.py`, `mind/lembretes_ctl.py`, `ui/lembretes.py` | `test_lembretes`, `test_acoes_uteis` |
+| Anotações e atalhos de programas | `core/anotacoes.py`, `core/atalhos.py`, `ui/anotacoes.py` | `test_acoes_uteis` |
+| Falas com IA local (Ollama) | `core/falas.py`, `mind/ia_local.py`, `mind/falas_ctl.py` | `test_falas_ia` |
+| Busca de memes | `mind/memes_web.py`, `ui/busca_memes.py` | `test_memes_web` |
+| Permissões | `config.DEFAULT_PERMISSIONS` e `PERMISSION_GROUPS` (a tela se monta sozinha) | `test_configuracoes` |
+| Configurações, bandeja / visual | `ui/ui.py` / `ui/estilo.py` | `test_configuracoes` |
+| Menu do botão direito | `controle/interacao.py` (`show_pet_menu`) | `test_acoes_uteis` |
+| Monitor neural | `ui/monitor.py`, `ui/grafo.py`; frases em `mind/motivos.py`, causa em `core/porque.py` | `test_monitor`, `test_motivos` |
+| Janelas e programas do sistema | `plataforma/<sistema>.py`, mesmas funções em todos | `test_plataforma` |
+
+`app.py` cria tudo e tem os ciclos: `frame` (16 ms, corpo), `think` (100 ms, rede), `sense` (500 ms, programa ativo),
+`ver_lembretes` (1 s) e `save` (30 s). `controle/` são mixins do app.
+
+## Como a decisão funciona
+
+sentidos (0 a 1) → rede → Hz dos motores → vontade → regras de "pode agora?" → ação.
+
+- `temperamento`: ganhos nas sinapses dos sentidos. `"PRE->POS"` **substitui** o ganho geral `"POS"`, não multiplica.
+- `LIFBrain.ajustar` multiplica por cima, sem acumular e sem apagar o aprendizado. `brain.save` guarda só a semente,
+  a habituação e o que foi aprendido; os pesos nascem da semente.
+- Mudar a rede muda "quem ele é": `test_incomodo` confere a assinatura das conexões. Canal novo vai **no fim** e em
+  `SENTIDOS_NOVOS`.
+
+### Costumes (`core/costumes.py`)
+
+Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. A situação é o tipo de programa
+(`activity`); `AWAY` não ensina. Vira um ganho, e só a partir de 3 resultados.
+
+| Hábito | Ganho | Onde age | O que ensina |
+|---|---|---|---|
+| convite | 0,35 a 1,8 | divide o **intervalo** entre convites | jogou +1 (uma vez por convite), ignorou -0,6 |
+| travessura | 0,35 a 1,8 | multiplica a chance por segundo | valência do episódio, se maior que 0,1 em módulo |
+| notebook | 0,6 a 1,3 | multiplica os Hz de `SENTAR` | pedido +0,6, 5 min em paz +0,4, esconder -0,6, arrancar -0,8 |
+
+- Fica fora da rede de propósito: os sentidos de situação habituam, e o aprendizado sumiria ao longo da sessão.
+- No convite o ganho age no intervalo: com tédio o sorteio sai em segundos, então mexer nele quase não muda nada.
+- Medido: `SENTAR` fica perto de 10 Hz com você trabalhando e de 6 a 9 Hz com a bolinha perto; o limiar é 6.
+- Simulado (10 dias, 6 h/dia): navegando, com 10% de aceite, cai de 3 ou 4 convites por dia para 1; com música, 80% de
+  aceite, sobe de uns 10 para 15.
+- O monitor mostra os Hz de `SENTAR` sem o ganho do costume.
+- Ideias ainda não feitas: sonhar (rever o dia no sono), humor que dura horas, conhecer os horários da pessoa.
+
+## Comandos
+
+```bash
+python main.py                       # --direto abre com as permissões salvas; --sair-em 25 fecha sozinho
+python -m pyflakes pestinha tests main.py ferramentas conftest.py
+python ferramentas/gerar_readmes.py  # criou módulo ou mudou docstring
+python ferramentas/gerar_doc_rede.py # mudou a rede ou limiares
+python ferramentas/gerar_cerebro.py  # mudou a rede ou pets/*.json (docs/cerebro.html)
+```
+
+Suíte completa em paralelo (uns 100 s; em série passa de 5 min):
+
+```bash
+fs=(tests/test_*.py); N=11; T=$(mktemp -d)
+for ((i=0;i<N;i++)); do g=(); for ((j=i;j<${#fs[@]};j+=N)); do g+=(${fs[j]}); done
+  python -m pytest "${g[@]}" -q > "$T/$i.txt" 2>&1 & done; wait
+grep -hE "^FAILED|^ERROR|passed|failed" "$T"/*.txt
+```
+
+Executável de Windows: comando no README, "Gerar o executável" (uns 2 min). Teste numa pasta à parte com uma `memory/`
+ao lado e depois copie `Pestinha.exe`, `assets/` e `pets/` para `executáveis/windows/`. Ele **não** se atualiza sozinho.
+
+## Armadilhas já encontradas
+
+- Teste do app: use as fixtures `mundo` (`test_convite`, `test_lembretes`) e `monitor` (`test_monitor`), com relógio
+  na mão do teste. `behavior` sorteia pulinhos e passeios: fixe `next_roam` ou a semente.
+- Fixture de outro arquivo de teste: `import test_x` e `mundo = test_x.mundo`. Com `from ... import`, o pyflakes acusa
+  redefinição e a verificação do GitHub falha (ele não respeita `noqa`).
+- Teste da rede tem ruído: compare com folga, nunca com o limite colado no valor medido.
+- Janela sem tela (offscreen): use `grab()`, porque `repaint()` não desenha. Para ver texto, carregue as fontes com
+  `QFontDatabase.addApplicationFont`.
+- Simular a rede custa caro: até uns 100 s simulados por processo, com vários processos em paralelo.
+- Permissão salva só é aceita com exatamente o mesmo tipo do padrão (`config.permissoes_validas`).
+- Os arquivos misturam finais de linha CRLF e LF: preserve o de cada um.
+- Arquivo novo de memória por pet: propriedade em `PetPaths`, mas fora de `todos()`, que é a lista da migração antiga.
+- Dados gravados ou lidos a mais: atualize também o `PRIVACIDADE.md`.
+
+## Ao terminar uma mudança
+
+Teste novo, pyflakes, suíte completa, `gerar_readmes.py`, uma seção no topo do `CHANGELOG.md`, a linha no `README.md`
+se for algo que a pessoa usa, e este guia. Commit só quando a pessoa pedir, em branch, sem enviar.

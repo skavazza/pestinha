@@ -67,6 +67,24 @@ TRAVESSURAS = {
 ESTAGIOS = {1: "Começou a reclamar", 2: "Saiu em manifestação", 3: "Entrou em greve", 4: "Começou uma revolução"}
 
 
+HABITOS = {"convite": "chama você", "travessura": "apronta", "notebook": "senta para trabalhar"}
+SITUACOES = {
+    "PROGRAMMING": "quando você programa",
+    "DESIGNING": "quando você desenha",
+    "GAMING": "quando você joga",
+    "BROWSING": "quando você navega",
+    "SOCIAL": "quando você conversa",
+    "MUSIC": "quando você está no programa de música",
+    "IDLE": "quando você usa outros programas",
+}
+
+
+def aprendido(costumes, quantos=3):
+    """'Aprendeu com você: chama você mais quando você navega · apronta menos quando você joga', ou None."""
+    partes = [f"{HABITOS[h]} {'mais' if v > 0 else 'menos'} {SITUACOES[s]}" for h, s, v in costumes.marcantes(quantos)]
+    return "Aprendeu com você: " + " · ".join(partes) if partes else None
+
+
 def frase(acao, trilha):
     """'Foi passear: estava curioso, porque você estava navegando.'"""
     sentimento = next((SENTIMENTOS[p] for p in trilha if p in SENTIMENTOS), None)

@@ -68,6 +68,7 @@ De cada personagem, em `memory/pets/<pet>/` (um personagem não lê a memória d
 | `nervous.json` | Estado da rede neural (habituação e aprendizado) |
 | `episodes.jsonl`, `preferences.json` | Resultado de cada travessura e preferências aprendidas |
 | `conditioning.json` | O que ele aprendeu a antecipar |
+| `costumes.json` | Por tipo de programa (navegador, jogo, música...), se costuma dar certo ele chamar, aprontar ou sentar. Sem nomes de programas nem horários |
 | `drives.json` | Energia, estimulação e carência |
 | `protest.json`, `sad_protest.json` | Insatisfação e tristeza |
 | `falas_ia.txt` | Frases escritas pela IA local, prontas e já usadas. Só com "Falas com IA local" ligado |

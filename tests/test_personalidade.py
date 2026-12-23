@@ -17,8 +17,11 @@ from pestinha.core.nervous_system import LIFBrain  # noqa: E402
 from pestinha.paths import Paths  # noqa: E402
 from pestinha.settings_store import SettingsStore  # noqa: E402
 from pestinha.ui.ui import SettingsDialog  # noqa: E402
-from test_configuracoes import janela  # noqa: E402,F401
-from test_monitor import monitor  # noqa: E402,F401
+import test_configuracoes  # noqa: E402
+import test_monitor  # noqa: E402
+
+janela = test_configuracoes.janela
+monitor = test_monitor.monitor          # fixtures de outros arquivos
 
 
 def taxa(populacao, niveis, sentidos):
@@ -66,7 +69,7 @@ def test_valor_estragado_vira_o_jeito_dele(salvo):
     assert set(config.personalidade({"personalidade": salvo}, "kraken").values()) == {0}
 
 
-def test_controle_grava_so_o_pet_escolhido(janela):  # noqa: F811
+def test_controle_grava_so_o_pet_escolhido(janela):
     mudancas = []
     janela.changed.connect(mudancas.append)
     controle, valor = janela.tracos["curiosidade"]
@@ -83,7 +86,7 @@ def test_controle_grava_so_o_pet_escolhido(janela):  # noqa: F811
     assert config.DEFAULT_PERMISSIONS["personalidade"] == {}
 
 
-def test_a_roda_do_mouse_nao_muda_o_controle(janela):  # noqa: F811
+def test_a_roda_do_mouse_nao_muda_o_controle(janela):
     controle, _ = janela.tracos["paciencia"]
     centro = QPointF(controle.rect().center())
     QApplication.sendEvent(controle, QWheelEvent(centro, controle.mapToGlobal(centro), QPoint(), QPoint(0, -240),
@@ -98,7 +101,7 @@ def test_na_primeira_vez_a_janela_nao_mostra_personalidade(tmp_path):
     d._trocar_pet(0)                                # e trocar de personagem continua funcionando
 
 
-def test_vale_na_hora_e_na_proxima_abertura(monitor):  # noqa: F811
+def test_vale_na_hora_e_na_proxima_abertura(monitor):
     app = monitor.app
     antes = app.brain.W.copy()
     app.apply_perms({"personalidade": {"kraken": {"curiosidade": 2}}})        # outro pet: não muda este

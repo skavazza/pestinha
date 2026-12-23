@@ -3,7 +3,8 @@ CONVITE - entediado, o pet traz a bolinha até perto do cursor e espera para ver
 
 Quem decide a hora é a rede: a vontade de brincar e a curiosidade, só enquanto há tédio. Se você mexer
 na bolinha, ele vai buscá-la e traz de novo. Se não mexer, ele desiste sem frustração (nada entra na rede)
-e demora mais para chamar outra vez. Ele nunca move o cursor nem toma o foco.
+e demora mais para chamar outra vez na mesma situação. O costume (core/costumes.py) encurta ou alonga esse
+intervalo, que é o que manda na frequência: com tédio, o sorteio sai em segundos. Ele nunca move o cursor nem toma o foco.
 """
 
 import random
@@ -36,8 +37,10 @@ class ConviteController:
         self.desde = 0.0
         self.lado = 1                   # para que lado do pet fica o cursor
         self.rodadas = 0
-        self.ignorados = 0
-        self.proximo = 0.0
+        self.ignorados = {}             # situação -> convites ignorados seguidos
+        self.situacao = None            # a de quando ele chamou
+        self.terminou = -1e9
+        self.intervalo = 0.0
         self.jogou_em = -1e9            # quando você mexeu na bolinha durante um convite
         self.proximo_pulo = 0.0
 
@@ -57,17 +60,18 @@ class ConviteController:
 
     # ---------------- ciclo ----------------
 
-    def tick(self, dt, now, *, pode, tedio, rates, empurrou, teste):
+    def tick(self, dt, now, *, pode, tedio, rates, empurrou, teste, situacao=None, ganho=1.0):
         """
-        Um quadro. `pode`: a situação permite chamar; `empurrou`: o cursor bateu na bolinha agora.
+        Um quadro. `pode`: a situação permite chamar; `empurrou`: o cursor bateu na bolinha agora;
+        `situacao` e `ganho`: o que você está fazendo e o costume dela.
         Devolve "jogou" quando você responde ao convite, "ignorado" quando ele desiste, senão None.
         """
         if self.fase is not None and not self.ativo:
             self._encerrar(now, teste)
         if self.fase is None:
             vontade = rates["PLAYFUL"] + rates["CURIOUS"]
-            if pode and tedio > 0 and now >= self.proximo and random.random() < vontade * GANHO_CONVITE * dt:
-                self.comecar(now)
+            if pode and tedio > 0 and now >= self.proximo(situacao, ganho) and random.random() < vontade * GANHO_CONVITE * dt:
+                self.comecar(now, situacao)
             return None
         if not pode:
             self.cancelar(now, teste)
@@ -76,15 +80,21 @@ class ConviteController:
             return self._jogou(now, teste)
         if self.fase == "esperar" and now - self.desde >= ESPERA_CONVITE_S:
             respondeu = self.rodadas > 0
-            self.ignorados = 0 if respondeu else min(IGNORADOS_MAXIMO, self.ignorados + 1)
+            antes = self.ignorados.get(self.situacao, 0)
+            self.ignorados[self.situacao] = 0 if respondeu else min(IGNORADOS_MAXIMO, antes + 1)
             self._encerrar(now, teste)
             if self.debug():
                 log("[convite] fim da brincadeira" if respondeu else "[convite] ignorado: ele desiste, sem frustração")
             return None if respondeu else "ignorado"
         return None
 
-    def comecar(self, now):
+    def proximo(self, situacao, ganho=1.0):
+        """A partir de quando ele pode chamar de novo nesta situação."""
+        return self.terminou + self.intervalo * (1 + self.ignorados.get(situacao, 0)) / ganho
+
+    def comecar(self, now, situacao=None):
         """Vai buscar a bolinha para convidar você."""
+        self.situacao = situacao
         self.rodadas = 0
         self.behavior.mission = ("convite", self)
         self._fase("buscar", now)
@@ -99,7 +109,7 @@ class ConviteController:
     def _jogou(self, now, teste):
         """Você mexeu na bolinha: ele corre atrás e traz de novo, até cansar."""
         self.jogou_em = now
-        self.ignorados = 0
+        self.ignorados[self.situacao] = 0
         self.rodadas += 1
         if self.rodadas >= RODADAS_CONVITE:
             self._encerrar(now, teste)
@@ -118,8 +128,8 @@ class ConviteController:
             self.behavior.mission = None
             self.behavior.next_roam = now + 2.0
         self.fase = None
-        base = INTERVALO_CONVITE_TESTE_S if teste else INTERVALO_CONVITE_S
-        self.proximo = now + base * (1 + self.ignorados)
+        self.terminou = now
+        self.intervalo = INTERVALO_CONVITE_TESTE_S if teste else INTERVALO_CONVITE_S
 
     # ---------------- movimento (chamado pelo Behavior, com ele no chão e em pé) ----------------
 
