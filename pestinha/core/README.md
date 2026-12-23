@@ -8,6 +8,8 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 
 | Arquivo | O que faz |
 |---|---|
+| `anotacoes.py` | As notas rápidas da pessoa, da mais nova para a mais antiga. |
+| `atalhos.py` | Os programas que a pessoa escolheu para abrir pelo menu do pet. |
 | `conditioning.py` | Ele aprende a reagir ANTES do que costuma acontecer com ele. |
 | `emotion.py` | Da atividade dos neurônios motores para UMA emoção. |
 | `episodic.py` | O que aconteceu de verdade, e o que fazer da próxima vez. |

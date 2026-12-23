@@ -10,7 +10,7 @@ Um lembrete só sai da agenda quando a pessoa clica nele, então fechar o progra
 import datetime
 from dataclasses import dataclass
 
-from ..ajustes import AUSENCIA_VALE_PAUSA_S, ESPERA_ENTREGA_S, FOCO_ATRASO_MAXIMO_S
+from ..ajustes import AUSENCIA_VALE_PAUSA_S, BATERIA_FRACA, ESPERA_ENTREGA_S, FOCO_ATRASO_MAXIMO_S
 from ..world.objetos import AvisoThing
 
 TEXTO_PAUSA = "Um gole de água e um descanso para os olhos?"
@@ -18,7 +18,7 @@ TEXTO_PAUSA = "Um gole de água e um descanso para os olhos?"
 
 @dataclass(frozen=True)
 class Aviso:
-    """O que vai no post-it. `chave` é o id do lembrete, "foco" ou "pausa"."""
+    """O que vai no post-it. `chave` é o id do lembrete, "foco", "pausa" ou "bateria"."""
     chave: str
     titulo: str
     texto: str
@@ -39,6 +39,7 @@ class LembretesController:
         self.notificados = set()        # já saíram na notificação
         self.vistos_em = {}             # chave -> quando começou a tentar entregar
         self.proxima_pausa = None
+        self.avisou_bateria = False
 
     # ---------------- o que a pessoa pede ----------------
 
@@ -64,6 +65,17 @@ class LembretesController:
     def focando(self, agora):
         """Diz se há uma sessão de foco valendo agora."""
         return self.agenda.foco_restante(agora) > 0
+
+    def ver_bateria(self, leitura, agora):
+        """`leitura`: (porcentagem, na tomada) ou None. Avisa uma vez por descarga; na tomada, recolhe o aviso."""
+        if leitura is None or leitura[1]:
+            self.avisou_bateria = False
+            if "bateria" in self.extras:
+                del self.extras["bateria"]
+                self._recolher("bateria")
+        elif leitura[0] <= BATERIA_FRACA and not self.avisou_bateria:
+            self.avisou_bateria = True
+            self.extras["bateria"] = Aviso("bateria", "Bateria", f"{leitura[0]:.0f}% de bateria. Hora da tomada?", agora)
 
     def visto(self, thing):
         """A pessoa clicou no post-it: o aviso está dado."""
@@ -139,7 +151,8 @@ class LembretesController:
         if aviso.chave in self.notificados or (tela_cheia and aviso.chave == "pausa"):
             return                              # água e descanso podem esperar o filme acabar
         self.notificados.add(aviso.chave)
-        self.notificar(aviso.titulo, "O post-it aparece quando você sair da tela cheia." if tela_cheia else aviso.texto)
+        self.notificar(aviso.titulo, "O post-it aparece quando você sair da tela cheia."
+                       if tela_cheia and aviso.chave != "bateria" else aviso.texto)
 
     def _recolher(self, chave):
         """Tira da tela o post-it de um aviso que não vale mais."""

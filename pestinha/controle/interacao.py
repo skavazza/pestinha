@@ -9,8 +9,10 @@ Mixin de PestinhaApp: usa os atributos criados em PestinhaApp.__init__.
 
 from ..log import log
 import time
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QSystemTrayIcon
+from .. import config, plataforma
 from ..body.pet import cursor_pos
+from ..core.atalhos import Atalhos
 from ..ajustes import (
     INSATISFACAO_NOTEBOOK,
     COOLDOWN_CUTUCADA as POKE_COOLDOWN,
@@ -143,6 +145,8 @@ class InteracaoMixin:
             item("Encerrar o foco", self.lembretes.agenda.encerrar_foco)
         else:
             item(f"Foco de {FOCO_DO_MENU_MIN} minutos", self.menu_foco)
+        item("Anotações...", self.open_anotacoes)
+        self._menu_de_programas(menu)
         menu.addSeparator()
         item("Cantinho do castigo", lambda: self.castigo.toggle(self.bounds()))
         item("Painel de protesto", lambda: self.floats.toggle("greve"))
@@ -152,6 +156,24 @@ class InteracaoMixin:
         item("Esconder (volta pela bandeja)", self.toggle_hidden)
         item("Fechar", self.menu_close)
         menu.exec(pos)
+
+    def _menu_de_programas(self, menu):
+        """Submenu com os programas que você escolheu nas configurações."""
+        programas = menu.addMenu("Abrir programa")
+        for nome, caminho in Atalhos(self.paths.atalhos).itens:
+            acao = programas.addAction(nome.replace("&", "&&"))
+            acao.triggered.connect(lambda _=False, n=nome, c=caminho: self.abrir_programa(n, c))
+        if programas.isEmpty():
+            programas.addAction("Escolher nas configurações...").triggered.connect(self.open_settings)
+
+    def abrir_programa(self, nome, caminho):
+        """Abre o programa em que você clicou; se não der (foi movido ou desinstalado), avisa."""
+        try:
+            plataforma.abrir_programa(caminho)
+        except OSError as erro:
+            log(f"[atalhos] não abriu {nome}: {erro}")
+            self.tray.icon.showMessage(config.APP_NOME, f"Não consegui abrir {nome}. Ele pode ter mudado de lugar.",
+                                       QSystemTrayIcon.Warning, 5000)
 
     def menu_poke(self):
         """Menu: 'Cutucar' (ignora o intervalo mínimo entre cutucadas)."""

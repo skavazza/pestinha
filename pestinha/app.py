@@ -40,6 +40,7 @@ from .ajustes import (
     BATIDA_FORTE as HARD_IMPACT,
     BATIDA_TONTA as DIZZY_IMPACT,
     DURACAO_TONTURA as DIZZY_SECONDS,
+    INTERVALO_BATERIA_S,
     INTERVALO_BATIDA as IMPACT_COOLDOWN,
     LIMIAR_CANTO_HZ,
     PEDIDO_NO_FOCO,
@@ -58,6 +59,7 @@ from .body.toy import ToyTracker, bounce_off, push_from_cursor
 from .controle.interacao import InteracaoMixin
 from .controle.sessao import SessaoMixin
 from .core.conditioning import Conditioning
+from .core.anotacoes import Anotacoes
 from .core.emotion import PRIORITY, EmotionState
 from .core.episodic import EpisodicMemory
 from .core.homeostasis import Drives
@@ -198,6 +200,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.lembretes = LembretesController(
             Agenda(self.paths.lembretes), self.mischief, self.behavior,
             lambda titulo, texto: self.tray.icon.showMessage(titulo, texto, QSystemTrayIcon.Information, 10_000))
+        self.proxima_bateria = 0.0
+        self.anotacoes = Anotacoes(self.paths.anotacoes)
         self.floats = FloatManager(self)
         self.mischief_ctl.postit_weight = Play(self.play_weights).weight("postit")
         self.festa = FestaController(self.debugging)
@@ -216,9 +220,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         # ----- interface -----
         self.settings = None
         self.janela_lembretes = None
+        self.janela_anotacoes = None
         self.tray = Tray(self.nome)
         self.tray.open_settings.connect(self.open_settings)
         self.tray.open_lembretes.connect(self.open_lembretes)
+        self.tray.open_anotacoes.connect(self.open_anotacoes)
         self.tray.open_monitor.connect(lambda: self.floats.open("neural"))
         self.tray.open_panel.connect(lambda: self.floats.open("greve"))
         self.tray.toggle_floating.connect(self.toggle_floating)
@@ -530,6 +536,10 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         if not self.perms["ativo"] or self.wiping:
             return
         body = self.pet.body
+        agora = time.monotonic()
+        if agora >= self.proxima_bateria:
+            self.proxima_bateria = agora + INTERVALO_BATERIA_S
+            self.lembretes.ver_bateria(senses.bateria() if self.perms["aviso_bateria"] else None, time.time())
         fixo = (self.paused or self.asleep or self.mesa.sentado or self.castigo.dentro
                 or self.castigo.fuga is not None or self.pet_state.protest_stage == 3)
         ocupado = not fixo and bool(body.held or not body.grounded or not body.upright()

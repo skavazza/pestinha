@@ -7,6 +7,7 @@ e é gravado a CADA mudança (se o programa cair, a escolha não se perde).
 
 import random
 
+from .ajustes import BATERIA_FRACA
 from .paths import pet_id_valido
 from .store import read_json, read_lines, write_json
 
@@ -47,6 +48,7 @@ DEFAULT_PERMISSIONS = {
     "arrastar": True,
     "pousar_janelas": True,
     "tela_cheia": False,       # experimental: aparecer em jogo/vídeo/apresentação
+    "aviso_bateria": False,    # post-it quando a bateria do notebook fica fraca
     "rotina": False,           # grava a timeline por minuto (só categorias); nada usa esses dados ainda
     "modo_teste": False,       # desligado por padrão: o modo teste é só para desenvolvimento
     "mostrar_emocao": False,   # só vale com modo_teste ligado
@@ -78,6 +80,8 @@ PERMISSION_GROUPS = [
     ("Contexto", [
         ("tela_cheia", "Aparecer em tela cheia (experimental)",
          "Por padrão ele some em jogos, vídeos e apresentações."),
+        ("aviso_bateria", "Avisar de bateria fraca",
+         f"Traz um post-it quando a bateria chega a {BATERIA_FRACA}% fora da tomada. Só em notebooks."),
     ]),
     ("Rotina", [
         ("rotina", "Registrar minha rotina",

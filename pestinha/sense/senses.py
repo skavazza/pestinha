@@ -8,6 +8,8 @@ Como o sistema é lido fica em plataforma/; aqui fica só o que isso significa. 
 import math
 import time
 
+import psutil
+
 from .. import plataforma
 from ..ajustes import (
     INSISTENCIA_ACORDAR,
@@ -112,6 +114,15 @@ def detect_activity(app, idle_seconds, away_after):
         if nome in apps or nome in _programas_extras.get(activity, ()):
             return activity
     return "IDLE"
+
+
+def bateria():
+    """(porcentagem, na tomada), ou None sem bateria ou se o sistema não informar."""
+    try:
+        leitura = psutil.sensors_battery()
+    except Exception:                               # cada sistema falha de um jeito; sem leitura, sem aviso
+        return None
+    return (leitura.percent, leitura.power_plugged is not False) if leitura else None
 
 
 def is_fullscreen():

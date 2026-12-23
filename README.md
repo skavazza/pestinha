@@ -44,6 +44,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Convite para brincar** | Entediado, ele traz a bolinha até perto do cursor e espera. Jogou, ele busca; ignorou, ele desiste sem se frustrar. Nunca durante o foco. |
 | **Notebook** | Quando você trabalha (VS Code, Visual Studio, PyCharm, Claude, Codex), ele pode sentar atrás do notebook e trabalhar junto. Você também pode pedir; ele decide se quer. |
 | **Lembretes e foco** | Traz um post-it azul na hora que você marcou. Na sessão de foco (25 ou 50 minutos), não apronta e tenta trabalhar junto. |
+| **Ações úteis** | Anotações rápidas, atalhos para os seus programas e aviso opcional de bateria fraca. |
 | **Personalidade** | Curiosidade, vontade de brincar e paciência, ajustáveis nas configurações para cada personagem. |
 | **Monitor neural** | Mostra o cérebro dele ao vivo e, em uma linha, a última coisa que ele fez e por quê. |
 | **Travessuras** | Traz memes, fotos e post-its para a tela. Com que frequência é decidido pela rede (tédio, curiosidade). |

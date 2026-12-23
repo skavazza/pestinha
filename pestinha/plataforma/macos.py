@@ -7,6 +7,7 @@ Os retângulos saem em pixels físicos (pontos x escala).
 
 import os
 import re
+import subprocess
 import threading
 
 from ._comum import rodar
@@ -20,6 +21,7 @@ from quickmachotkey.constants import (
 )
 
 LARGURA_MINIMA, ALTURA_MINIMA = 120, 60
+EXTENSOES = (".app",)
 OPCOES_NA_TELA = (1 << 0) | (1 << 4)        # OnScreenOnly | ExcludeDesktopElements
 JANELA_NULA = 0
 PAINEL_SEM_ATIVAR = 1 << 7                  # NSWindowStyleMaskNonactivatingPanel
@@ -191,3 +193,8 @@ def iniciar_atalho(callback):
 
     except Exception:
         return False
+
+
+def abrir_programa(caminho):
+    """Abre pelo `open`, como no Finder."""
+    subprocess.Popen(["open", caminho])

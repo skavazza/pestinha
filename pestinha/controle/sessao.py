@@ -12,6 +12,7 @@ from ..log import log
 import time
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 from .. import config, store
+from ..ui.anotacoes import JanelaAnotacoes
 from ..ui.lembretes import JanelaLembretes
 from ..ui.ui import SettingsDialog
 
@@ -31,6 +32,7 @@ class SessaoMixin:
         self.prof = config.profile(self.perms)
         self.conditioning.rate = self.prof["cond_rate"]
         self._aplicar_personalidade()
+        self.proxima_bateria = 0.0             # ligar ou desligar o aviso vale já
         self._apply_settings()
 
     def _aplicar_personalidade(self):
@@ -120,6 +122,14 @@ class SessaoMixin:
             self.janela_lembretes.show()
         self.janela_lembretes.raise_()
         self.janela_lembretes.activateWindow()
+
+    def open_anotacoes(self):
+        """Abre as anotações rápidas (ou traz para frente se já estiverem abertas)."""
+        if not (self.janela_anotacoes and self.janela_anotacoes.isVisible()):
+            self.janela_anotacoes = JanelaAnotacoes(self.anotacoes)
+            self.janela_anotacoes.show()
+        self.janela_anotacoes.raise_()
+        self.janela_anotacoes.activateWindow()
 
     def _atualizar_parada(self):
         """Marca quando o pet parou (pausa ou pânico) e, ao voltar, empurra os prazos pelo tempo parado."""

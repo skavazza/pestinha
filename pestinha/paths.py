@@ -243,6 +243,16 @@ class Paths:
         return self.memory / "lembretes.json"
 
     @property
+    def anotacoes(self):
+        """Suas anotações rápidas."""
+        return self.memory / "anotacoes.json"
+
+    @property
+    def atalhos(self):
+        """Os programas que você escolheu para o menu do pet."""
+        return self.memory / "atalhos.json"
+
+    @property
     def timeline(self):
         """Sua rotina, um minuto por linha (só com 'Aprender minha rotina' ligado)."""
         return self.memory / "timeline.csv"

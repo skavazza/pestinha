@@ -129,6 +129,8 @@ EXCLAMACAO_SEGUNDOS = 1.2       # quanto tempo fica o "!" de quem quer trabalhar
 INSATISFACAO_NOTEBOOK = 0.35    # quanto a insatisfação sobe quando ele é arrancado da mesa (máximo 1,3)
 PEDIDO_VALIDADE_S = 60.0        # s em que um pedido para trabalhar ainda vale
 PEDIDO_NO_FOCO = 0.6            # 0 a 1: na sessão de foco, quanto ele é chamado a trabalhar junto
+BATERIA_FRACA = 20              # %: abaixo disso, fora da tomada, sai o aviso (se ligado)
+INTERVALO_BATERIA_S = 60.0      # s entre uma leitura da bateria e outra
 ESPERA_ENTREGA_S = 20.0         # s que um lembrete espera ele ficar livre antes de aparecer num canto
 FOCO_ATRASO_MAXIMO_S = 600.0    # fim de foco mais atrasado que isso (computador suspenso) não é avisado
 AUSENCIA_VALE_PAUSA_S = 300.0   # s longe do computador que já contam como pausa
@@ -239,6 +241,8 @@ _LIMITES = {
     "INSATISFACAO_NOTEBOOK": (float, 0.0, 1.3),
     "PEDIDO_VALIDADE_S": (float, 1.0, 600.0),
     "PEDIDO_NO_FOCO": (float, 0.0, 1.0),
+    "BATERIA_FRACA": (int, 1, 99),
+    "INTERVALO_BATERIA_S": (float, 1.0, 3600.0),
     "ESPERA_ENTREGA_S": (float, 0.0, 600.0),
     "FOCO_ATRASO_MAXIMO_S": (float, 0.0, 86400.0),
     "AUSENCIA_VALE_PAUSA_S": (float, 10.0, 86400.0),

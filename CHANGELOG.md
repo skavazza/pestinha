@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Pequenas ações úteis
+
+- **Anotações**, no menu dele e no ícone da bandeja: escrever, copiar e apagar notas rápidas. Ficam só no computador.
+- **Abrir programa**, no menu dele: atalhos para os programas que você escolher nas configurações. Só abre com o seu clique.
+- **Avisar de bateria fraca** (desligado por padrão): um post-it com 20% ou menos fora da tomada, uma vez por descarga.
+
 ## Personalidade nas configurações
 
 - Três controles por personagem: **curiosidade**, **vontade de brincar** e **paciência**. O meio é o jeito natural dele, e

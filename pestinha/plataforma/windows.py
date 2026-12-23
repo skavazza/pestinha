@@ -1,6 +1,7 @@
 """Windows: a API do sistema (user32, dwmapi) via ctypes e pywin32. Retângulos em pixels físicos."""
 
 import ctypes
+import os
 import sys
 import threading
 import winreg
@@ -24,6 +25,8 @@ HOTKEY_ID = 0xB0DD
 
 CHAVE_INICIO = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALOR_INICIO = "Pestinha"
+
+EXTENSOES = (".exe", ".lnk")                # programas e atalhos; nada de scripts
 
 
 class LASTINPUTINFO(ctypes.Structure):
@@ -216,3 +219,8 @@ def iniciar_atalho(callback):
     threading.Thread(target=laco, daemon=True).start()
     pronto.wait(2.0)
     return resultado["ok"]
+
+
+def abrir_programa(caminho):
+    """Abre como um duplo clique no Explorer, na pasta do próprio programa."""
+    os.startfile(caminho, cwd=str(Path(caminho).parent))

@@ -20,6 +20,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 |---|---|
 | `macos_cocoa.py` | Roda em outro processo, com o Qt no Cocoa de verdade, para o test_macos_real.py. |
 | `test_30_bugs.py` | Regressão dos 30 bugs encontrados na rodada de fuzzing e revisão (docs/auditorias/BUGS_30_RODADA.md). |
+| `test_acoes_uteis.py` | Pequenas ações úteis: anotações, programas no menu e o aviso de bateria. |
 | `test_aparencia.py` | Etapa 5 do multipet: cores e acessórios por pet, numa camada por cima do rosto. |
 | `test_app.py` | Testes de integração do app, com Qt em modo offscreen e tudo numa pasta temporária. |
 | `test_arquitetura.py` | Regra de camadas do pacote `pestinha`: cada camada só importa das que estão abaixo dela. |

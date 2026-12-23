@@ -2,6 +2,8 @@
 UI - tela inicial de permissões, ícone na bandeja e atalho de pânico.
 """
 
+import os
+
 from .. import plataforma
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -9,6 +11,7 @@ from PySide6.QtGui import QAction, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
+    QFileDialog,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -23,6 +26,7 @@ from PySide6.QtWidgets import (
 
 from .. import config
 from ..sense import timeline
+from ..core.atalhos import ATALHOS_MAXIMO, Atalhos
 from ..core.emotion import EYE_SHAPES
 from ..body.pet import draw_face
 from .busca_memes import BuscaDeMemes
@@ -182,6 +186,9 @@ class SettingsDialog(QDialog):
                 self._update_history_label()
             root.addWidget(group)
 
+        if not first_run:
+            root.addWidget(self._grupo_programas())
+
         panic = QLabel(f"Pânico (desliga tudo e fica desligado): {config.PANIC_HOTKEY_TEXT}")
         panic.setObjectName("hint")
         root.addWidget(panic)
@@ -266,6 +273,60 @@ class SettingsDialog(QDialog):
         pet = config.escolher_pet(self.paths, self.perms["pet"])
         self._set("personalidade", {**self.perms["personalidade"], pet: niveis})
         self._mostrar_personalidade()
+
+    def _grupo_programas(self):
+        """Os programas que aparecem no menu do pet: escolher e tirar."""
+        grupo = QGroupBox("Programas no menu")
+        layout = QVBoxLayout(grupo)
+        texto = QLabel("Aparecem em \"Abrir programa\", no menu do botão direito. O pet nunca abre nada sozinho.")
+        texto.setObjectName("hint")
+        texto.setWordWrap(True)
+        layout.addWidget(texto)
+        self.atalhos = Atalhos(self.paths.atalhos)
+        self.programas = QVBoxLayout()
+        layout.addLayout(self.programas)
+        self.programa_novo = QPushButton("Escolher programa...")
+        self.programa_novo.clicked.connect(self._escolher_programa)
+        layout.addWidget(self.programa_novo)
+        self._mostrar_programas()
+        return grupo
+
+    def _mostrar_programas(self):
+        """Refaz a lista de programas."""
+        while self.programas.count():
+            linha = self.programas.takeAt(0).widget()
+            linha.hide()
+            linha.deleteLater()
+        for nome, caminho in self.atalhos.itens:
+            linha = QWidget()
+            caixa = QHBoxLayout(linha)
+            caixa.setContentsMargins(0, 2, 0, 2)
+            rotulo = QLabel(nome)
+            rotulo.setTextFormat(Qt.PlainText)
+            rotulo.setToolTip(caminho)
+            caixa.addWidget(rotulo, 1)
+            tirar = QPushButton("Tirar")
+            tirar.setAccessibleName(f"Tirar {nome} do menu")
+            tirar.clicked.connect(lambda _=False, c=caminho: self._tirar_programa(c))
+            caixa.addWidget(tirar)
+            self.programas.addWidget(linha)
+        self.programa_novo.setEnabled(len(self.atalhos.itens) < ATALHOS_MAXIMO)
+
+    def _tirar_programa(self, caminho):
+        """Tira do menu; o programa continua instalado."""
+        self.atalhos.remover(caminho)
+        self._mostrar_programas()
+
+    def _escolher_programa(self):
+        """Abre a escolha de arquivo, já no menu Iniciar quando ele existe."""
+        filtro = f"Programas ({' '.join('*' + e for e in plataforma.EXTENSOES)})" if plataforma.EXTENSOES else ""
+        inicio = os.path.join(os.environ.get("ProgramData", ""), "Microsoft", "Windows", "Start Menu", "Programs")
+        caminho, _filtro = QFileDialog.getOpenFileName(
+            self, "Escolher programa", inicio if os.path.isdir(inicio) else "", filtro,
+            options=QFileDialog.DontResolveSymlinks)        # guarda o atalho, com os parâmetros dele
+        if caminho and (not plataforma.EXTENSOES or caminho.lower().endswith(plataforma.EXTENSOES)):
+            self.atalhos.adicionar(caminho)
+            self._mostrar_programas()
 
     def _asset_summary(self):
         """Linha de resumo do conteúdo do pet escolhido (memes, fotos, recadinhos)."""
@@ -373,6 +434,7 @@ class Tray(QObject):
     """Ícone da bandeja do sistema, com o menu de controle do pet."""
     open_settings = Signal()
     open_lembretes = Signal()
+    open_anotacoes = Signal()
     open_monitor = Signal()
     open_panel = Signal()
     toggle_floating = Signal()
@@ -393,6 +455,7 @@ class Tray(QObject):
         for key, text, signal in [
             ("settings", "Configurações...", self.open_settings),
             ("lembretes", "Lembretes e foco...", self.open_lembretes),
+            ("anotacoes", "Anotações...", self.open_anotacoes),
             ("monitor", "Monitor neural", self.open_monitor),
             ("panel", "Painel de protesto", self.open_panel),
             ("floating", "Esconder painéis de teste", self.toggle_floating),
