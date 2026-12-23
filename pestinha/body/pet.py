@@ -40,6 +40,7 @@ def digitacao_graus(sentado, now):
         return 0.0
     return TYPING_DEGREES * math.sin(now * math.tau * TYPING_HZ)
 
+from .desenho_polvo import POSES, draw_polvo
 from .desenho_rosto import BODY_H, BODY_W, PADRAO, draw_face, draw_zzz, lerp_shape
 
 CX, CY = WIN / 2, WIN / 2 - 6   # centro do corpo dentro da janela
@@ -139,6 +140,8 @@ class PetWindow(QWidget):
             target["inner"] = min(0.8, target["inner"] + droop)
             target["outer"] = min(0.8, target["outer"] + droop)
         st.shape = lerp_shape(st.shape, target, 0.22)
+        alvo = POSES.get(st.emotion, POSES["observando"])
+        st.pose = tuple(atual + (fim - atual) * 0.12 for atual, fim in zip(st.pose, alvo))
         if now >= self.next_blink:
             st.blink_until = now + 0.13
             self.next_blink = now + random.uniform(2.5, 6.0)
@@ -172,18 +175,22 @@ class PetWindow(QWidget):
         p.translate(CX + jitter_x, CY + jitter_y)
         p.rotate(self.body.angle + sway + st.lean + digitacao_graus(st.at_desk, time.monotonic()))
         blink = 0.08 if time.monotonic() < st.blink_until else 1.0
-        draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=st.feliz_fechado(), aparencia=self.aparencia)
+        if self.aparencia.corpo == "polvo":
+            draw_polvo(p, st.shape, st.gaze, blink, st.emotion, st.feliz_fechado(), self.aparencia, st.pose,
+                       time.monotonic())
+        else:
+            draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=st.feliz_fechado(), aparencia=self.aparencia)
         p.restore()
 
         if st.emotion == "dormindo":
-            draw_zzz(p, CX + jitter_x, CY + jitter_y, time.monotonic(), self.aparencia.olho)
+            draw_zzz(p, CX + jitter_x, CY + jitter_y, time.monotonic(), self.aparencia.aviso)
         if time.monotonic() < st.exclamacao_until:         # quer sentar e o notebook está longe: um "!" só
-            p.setPen(self.aparencia.olho)
+            p.setPen(self.aparencia.aviso)
             p.setFont(QFont("Consolas", 16, QFont.Bold))
             p.drawText(QRectF(CX - 20, CY - BODY_H / 2 - 30, 40, 26), Qt.AlignCenter, "!")
 
         if st.show_label:
-            p.setPen(self.aparencia.olho)
+            p.setPen(self.aparencia.aviso)
             p.setFont(QFont("Consolas", 9, QFont.Bold))
             p.drawText(QRectF(0, WIN - 22, WIN, 20), Qt.AlignCenter, EMOTION_NAMES.get(st.emotion, st.emotion))
         p.end()

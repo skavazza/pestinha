@@ -23,6 +23,7 @@ EYE = QColor("#3ee877")
 SHINE = QColor("#c8ffd8")
 
 ACESSORIOS = ("oculos", "gravata")
+CORPOS = ("telinha", "polvo")          # o polvo é desenhado em desenho_polvo.py
 COR_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 COR_PADRAO_ACESSORIO = {"oculos": "#e8e8e8", "gravata": "#b3261e"}
 
@@ -36,6 +37,12 @@ class Aparencia:
     olho: QColor = field(default_factory=lambda: QColor(EYE))
     brilho: QColor = field(default_factory=lambda: QColor(SHINE))
     acessorios: tuple = ()             # ((nome, QColor), ...) na ordem em que são desenhados
+    corpo: str = "telinha"             # um de CORPOS
+
+    @property
+    def aviso(self):
+        """Cor do que aparece fora do corpo (Zzz, "!" e rótulo): o olho do polvo é escuro e sumiria."""
+        return self.casca if self.corpo == "polvo" else self.olho
 
 
 CAMPOS_DE_COR = ("moldura", "casca", "tela", "olho", "brilho")
@@ -43,8 +50,8 @@ CAMPOS_DE_COR = ("moldura", "casca", "tela", "olho", "brilho")
 
 def aparencia_de(dados):
     """
-    Monta a Aparencia a partir do "aparencia" do pet.json. Cor fora do formato #rrggbb e
-    acessório desconhecido são ignorados (ficam com o padrão), como os outros campos do pet.
+    Monta a Aparencia a partir do "aparencia" do pet.json. Cor fora do formato #rrggbb,
+    acessório e corpo desconhecidos são ignorados (ficam com o padrão), como os outros campos do pet.
     """
     if not isinstance(dados, dict):
         return Aparencia()
@@ -58,7 +65,8 @@ def aparencia_de(dados):
                 cor = pedidos[nome]
                 cor = cor if isinstance(cor, str) and COR_HEX.match(cor) else COR_PADRAO_ACESSORIO[nome]
                 acessorios.append((nome, QColor(cor)))
-    return Aparencia(**cores, acessorios=tuple(acessorios))
+    corpo = dados.get("corpo")
+    return Aparencia(**cores, acessorios=tuple(acessorios), corpo=corpo if corpo in CORPOS else "telinha")
 
 
 PADRAO = Aparencia()
@@ -78,10 +86,19 @@ def draw_face(p, shape, gaze=(0.0, 0.0), blink=1.0, emotion="observando", carinh
     p.setPen(Qt.NoPen)
     p.setBrush(a.tela)
     p.drawRoundedRect(QRectF(-BODY_W / 2 + 11, -BODY_H / 2 + 11, BODY_W - 22, BODY_H - 22), 12, 12)
+    desenhar_acessorio_do_corpo(p, a)
+    desenhar_feicoes(p, shape, gaze, blink, emotion, carinho, a)
+
+
+def desenhar_acessorio_do_corpo(p, a):
+    """A gravata: atrás dos olhos, na frente do corpo."""
     for nome, cor in a.acessorios:
         if nome == "gravata":                          # por cima da tela, sempre dentro do contorno do corpo
             _gravata(p, cor)
 
+
+def desenhar_feicoes(p, shape, gaze, blink, emotion, carinho, a):
+    """Olhos (ou os olhinhos fechados do carinho) e óculos: iguais em qualquer corpo."""
     if carinho:
         # carinho: olhinhos fechados de felicidade, em arco para cima (^ ^)
         p.setPen(QPen(a.olho, 5, Qt.SolidLine, Qt.RoundCap))

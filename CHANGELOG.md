@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Kraken, o terceiro personagem
+
+- Novo personagem: o Kraken, polvo mascote da Kraken Tech, com temperamento, recadinhos e cartazes próprios.
+- Novo formato de corpo, `"corpo": "polvo"` em `aparencia`: os tentáculos balançam e mudam com a emoção. Bryan e
+  Jorge continuam com a telinha.
+
 ## macOS: o pet fica na frente de tudo
 
 - O pet, a bolinha e os painéis sumiam ao clicar em outro programa: o `Qt.Tool` vira um `NSPanel` com

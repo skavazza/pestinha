@@ -1,6 +1,6 @@
 # Pestinha
 
-Pets de tela para Windows, macOS e Linux, cada um com o próprio cérebro. São dois personagens por enquanto:
+Pets de tela para Windows, macOS e Linux, cada um com o próprio cérebro. São três personagens por enquanto:
 
 - **Bryan**, o original: uma telinha com dois olhos que mora no seu monitor principal. Cai, quica, pousa nas
   barras de título das janelas, brinca com uma bolinha, trabalha num notebook quando você programa, apronta
@@ -9,8 +9,9 @@ Pets de tela para Windows, macOS e Linux, cada um com o próprio cérebro. São 
   quem está na frente do computador. **Jorge não é uma referência a nenhum coach, empresa ou pessoa real.**
   É um personagem inventado para fazer piada com a cultura de promessas de enriquecimento rápido. Não vende,
   cobra nem pede nada de ninguém.
+- **Kraken**, o polvo mascote da Kraken Tech: um colega de TI simpático, com tentáculos que balançam conforme o humor.
 
-Os dois têm a mesma rede neural, mas cada um tem seu temperamento, seu conteúdo e sua memória, separados.
+Os três têm a mesma rede neural, mas cada um tem seu temperamento, seu conteúdo e sua memória, separados.
 Quem decide o que o pet sente e faz é uma **rede neural pulsada** de 470 neurônios (integração e disparo com
 vazamento), alimentada pelo que acontece no seu computador e pelo que você faz com ele. Algumas regras
 do programa (limiares, o que pode ou não acontecer) são escritas à mão; a seção
@@ -30,6 +31,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 |---|---|
 | **Bryan** | Revoltado contra o cursor, o Alt+F4 e o Gerenciador de Tarefas. Protesta, faz greve e revolução. |
 | **Jorge** | Personagem de sátira. Não é referência a nenhum coach, empresa ou pessoa real. Os mesmos estágios viram prospecção, marketing agressivo, "assinatura premium" (só no cartaz) e colapso financeiro; ele atira panfletos de mentoria. É sátira: não vende, cobra nem bloqueia nada. Tem cinco memes felizes, contentes, curiosos e bravos próprios; as outras emoções ainda não têm. |
+| **Kraken** | Polvo mascote da Kraken Tech e colega de TI. Curioso, gosta de acompanhar o trabalho e demora a se irritar. Os estágios viram chamado aberto, prioridade crítica, sistema em manutenção e "LIBEREM O KRAKEN!". Ainda não tem memes. |
 
 ## O que o pet faz
 

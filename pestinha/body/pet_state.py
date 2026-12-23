@@ -29,6 +29,7 @@ class PetState:
         self.affect = (0.0, 0.0)        # (valência, ativação) do cérebro: o rosto segue isso quando não está forçado
         self.forced = False             # sobreposição (sono, susto, drama, protesto): usa a forma fixa da emoção
         self.shape = dict(EYE_SHAPES["observando"])
+        self.pose = (0.8, 1.5)          # tentáculos (altura, agito), só no corpo de polvo: ver desenho_polvo.py
         self.gaze = (0.0, 0.0)
         self.exclamacao_until = 0.0     # "!" de quem quer sentar e o notebook está fora do alcance
         self.lean = 0.0                # graus de inclinação de preparo (antes de girar) e o alvo dela
