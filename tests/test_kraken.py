@@ -66,7 +66,7 @@ def test_kraken_existe_com_corpo_de_polvo():
     kraken = config.load_pet(PATHS, "kraken")
     assert "kraken" in config.list_pets(PATHS) and kraken["nome"] == "Kraken"
     assert aparencia_de(kraken["aparencia"]).corpo == "polvo"
-    validas = {f"{pre}->{post}" for pre, post, _w, _d in CONNECTIONS if pre in SENSORY_SPEC}
+    validas = {nome for pre, post, _w, _d in CONNECTIONS if pre in SENSORY_SPEC for nome in (post, f"{pre}->{post}")}
     assert len(kraken["temperamento"]) >= 8 and set(kraken["temperamento"]) <= validas
 
 

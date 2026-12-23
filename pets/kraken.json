@@ -4,6 +4,7 @@
   "fala": "É um polvo azul de oito braços, colega de TI simpático e curioso. Faz piada com backup, cache, deploy, logs, chamados e com os próprios tentáculos. Nunca fala de clientes, chefes ou empresas.",
   "seed": 8080,
   "temperamento": {
+    "CURIOUS": 1.6,
     "WORK->FOCUS": 1.3,
     "PEDIDO->FOCUS": 1.2,
     "NOVELTY->CURIOUS": 1.4,
