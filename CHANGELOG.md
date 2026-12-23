@@ -6,6 +6,8 @@
 - A emoção aparece como um ponto no plano valência x ativação, e os motores de decisão (sentar no notebook, fugir do
   canto, ir para o cantinho) mostram o limiar em que viram comportamento.
 - O painel de protesto segue o mesmo estilo (peças comuns em `pestinha/ui/estilo.py`).
+- As configurações e a apresentação da primeira vez também: opções em cartões, com interruptores no lugar das caixas
+  de marcar.
 - Nomes não são mais cortados, e as cores se distinguem também com daltonismo.
 
 ## Falas com IA local

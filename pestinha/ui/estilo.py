@@ -1,12 +1,14 @@
 """
-ESTILO - as cores e as peças de desenho dos painéis flutuantes (monitor neural e painel de protesto).
+ESTILO - o visual comum das janelas: cores, peças de desenho dos painéis e folha de estilo das configurações.
 
 Um painel novo herda de PainelFlutuante e já nasce com a moldura, os cartões,
-os textos e as barras iguais aos dos outros.
+os textos e as barras iguais aos dos outros. Uma janela comum usa FOLHA e, para
+ligar e desligar coisas, Interruptor.
 """
 
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
+from PySide6.QtWidgets import QCheckBox, QComboBox
 
 from ..world.arrastavel import FloatingWidget
 
@@ -17,6 +19,106 @@ TRILHO = QColor("#262d37")
 TEXTO = QColor("#e8ecf1")
 SUAVE = QColor("#97a1ae")
 APAGADO = QColor("#606a77")
+LIGADO = QColor("#3987e5")
+
+# Janelas com botões e listas (configurações e apresentação).
+FOLHA = f"""
+QDialog, QScrollArea, QWidget#conteudo, QWidget#qt_scrollarea_viewport {{ background: {FUNDO.name()}; border: none; }}
+QLabel {{ color: {TEXTO.name()}; font-size: 13px; }}
+QLabel#title {{ font-size: 22px; font-weight: 600; }}
+QLabel#hint {{ color: {SUAVE.name()}; font-size: 12px; }}
+QLabel#hint:disabled {{ color: {APAGADO.name()}; }}
+QGroupBox {{ background: {CARTAO.name()}; color: {TEXTO.name()}; font-size: 14px; font-weight: 600;
+             border: 1px solid {BORDA.name()}; border-radius: 10px; padding: 36px 6px 6px 6px; }}
+QGroupBox::title {{ subcontrol-origin: border; subcontrol-position: top left; left: 15px; top: 12px; }}
+QCheckBox {{ color: {TEXTO.name()}; font-size: 13px; font-weight: 400; }}
+QCheckBox:disabled {{ color: {APAGADO.name()}; }}
+QComboBox {{ background: {TRILHO.name()}; color: {TEXTO.name()}; border: 1px solid {BORDA.name()};
+             border-radius: 6px; padding: 5px 10px; font-size: 13px; font-weight: 400; }}
+QComboBox::drop-down {{ border: none; width: 26px; }}
+QComboBox:hover, QComboBox:focus {{ border-color: {LIGADO.name()}; }}
+QComboBox:disabled, QLabel:disabled {{ color: {APAGADO.name()}; }}
+QComboBox QAbstractItemView {{ background: {CARTAO.name()}; color: {TEXTO.name()}; border: 1px solid {BORDA.name()};
+                               selection-background-color: #2563b8; selection-color: white; outline: none; }}
+QPushButton {{ background: {TRILHO.name()}; color: {TEXTO.name()}; border: 1px solid #353e4a;
+               border-radius: 7px; padding: 7px 16px; font-size: 13px; font-weight: 400; }}
+QPushButton:hover, QPushButton:focus {{ border-color: {LIGADO.name()}; }}
+QPushButton:disabled {{ color: {APAGADO.name()}; }}
+QPushButton#start {{ background: #2563b8; border-color: #2563b8; color: white; font-weight: 600; }}
+QPushButton#start:hover, QPushButton#start:focus {{ background: #2f74d0; border-color: {TEXTO.name()}; }}
+QPushButton#start:disabled {{ background: {TRILHO.name()}; border-color: {BORDA.name()}; color: {APAGADO.name()}; }}
+QPushButton#perigo {{ background: transparent; border-color: #6b3436; color: #f08a86; }}
+QPushButton#perigo:hover, QPushButton#perigo:focus {{ background: #3a2023; border-color: #e5534b; }}
+QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0; }}
+QScrollBar::handle:vertical {{ background: #353e4a; border-radius: 4px; min-height: 40px; margin: 0 1px; }}
+QScrollBar::handle:vertical:hover {{ background: {APAGADO.name()}; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+"""
+
+
+class Interruptor(QCheckBox):
+    """Uma caixa de marcar com cara de interruptor: o texto à esquerda, a chave à direita, a linha toda clicável."""
+    CHAVE_W, CHAVE_H = 36, 20
+
+    def sizeHint(self):
+        """O texto, um respiro e a chave."""
+        texto = self.fontMetrics().horizontalAdvance(self.text())
+        return QSize(texto + 16 + self.CHAVE_W + 4, max(self.fontMetrics().height(), self.CHAVE_H) + 8)
+
+    def minimumSizeHint(self):
+        """Não encolhe a ponto de cortar o texto."""
+        return self.sizeHint()
+
+    def hitButton(self, ponto):
+        """Clicar em qualquer ponto da linha liga ou desliga."""
+        return self.rect().contains(ponto)
+
+    def enterEvent(self, event):
+        """Redesenha para destacar a chave sob o mouse."""
+        super().enterEvent(event)
+        self.update()
+
+    def leaveEvent(self, event):
+        """Redesenha sem o destaque."""
+        super().leaveEvent(event)
+        self.update()
+
+    def paintEvent(self, _event):
+        """Desenha o texto e a chave; o foco do teclado ganha um contorno claro."""
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        ativo, ligado = self.isEnabled(), self.isChecked()
+        p.setPen(TEXTO if ativo else APAGADO)
+        p.drawText(self.rect().adjusted(0, 0, -self.CHAVE_W - 12, 0), Qt.AlignLeft | Qt.AlignVCenter, self.text())
+
+        chave = QRectF(self.width() - self.CHAVE_W - 2, (self.height() - self.CHAVE_H) / 2, self.CHAVE_W, self.CHAVE_H)
+        fundo = LIGADO if ligado else TRILHO
+        if not ativo:
+            p.setOpacity(0.4)
+        elif self.underMouse():
+            fundo = fundo.lighter(115)
+        contorno = TEXTO if self.hasFocus() else fundo if ligado else APAGADO
+        p.setPen(QPen(contorno, 2 if self.hasFocus() else 1))
+        p.setBrush(fundo)
+        p.drawRoundedRect(chave, self.CHAVE_H / 2, self.CHAVE_H / 2)
+        raio = self.CHAVE_H / 2 - 4
+        x = chave.right() - raio - 4 if ligado else chave.left() + raio + 4
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("white") if ligado else SUAVE)
+        p.drawEllipse(QPointF(x, chave.center().y()), raio, raio)
+
+
+class Lista(QComboBox):
+    """Lista de escolha com a seta desenhada aqui (a folha de estilo tira a do sistema)."""
+    def paintEvent(self, event):
+        """Desenha a lista e, por cima, a seta."""
+        super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(SUAVE if self.isEnabled() else APAGADO, 1.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        x, y = self.width() - 16, self.height() / 2
+        p.drawPolyline([QPointF(x - 4, y - 2), QPointF(x, y + 2), QPointF(x + 4, y - 2)])
 
 
 class PainelFlutuante(FloatingWidget):

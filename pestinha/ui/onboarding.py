@@ -17,7 +17,8 @@ from PySide6.QtWidgets import (
 )
 
 from ..config import APP_NOME
-from .ui import STYLE, face_icon
+from .estilo import FOLHA, TEXTO
+from .ui import face_icon
 
 DEV_NOTICE = (
     "Este é um projeto em desenvolvimento. Algumas coisas podem não funcionar direito, "
@@ -51,7 +52,7 @@ class Onboarding(QDialog):
         super().__init__()
         self.setWindowTitle(f"{APP_NOME} · primeira vez")
         self.setWindowIcon(face_icon())
-        self.setStyleSheet(STYLE)
+        self.setStyleSheet(FOLHA)
         self.setMinimumWidth(480)
         self.index = 0
 
@@ -60,7 +61,7 @@ class Onboarding(QDialog):
         for title, body in PAGES:
             title = title.format(nome=nome)     # quem se apresenta é o pet escolhido
             page = QLabel(
-                f"<h3 style='color:#63e56f'>{title}</h3>"
+                f"<h2 style='color:{TEXTO.name()}; font-weight:600'>{title}</h2>"
                 f"<p style='font-size:13px'>{body.replace(chr(10), '<br>')}</p>"
             )
             page.setWordWrap(True)

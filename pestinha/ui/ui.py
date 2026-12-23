@@ -8,8 +8,6 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QAction, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
-    QComboBox,
     QDialog,
     QGroupBox,
     QHBoxLayout,
@@ -27,26 +25,7 @@ from .. import config
 from ..sense import timeline
 from ..core.emotion import EYE_SHAPES
 from ..body.pet import draw_face
-
-STYLE = """
-QDialog { background: #0c1f13; }
-QScrollArea { background: #0c1f13; border: none; }
-QWidget#conteudo, QWidget#qt_scrollarea_viewport { background: #0c1f13; }
-QLabel { color: #b9f5c8; }
-QLabel#title { color: #63e56f; font: bold 20px 'Consolas'; }
-QLabel#hint { color: #6f9c7b; font-size: 11px; }
-QGroupBox { color: #63e56f; font: bold 12px; border: 1px solid #24402c;
-            border-radius: 8px; margin-top: 14px; padding: 10px 8px 6px 8px; }
-QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
-QCheckBox { color: #dfffe6; font-size: 13px; spacing: 8px; }
-QCheckBox:disabled { color: #4d6655; }
-QComboBox { background: #17201a; color: #dfffe6; border: 1px solid #2c5236; padding: 3px 6px; }
-QPushButton { background: #17201a; color: #dfffe6; border: 1px solid #2c5236;
-              border-radius: 6px; padding: 7px 18px; font-size: 13px; }
-QPushButton#start { background: #2c8a40; border-color: #63e56f; font-weight: bold; }
-QPushButton:hover { border-color: #63e56f; }
-"""
-
+from .estilo import FOLHA, Interruptor, Lista
 
 def face_icon(emotion="observando"):
     """Ícone da bandeja e das janelas: o rosto do pet desenhado numa imagem pequena."""
@@ -78,11 +57,11 @@ class SettingsDialog(QDialog):
         self.paths = paths
         self.setWindowTitle(config.APP_NOME)
         self.setWindowIcon(face_icon())
-        self.setStyleSheet(STYLE)
-        self.setMinimumWidth(460)
+        self.setStyleSheet(FOLHA)
+        self.setMinimumWidth(480)
         # cabe na tela: o conteúdo rola dentro da janela, e o botão de começar fica sempre visível
         screen = QApplication.primaryScreen().availableGeometry()
-        self.resize(500, min(760, int(screen.height() * 0.85)))
+        self.resize(540, min(760, int(screen.height() * 0.85)))
         outer = QVBoxLayout(self)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -93,10 +72,12 @@ class SettingsDialog(QDialog):
         outer.addWidget(scroll, 1)
         self._outer = outer
         self.boxes = {}
+        self.descricoes = {}
 
         root = QVBoxLayout(content)
-        root.setSpacing(8)
-        title = QLabel(config.APP_NOME.upper())
+        root.setSpacing(12)
+        root.setContentsMargins(6, 4, 10, 8)
+        title = QLabel(config.APP_NOME)
         title.setObjectName("title")
         root.addWidget(title)
         if first_run:
@@ -112,14 +93,14 @@ class SettingsDialog(QDialog):
         hint.setWordWrap(True)
         root.addWidget(hint)
 
-        top = QGroupBox(config.APP_NOME)
+        top = QGroupBox("Geral")
         top_layout = QVBoxLayout(top)
-        self.active_box = QCheckBox(f"{config.APP_NOME} ligado")
+        self.active_box = Interruptor(f"{config.APP_NOME} ligado")
         self.active_box.setChecked(perms["ativo"])
         self.active_box.toggled.connect(lambda on: self._set("ativo", on))
         top_layout.addWidget(self.active_box)
         if plataforma.TEM_INICIO_AUTOMATICO:
-            self.inicio_box = QCheckBox(f"Abrir o {config.APP_NOME} ao entrar no {plataforma.NOME_DO_SISTEMA}")
+            self.inicio_box = Interruptor(f"Abrir o {config.APP_NOME} ao entrar no {plataforma.NOME_DO_SISTEMA}")
             self.inicio_box.setChecked(plataforma.inicia_com_sistema())
             self.inicio_box.toggled.connect(self._definir_inicio)
             top_layout.addWidget(self.inicio_box)
@@ -130,8 +111,8 @@ class SettingsDialog(QDialog):
             top_layout.addWidget(warn)
 
         pet_row = QHBoxLayout()
-        pet_row.addWidget(QLabel("Personagem:"))
-        self.pet_combo = QComboBox()
+        pet_row.addWidget(QLabel("Personagem"))
+        self.pet_combo = Lista()
         for pet_id in config.list_pets(self.paths):            # só pets/<id>.json; memória antiga não conta
             self.pet_combo.addItem(config.load_pet(self.paths, pet_id)["nome"], pet_id)
         atual = config.escolher_pet(self.paths, perms["pet"])
@@ -149,8 +130,9 @@ class SettingsDialog(QDialog):
         for group_title, items in config.PERMISSION_GROUPS:
             group = QGroupBox(group_title)
             layout = QVBoxLayout(group)
+            layout.setSpacing(2)
             for key, label, description in items:
-                box = QCheckBox(label)
+                box = Interruptor(label)
                 box.setChecked(bool(perms[key]))
                 box.setToolTip(description)
                 box.toggled.connect(lambda on, k=key: self._set(k, on))
@@ -159,7 +141,8 @@ class SettingsDialog(QDialog):
                 desc = QLabel(description)
                 desc.setObjectName("hint")
                 desc.setWordWrap(True)
-                desc.setContentsMargins(26, 0, 0, 4)
+                desc.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 10)
+                self.descricoes[key] = desc
                 layout.addWidget(desc)
             if group_title == "Travessuras":
                 self.resumo = self._asset_summary()
@@ -173,10 +156,15 @@ class SettingsDialog(QDialog):
                 wipe.clicked.connect(self._wipe_history)
                 row.addWidget(wipe)
                 layout.addLayout(row)
+                layout.addSpacing(8)
                 everything = QPushButton(f"Apagar todos os dados do {config.APP_NOME}")
                 everything.clicked.connect(self._wipe_everything)
+                everything.setObjectName("perigo")
                 layout.addWidget(everything)
-                pasta = QLabel(f"Pasta de dados: {self.paths.memory}")
+                layout.addSpacing(8)
+                # espaços invisíveis deixam o caminho quebrar em qualquer ponto, por mais comprido que seja
+                caminho = "\u200b".join(str(self.paths.memory))
+                pasta = QLabel(f"Pasta de dados: {caminho}")
                 pasta.setObjectName("hint")
                 pasta.setWordWrap(True)
                 layout.addWidget(pasta)
@@ -289,6 +277,8 @@ class SettingsDialog(QDialog):
             self.boxes[key].setEnabled(master)
         self.boxes["falas_ia"].setEnabled(master and self.perms["bilhetes"])
         self.boxes["mostrar_emocao"].setEnabled(self.perms["modo_teste"])
+        for key, desc in self.descricoes.items():
+            desc.setEnabled(self.boxes[key].isEnabled())        # a explicação apaga junto com a opção
 
     def set_active(self, on):
         """Atualiza a caixa 'ligado' sem disparar a gravação (usado pelo pânico)."""
