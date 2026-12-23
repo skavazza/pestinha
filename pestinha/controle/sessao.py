@@ -13,6 +13,7 @@ import time
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 from .. import config, store
 from ..ui.anotacoes import JanelaAnotacoes
+from ..ui.conversa import JanelaConversa
 from ..ui.lembretes import JanelaLembretes
 from ..ui.ui import SettingsDialog
 
@@ -31,6 +32,8 @@ class SessaoMixin:
             self.timeline.close()      # grava o minuto em andamento e para
         if conhecia and not self.perms["horarios"]:
             self.rotina.esquecer()     # a tela avisa: desligar apaga
+        if not self.perms["entender_frases"]:
+            self.ouvido.cancelar()
         self.prof = config.profile(self.perms)
         self.conditioning.rate = self.prof["cond_rate"]
         self._aplicar_personalidade()
@@ -138,12 +141,21 @@ class SessaoMixin:
         self.janela_anotacoes.raise_()
         self.janela_anotacoes.activateWindow()
 
+    def open_conversa(self):
+        """Abre a janela para falar com o pet (ou traz para frente se já estiver aberta)."""
+        if not (self.janela_conversa and self.janela_conversa.isVisible()):
+            self.janela_conversa = JanelaConversa(self)
+            self.janela_conversa.show()
+        self.janela_conversa.raise_()
+        self.janela_conversa.activateWindow()
+
     def _atualizar_parada(self):
         """Marca quando o pet parou (pausa ou pânico) e, ao voltar, empurra os prazos pelo tempo parado."""
         now = time.monotonic()
         self.convite.cancelar(now)                           # a espera não vence com o pet parado
         parado_agora = self.paused or not self.perms["ativo"]
         if parado_agora:
+            self.ouvido.cancelar()
             self.falas.cancelar()                            # nada de IA trabalhando com o pet parado
             if self._pausado_em is None:
                 self._pausado_em = now
@@ -192,6 +204,7 @@ class SessaoMixin:
     def wipe_all_data(self):
         """Apaga a pasta memory/ inteira e fecha. Nada é gravado depois disso, nem o log."""
         self.wiping = True
+        self.ouvido.cancelar()
         self.falas.cancelar()
         log_module.desligar_arquivo()
         falhas = store.apagar_pasta(self.paths.memory) if self.paths.memory.exists() else []
@@ -218,6 +231,7 @@ class SessaoMixin:
             ("o cantinho", self.castigo.salvar),
             ("os costumes", self.costumes.salvar),
             ("os sonhos", self.sonhos.salvar),
+            ("as palavras", self.palavras.salvar),
             ("o humor", self.humor.salvar),
             ("os horários", lambda: self.perms["horarios"] and self.rotina.salvar()),
             ("o condicionamento", self.conditioning.save),
@@ -239,6 +253,7 @@ class SessaoMixin:
     def quit(self):
         """Salva tudo e fecha o programa; um erro no caminho nunca impede de fechar."""
         try:
+            self.ouvido.cancelar()
             self.falas.cancelar()
             self.save()
             self.mesa.fechar()

@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## Ele entende frases (IA local, desligado por padrão)
+
+- Com **Entender frases com IA local** ligado, a frase que você escreve em **Falar com ele...** é lida por uma IA neste
+  computador, que devolve só o sentimento. A rede neural dele sente o resultado e as palavras aprendem um pouco com isso.
+- Sem a IA, ele já entende "não vamos passear" (sente falta, em vez de alegria), "muito" e "pouco".
+- Ele atende três pedidos: "vai dormir", "vem brincar" e "vamos trabalhar".
+
+## Ele aprende palavras
+
+- **Falar com ele...**, no menu do pet e na bandeja: você escreve, e a rede neural escuta. O que acontecer logo depois
+  (carinho, brincadeira, dispensa, castigo ou um dos botões da janela) ensina o que aquelas palavras fazem ele sentir.
+- São 8192 neurônios novos, que só trabalham enquanto ele escuta. Palavras parecidas dividem neurônios, então "brincar"
+  ajuda a entender "brincadeira". Com a palavra aprendida, a rede reage e aparece no corpo dele.
+- Guarda só as palavras, sem nada que tenha número, e você pode apagar uma ou todas.
+
 ## Ele conhece os seus horários (desligado por padrão)
 
 - Com **Conhecer meus horários** ligado, o pet aprende em que horas você costuma estar no computador. Enquanto você está longe

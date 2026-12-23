@@ -13,6 +13,8 @@ from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 from .. import config, plataforma
 from ..body.pet import cursor_pos
 from ..core.atalhos import Atalhos
+from ..core.frases import analisar
+from ..mind.motivos import entendeu, ouviu
 from ..ajustes import (
     INSATISFACAO_NOTEBOOK,
     COOLDOWN_CUTUCADA as POKE_COOLDOWN,
@@ -22,6 +24,7 @@ from ..ajustes import (
 )
 
 FOCO_DO_MENU_MIN = 25
+PEDIDO_BRINCAR_S = 60.0         # s em que o seu pedido vale mais que "está digitando"
 
 
 class InteracaoMixin:
@@ -105,6 +108,7 @@ class InteracaoMixin:
         if self._congelado():
             return                                   # o objeto some, mas não vira aprendizado na pausa
         self.humor.aconteceu("dispensa")
+        self.palavras.aconteceu("dispensa")
         self.mischief_ctl.on_dismissed(thing, elapsed, self.prof, time.monotonic())
 
     def arrancar_notebook(self, now):
@@ -132,6 +136,7 @@ class InteracaoMixin:
 
         item("Cutucar", self.menu_poke, perms["cutucar"])
         item("Dar carinho", self.menu_caress, perms["carinho"])
+        item("Falar com ele...", self.open_conversa)
         menu.addSeparator()
         item("Jogar a bolinha perto dele", self.menu_place_ball, perms["bolinha"])
         item("Guardar a bolinha", self.menu_store_ball, perms["bolinha"] and not self.ball_stored)
@@ -159,6 +164,52 @@ class InteracaoMixin:
         item("Esconder (volta pela bandeja)", self.toggle_hidden)
         item("Fechar", self.menu_close)
         menu.exec(pos)
+
+    def dizer(self, texto):
+        """Você falou com ele. Devolve uma frase curta sobre o que ele fez com isso."""
+        if self._congelado():
+            return f"{self.nome} está em pausa e não ouviu."
+        if self.asleep:
+            return f"{self.nome} está dormindo e não ouviu."
+        contaram = self.palavras.ouvir(texto)
+        self.ouvido.cancelar()                       # vale a última fala
+        com_ia = self.perms["entender_frases"]
+        if not contaram and not com_ia:
+            return "Nenhuma palavra que ele aprenda aí. Números e palavras soltas como \"de\" e \"não\" ficam de fora."
+        self.timeline.note_interaction()
+        self.behavior.look_at(*cursor_pos(), time.monotonic())
+        pedido = analisar(texto)[2]
+        atendeu = " " + self._atender(pedido) if pedido else ""
+        if com_ia:
+            self.frase_ouvida = [p for p in contaram if p not in self.palavras.negadas]
+            self.ouvido.ouvir(texto)
+            return f"{self.nome} está pensando no que você disse...{atendeu}"
+        return ouviu(self.palavras) + atendeu
+
+    def _atender(self, pedido):
+        """Um pedido de frases.PEDIDOS: só coisas que o menu dele já faz. Devolve o que aconteceu."""
+        now = time.monotonic()
+        if pedido == "dormir":
+            self.menu_sleep()
+            return "Vai tirar um cochilo."
+        if pedido == "trabalhar":
+            self.menu_pedir_trabalho()
+            return "Vai pensar em trabalhar."
+        self.brincar_ate = now + PEDIDO_BRINCAR_S
+        if self.convite.ativo or not self._pode_convidar(now, self.bounds(), cursor_pos()):
+            return "Agora não dá para buscar a bolinha."
+        self.convite.comecar(now, self.activity)
+        return "Foi buscar a bolinha."
+
+    def _entender_frase(self):
+        """Recolhe a resposta da IA, se chegou: ele sente a frase, e a janela conta o que ele entendeu."""
+        sentimento = self.ouvido.tick()
+        if sentimento is None:
+            return
+        if sentimento and not self.asleep:
+            self.palavras.entender(self.frase_ouvida, sentimento)
+        if self.janela_conversa and self.janela_conversa.isVisible():
+            self.janela_conversa.mostrar(entendeu(sentimento, self.palavras))
 
     def _menu_de_programas(self, menu):
         """Submenu com os programas que você escolheu nas configurações."""

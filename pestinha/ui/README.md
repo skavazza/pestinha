@@ -10,6 +10,7 @@ Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neura
 |---|---|
 | `anotacoes.py` | A janela das notas rápidas: escrever, copiar e apagar. |
 | `busca_memes.py` | A janela em que você busca memes na internet e escolhe quais o pet pode trazer. |
+| `conversa.py` | A janela para falar com o pet e ensinar palavras a ele. |
 | `estilo.py` | O visual comum das janelas: cores, peças de desenho dos painéis e folha de estilo das configurações. |
 | `float_manager.py` | Os painéis flutuantes (monitor neural e painel de protesto). |
 | `grafo.py` | O cérebro em 3D, no monitor neural: dá para girar e aproximar. |

@@ -99,6 +99,29 @@ def sonhou(fixou, afrouxou):
               for verbo, n in (("reforçou", fixou), ("enfraqueceu", afrouxou)) if n]
     return "reviu o dia e " + " e ".join(partes)
 
+SENTIU = {"diversao": "diversão", "carinho": "carinho", "irritacao": "irritação", "tristeza": "tristeza"}
+LEMBRA = {"PLAYFUL": "diversão", "CALM": "carinho", "FRUSTRATION": "irritação", "GLOOM": "tristeza"}
+
+
+def ouviu(palavras):
+    """O que ele ouviu agora e o que isso desperta: 'Ouviu "passear": lembra diversão.'"""
+    ditas = " ".join(palavras.fala)
+    conhecidas = [(p, s) for p, s, _f in palavras.conhecidas() if p in palavras.fala]
+    if not conhecidas:
+        return f'Ouviu "{ditas}": ainda não lembra nada.'
+    return f'Ouviu "{ditas}": ' + ", ".join(
+        (f'ficou sem "{p}"' if p in palavras.negadas else f"{p} lembra {LEMBRA[s]}") for p, s in conhecidas[:3]) + "."
+
+
+
+def entendeu(sentimento, palavras):
+    """O que a IA local leu na frase; "" = ela não respondeu, e valem as palavras."""
+    if not sentimento:
+        return "A IA local não respondeu (o Ollama está aberto?). " + (ouviu(palavras) if palavras.fala else "")
+    if sentimento == "nada":
+        return "Entendeu a frase, mas ela não mexe com ele."
+    return f"Entendeu a frase: sentiu {SENTIU[sentimento]}."
+
 
 def aprendido(costumes, quantos=3):
     """'Aprendeu com você: chama você mais quando você navega · apronta menos quando você joga', ou None."""

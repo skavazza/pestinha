@@ -24,7 +24,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
 from ..core.humor import NOMES as NOMES_HUMOR
-from ..mind.motivos import aprendido, sonhando
+from ..mind.motivos import aprendido, ouviu, sonhando
 from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
 from .grafo import GrafoVivo
 from .rotulos import nome_canal
@@ -218,7 +218,8 @@ class NeuralMonitor(PainelFlutuante):
         dentro = area.adjusted(14, 0, -14, 0)
         dentro, embaixo = dentro.adjusted(0, 5, 0, -26), dentro.adjusted(0, 28, 0, -5)
         cena = self.app.sonhos.cena
-        self._texto(p, embaixo, sonhando(cena) if cena else aprendido(self.app.costumes)
+        self._texto(p, embaixo, sonhando(cena) if cena else ouviu(self.app.palavras) if self.app.palavras.fala
+                    else aprendido(self.app.costumes)
                     or "Ainda está aprendendo em que horas você gosta de companhia.", SUAVE, 12)
         if motivos.texto is None:
             self._texto(p, dentro, "Ele ainda não fez nada. Aqui aparece a última ação e o motivo.", SUAVE, 13)

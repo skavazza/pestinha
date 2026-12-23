@@ -535,6 +535,7 @@ class LIFBrain(Brain):
         self.kind = kind
 
         self.time_ms = 0.0
+        self.ouvido = None                          # área de palavras acesa agora (core/palavras.py), ou None
 
         # raster para o Neural Monitor (só grava quando alguém está olhando)
         self.recording = False
@@ -566,6 +567,8 @@ class LIFBrain(Brain):
         Ns = self.Ns
 
         drive = (self.spikes * self.pre_gain) @ self.W_lif
+        if self.ouvido is not None:                 # você falou: os neurônios de palavras também empurram
+            drive += self.ouvido.corrente(rng)
 
         v = self.v
         v *= self.decay

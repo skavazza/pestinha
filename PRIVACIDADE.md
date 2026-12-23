@@ -28,6 +28,16 @@ Com essa opção ligada, parte dos post-its é escrita por uma IA que roda **nes
   está programando", "é de madrugada" ou "acabou de voltar". Nunca nomes de programas, janelas ou o que você digita.
 - Ele não abre o Ollama nem baixa modelos. O que o Ollama faz por conta própria segue as regras dele.
 
+## Entender frases com IA local (desligado por padrão)
+
+Com essa opção ligada, o que você escreve em **Falar com ele...** vai para a mesma IA deste computador, com as mesmas
+regras acima (só `127.0.0.1`, nada de modelos na nuvem).
+
+- A IA recebe a frase como você escreveu e devolve uma palavra de uma lista fixa: diversão, carinho, irritação,
+  tristeza ou nada. Ela não executa nada nem escolhe ações.
+- O pet não grava a frase, nem no log. Ficam só as palavras soltas, em `palavras.json`.
+- As suas anotações não são lidas.
+
 ## O que ele lê
 
 - O **nome** do programa em primeiro plano (por exemplo `code.exe`). Nunca o título nem o conteúdo da janela.
@@ -72,6 +82,7 @@ De cada personagem, em `memory/pets/<pet>/` (um personagem não lê a memória d
 | `costumes.json` | Por tipo de programa (navegador, jogo, música...), se costuma dar certo ele chamar, aprontar ou sentar. Sem nomes de programas nem horários |
 | `sonhos.json` | Até 40 lembranças para o próximo sonho: o que houve (carinho, brincadeira, dispensa, castigo) e o que os sentidos dele captavam, como o tipo de programa. Sem nomes nem horários. Apagadas depois do sonho |
 | `humor.json` | Um número com o humor do pet e quando foi gravado |
+| `palavras.json` | As palavras que você disse a ele em "Falar com ele..." (até 300), quantas vezes, e o que cada uma o faz sentir. Nunca a frase, nem nada que tenha número. A janela mostra todas e apaga uma ou todas |
 | `drives.json` | Energia, estimulação e carência |
 | `protest.json`, `sad_protest.json` | Insatisfação e tristeza |
 | `falas_ia.txt` | Frases escritas pela IA local, prontas e já usadas. Só com "Falas com IA local" ligado |

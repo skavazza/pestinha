@@ -99,6 +99,8 @@ As decisões de comportamento saem dos motores de decisão da rede (tabela em
 | Sonhos | `core/sonhos.py` | Dormindo, reforça na rede o que se repetiu e enfraquece o que houve uma vez só |
 | Humor | `core/humor.py` | Estado de fundo que dura horas e vira ganhos leves na rede, junto com a personalidade |
 | Horários | `core/rotina.py` | Opcional: em que horas a pessoa costuma estar por perto (vale para todos os pets) |
+| Palavras | `core/palavras.py` | Neurônios à parte, ligados à rede, que associam cada palavra ao que veio depois dela |
+| Frases | `core/frases.py`, `mind/ouvido.py` | Regras de negação e pedidos; a IA local (opcional) devolve só o sentimento da frase |
 | Cantinho | `mind/castigo_ctl.py` | Fugas que deram certo (memória de fuga) ou errado (receio) e rancor |
 
 ## Conteúdo de cada pet

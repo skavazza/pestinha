@@ -22,3 +22,4 @@ python ferramentas/gerar_cerebro.py
 | `gerar_panfleto.py` | Desenha pets/jorge/bolinha_papel.png: um panfleto de mentoria amassado, que o Jorge atira na revolução. |
 | `gerar_readmes.py` | Gera pestinha/README.md e o README de cada camada a partir das docstrings dos módulos. |
 | `medir_cartazes.py` | Mede se cada frase do cartazes.txt de cada pet cabe na placa em que aparece, com as fontes de verdade. |
+| `medir_frases.py` | Mede quantas de 50 frases em português a IA local entende (precisa do Ollama aberto): python ferramentas/medir_frases.py |

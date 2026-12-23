@@ -99,6 +99,9 @@ EVIDENCIA_ROTINA = 4            # dias vistos numa hora antes de ele contar com 
 AUSENCIA_CHEGADA_S = 1200.0     # s longe do computador para a volta contar como chegada
 PERTO_ATE_S = 300.0             # s sem teclado nem mouse em que você ainda conta como presente
 COCHILO_ENERGIA = 0.45          # abaixo disso, sozinho numa hora em que você costuma estar longe, ele cochila
+TAXA_FRASE = 0.12               # o mesmo, quando quem diz o sentimento é a IA local, que às vezes erra
+TAXA_PALAVRA = 0.35             # quanto cada acontecimento ensina sobre o que foi dito (core/palavras.py)
+FORCA_PALAVRA = 0.05            # empurrão de um neurônio de palavra na rede (fração do limiar)
 INTERVALO_PAPEL = 0.45          # s entre bolinhas de papel na revolução
 
 # ---------------------------------------------------------------------------
@@ -245,6 +248,9 @@ _LIMITES = {
     "AUSENCIA_CHEGADA_S": (float, 60.0, 86400.0),
     "PERTO_ATE_S": (float, 1.0, 3600.0),
     "COCHILO_ENERGIA": (float, 0.2, 0.6),
+    "TAXA_FRASE": (float, 0.0, 1.0),
+    "TAXA_PALAVRA": (float, 0.0, 1.0),
+    "FORCA_PALAVRA": (float, 0.0, 1.0),
     "INTERVALO_PAPEL": (float, 0.05, 60.0),
     "HISTERESE": (float, 0.0, 1.0),
     "INSATISFACAO_MAXIMA": (float, 0.1, 10.0),

@@ -197,7 +197,7 @@ def memoria_livre(monkeypatch, gb):
 def servidor(monkeypatch):
     """Um Ollama de mentira numa porta livre: guarda os pedidos e responde o que o teste mandar."""
     memoria_livre(monkeypatch, 8)
-    estado = SimpleNamespace(pedidos=[], tags=[modelo("qwen2.5:3b", 0.1)], trava=None,
+    estado = SimpleNamespace(pedidos=[], tags=[modelo("qwen2.5:3b", 0.1)], rodando=[], trava=None,
                              partes=['{"frases": ["o cache ', 'mentiu de novo."]}'])
 
     class Pedido(BaseHTTPRequestHandler):
@@ -211,7 +211,7 @@ def servidor(monkeypatch):
         def do_GET(self):
             self.send_response(200)
             self.end_headers()
-            self._json({"models": estado.tags})
+            self._json({"models": estado.rodando if self.path == "/api/ps" else estado.tags})
 
         def do_POST(self):
             estado.pedidos.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))

@@ -455,6 +455,7 @@ class Tray(QObject):
     open_settings = Signal()
     open_lembretes = Signal()
     open_anotacoes = Signal()
+    open_conversa = Signal()
     open_monitor = Signal()
     open_panel = Signal()
     toggle_floating = Signal()
@@ -476,6 +477,7 @@ class Tray(QObject):
             ("settings", "Configurações...", self.open_settings),
             ("lembretes", "Lembretes e foco...", self.open_lembretes),
             ("anotacoes", "Anotações...", self.open_anotacoes),
+            ("conversa", "Falar com ele...", self.open_conversa),
             ("monitor", "Monitor neural", self.open_monitor),
             ("panel", "Painel de protesto", self.open_panel),
             ("floating", "Esconder painéis de teste", self.toggle_floating),

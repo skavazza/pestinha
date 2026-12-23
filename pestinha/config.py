@@ -43,6 +43,7 @@ DEFAULT_PERMISSIONS = {
     "fotos": False,
     "bilhetes": True,
     "falas_ia": False,         # parte dos bilhetes escrita por uma IA neste computador (Ollama)
+    "entender_frases": False,  # a IA local lê o que você diz em "Falar com ele..."
     "cutucar": True,
     "carinho": True,           # esfregar o mouse nele = carinho, e ele aprende com isso
     "arrastar": True,
@@ -71,6 +72,10 @@ PERMISSION_GROUPS = [
          "você longe do teclado, usa cerca de 2 GB de memória por alguns segundos, e nada vai para a internet."),
     ]),
     ("Interação", [
+        ("entender_frases", "Entender frases com IA local",
+         "Em \"Falar com ele...\", uma IA neste computador lê a frase e diz ao pet só o sentimento dela. Precisa do "
+         "Ollama aberto, com um modelo de conversa (testado com qwen2.5:3b), e usa cerca de 2 GB de memória por um "
+         "minuto. A frase não é gravada nem vai para a internet. Sem isso, ele usa as palavras que aprendeu."),
         ("cutucar", "Cutucar", "Clicar nele é uma cutucada, e ele reage."),
         ("carinho", "Carinho e aprendizado",
          "Passar o mouse para lá e para cá em cima dele é carinho. Ele aprende a gostar "

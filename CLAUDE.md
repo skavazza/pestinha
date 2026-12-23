@@ -31,6 +31,8 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | Sono / sonhos | `mind/sleep.py` / `core/sonhos.py`, `app.think`, `app._motores` | `test_sonhos` |
 | Humor que dura | `core/humor.py`, `app._atualizar_humor`, `config.ganhos_da_rede` | `test_humor` |
 | Horários da pessoa (opcional) | `core/rotina.py`, `app._acompanhar_rotina` | `test_rotina` |
+| Palavras (falar com ele) | `core/palavras.py`, `interacao.dizer`, `ui/conversa.py` | `test_palavras` |
+| Entender frases (regras e IA local) | `core/frases.py`, `mind/ouvido.py`, `interacao._entender_frase` | `test_frases` |
 | Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
@@ -108,6 +110,28 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
   20 min fora. Só festeja: nunca reclama de atraso nem de falta (seria pressão).
 - Presente é menos de 5 min sem mexer, ou tela cheia. Computador suspenso conta como ausência; pausa do pet, não.
 - Simulado: aprende na primeira semana útil e troca de horário em cerca de uma.
+
+### Palavras (`core/palavras.py`)
+
+- Área à parte ligada por `brain.ouvido` (somada em `_substep` só enquanto ele escuta): os 476 neurônios, as conexões e o
+  "quem ele é" não mudam. Não é modelo de linguagem: palavra → sentimento, sem ordem, frase nem negação.
+- Cada palavra acende 8 de 8192 neurônios (4 pelo começo dela, 4 pela palavra inteira). Só os acesos são calculados.
+- Aprende pelo erro de previsão, até 20 s depois da fala, uma vez por fala e por acontecimento. Dita sem nada acontecer,
+  perde 5%.
+- Medido com 100 palavras: 100% de acerto e 5% das nunca ouvidas despertam algo por engano (com 2048 neurônios, 40%; com
+  160, todas). Três repetições já movem o corpo (uns 10 a 19 Hz). Ouvir custa uns 2 ms a mais por ciclo de 100 ms.
+- Só ouve o que a pessoa escreve em "Falar com ele...". **As anotações continuam privadas**; se um dia ele as ler, é nota
+  por nota, desligado por padrão.
+
+### Frases (`core/frases.py`, `mind/ouvido.py`)
+
+- A IA (Ollama) só escolhe UM sentimento de `SENTIMENTOS`; quem reage é a rede (`palavras.entender`). Permissão
+  `entender_frases`, desligada. **A frase nunca vai para arquivo nem log.**
+- Pedidos são só das regras (`PEDIDOS`), e só fazem o que o menu já faz: a IA mandou dormir quem disse "estou muito cansado".
+- Palavra negada desperta o avesso (`AVESSO`) e não aprende nem desgasta.
+- Medido com qwen2.5:3b (`ferramentas/medir_frases.py`): 46 de 50, e 23 de 24 frases inéditas. Primeira resposta de 9 a
+  23 s, depois 1,6 s. Mudou a instrução ou os exemplos: meça de novo, com frases que não estejam nos exemplos.
+- O modelo fica 60 s na memória. Já carregado (`/api/ps`), a conta de memória livre não vale: ele mesmo a ocupa.
 
 ## Comandos
 

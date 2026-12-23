@@ -49,6 +49,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Sonha** | Dormindo, revive o que aconteceu e fixa o que se repetiu. O tema aparece numa nuvem de pensamento. |
 | **Tem humor** | Um dia bom o deixa mais animado por horas; um dia ruim, mais quieto. Passa sozinho, e dormir ajuda. |
 | **Conhece os seus horários** | Opcional: aprende quando você costuma estar por perto, cochila na sua ausência e festeja a chegada. |
+| **Aprende palavras** | Fale com ele e mostre o que cada palavra quer dizer, com carinho, brincadeira ou botões. |
 | **Personalidade** | Curiosidade, vontade de brincar e paciência, ajustáveis nas configurações para cada personagem. |
 | **Monitor neural** | Mostra o cérebro dele ao vivo e, em uma linha, a última coisa que ele fez e por quê. |
 | **Travessuras** | Traz memes, fotos e post-its para a tela. Com que frequência é decidido pela rede (tédio, curiosidade). |
@@ -158,6 +159,13 @@ Ele só gera falas com você longe do teclado, na tomada, sem tela cheia e com m
 ofensas), mas o filtro não sabe se a piada é boa. Cerca de 1 em cada 3 post-its vem da IA, também enquanto você
 programa; os cartazes são sempre os escritos à mão. As frases ficam em `falas_ia.txt`, na memória do personagem,
 e você pode editar. Sem o Ollama, tudo funciona como antes.
+
+## Entender frases com IA local (opcional)
+
+Em **Falar com ele...**, o pet aprende palavras soltas e entende "não", "muito" e os pedidos "vai dormir", "vem brincar"
+e "vamos trabalhar". Para ele sentir a frase inteira, como "hoje foi um dia difícil", deixe o Ollama aberto (passo 1
+acima) e ligue **Entender frases com IA local** nas Configurações, em Interação. A primeira resposta pode levar uns
+20 segundos; as seguintes, uns 2. A IA diz só o sentimento, e quem reage é a rede dele.
 
 ## Personalizar
 

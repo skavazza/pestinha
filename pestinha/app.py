@@ -67,6 +67,7 @@ from .core.conditioning import Conditioning
 from .core.anotacoes import Anotacoes
 from .core.costumes import Costumes
 from .core.humor import NOMES as NOMES_HUMOR, Humor
+from .core.palavras import Palavras
 from .core.rotina import Rotina
 from .core.sonhos import Sonhos
 from .core.emotion import PRIORITY, EmotionState
@@ -79,6 +80,7 @@ from .log import log
 from .mind.castigo_ctl import LIMIAR_PERDAO_HZ, CastigoController
 from .mind.convite import ConviteController
 from .mind.falas_ctl import FalasController
+from .mind.ouvido import Ouvido
 from .mind.festa import FestaController
 from .mind.lembretes_ctl import LembretesController
 from .mind.mesa import MesaController, pull
@@ -135,6 +137,10 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.state_file = self.pet_paths.nervous
         restaurada = self.brain.load(str(self.state_file))
         self.sonhos = Sonhos(self.brain, self.pet_paths.sonhos, restaurada)
+        self.palavras = Palavras(self.brain, self.pet_paths.palavras)
+        self.ouvido = Ouvido()
+        self.frase_ouvida = []                        # as palavras da frase que está com a IA
+        self.brincar_ate = -1e9                       # até quando vale o seu pedido para brincar
         self.pet_id = pet_id
         self.humor = Humor(self.pet_paths.humor, self.prof["humor_dura"])
         self.niveis = None                            # personalidade que a rede está usando
@@ -241,10 +247,12 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.settings = None
         self.janela_lembretes = None
         self.janela_anotacoes = None
+        self.janela_conversa = None
         self.tray = Tray(self.nome)
         self.tray.open_settings.connect(self.open_settings)
         self.tray.open_lembretes.connect(self.open_lembretes)
         self.tray.open_anotacoes.connect(self.open_anotacoes)
+        self.tray.open_conversa.connect(self.open_conversa)
         self.tray.open_monitor.connect(lambda: self.floats.open("neural"))
         self.tray.open_panel.connect(lambda: self.floats.open("greve"))
         self.tray.toggle_floating.connect(self.toggle_floating)
@@ -472,6 +480,10 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         intensities.update(self.castigo.sinais(body))  # preso, memória de fuga, placa, visita, receio, rancor
         intensities["RECUSA"] = self.pulso_recusa
         self.pulso_recusa = 0.0
+        self.palavras.tick(dt)
+        self._entender_frase()
+        if caressing and not self.asleep:
+            self.palavras.aconteceu("carinho")
         sonho = self.sonhos.tick(dt, self.asleep, self.prof["sonho_espera"], self.prof["sonho_cena"])
         if sonho:
             self.agiu("Sonhou", causa=sonhou(*sonho))
@@ -706,6 +718,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         if self.castigo.dentro and not estava:
             self.agiu("Ficou de castigo", causa="foi colocado no cantinho")
             self.humor.aconteceu("castigo")
+            self.palavras.aconteceu("castigo")
         elif estava and not self.castigo.dentro:
             if self.castigo.fuga is not None:
                 self.agiu("Tentou fugir do canto", "FUGIR")
@@ -723,10 +736,12 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.agiu("Foi buscar a bolinha para chamar você", max(("PLAYFUL", "CURIOUS"), key=rates.get))
         elif resposta == "ignorado":
             self.agiu("Parou de chamar para brincar", causa="o convite ficou sem resposta")
-            self.costumes.aprender("convite", self.convite.situacao, -0.6)
+            if now >= self.brincar_ate:              # se foi você que pediu, não ensina sobre a hora
+                self.costumes.aprender("convite", self.convite.situacao, -0.6)
         elif resposta == "jogou":
             self.agiu("Foi buscar a bolinha", causa="você jogou com ele")
             self.humor.aconteceu("brincadeira")
+            self.palavras.aconteceu("brincadeira")
             if self.convite.rodadas == 1:            # um convite, um resultado: as rodadas seguintes não contam
                 self.costumes.aprender("convite", self.convite.situacao, 1.0)
             self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
@@ -746,8 +761,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         body, bola, st = self.pet.body, self.ball.body, self.pet_state
         if not (self.perms["convite"] and self.ball.isVisible() and self.behavior.play.weight("bola") > 0):
             return False
-        if (self.fullscreen or self.keyboard_active or self.lembretes.focando(time.time())
-                or self.activity in ("PROGRAMMING", "DESIGNING", "AWAY")):
+        ocupado = self.keyboard_active or self.activity in ("PROGRAMMING", "DESIGNING", "AWAY")
+        if self.fullscreen or self.lembretes.focando(time.time()) or (ocupado and now >= self.brincar_ate):
             return False
         if (self.asleep or self.castigo.dentro or self.castigo.fuga is not None or st.protest_stage or st.at_desk
                 or self.behavior.canto or st.dizzy(now) or st.emotion in SEM_CONVITE):

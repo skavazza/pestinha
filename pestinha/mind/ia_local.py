@@ -1,5 +1,5 @@
 """
-IA LOCAL - conversa com o Ollama deste computador para escrever falas, e com mais ninguém.
+IA LOCAL - conversa com o Ollama deste computador para escrever falas e entender frases, e com mais ninguém.
 
 O endereço é fixo (127.0.0.1), sem passar por proxy, e modelos que o Ollama roda na nuvem são recusados:
 nada sai da máquina. O pet não abre o Ollama nem baixa modelos; sem ele, `SemIA` e a vida segue.
@@ -85,19 +85,33 @@ class OllamaLocal:
 
     def gerar(self, pedido):
         """Devolve as frases (ainda sem filtro). Levanta SemIA ou Cancelado."""
+        dados = self.conversar(pedido, FORMATO, {"num_ctx": 1024, "num_predict": 260, "temperature": 0.8})
+        frases = dados.get("frases") if isinstance(dados, dict) else None
+        if not isinstance(frases, list):
+            raise SemIA("a resposta não é uma lista de frases")
+        return frases
+
+    def conversar(self, mensagens, formato, opcoes, manter=0):
+        """Uma pergunta com resposta em JSON. `manter`: s que o modelo fica na memória depois (0 = sai na hora)."""
         try:
-            modelos = json.loads(self._pedir("GET", "/api/tags").read(1_000_000)).get("models")
-            modelo = escolher_modelo(modelos, psutil.virtual_memory().available)
-            resposta = self._pedir("POST", "/api/chat", {
-                "model": modelo, "messages": pedido, "format": FORMATO, "stream": True,
-                "keep_alive": 0,                       # sai da memória assim que termina
-                "options": {"num_ctx": 1024, "num_predict": 260, "temperature": 0.8},
-            })
-            return self._ler_frases(resposta)
+            modelo = self._modelo_carregado() or self._modelo_que_cabe()
+            return json.loads(self._ler(self._pedir("POST", "/api/chat", {
+                "model": modelo, "messages": mensagens, "format": formato, "stream": True,
+                "keep_alive": manter, "options": opcoes,
+            })))
         except (OSError, http.client.HTTPException, ValueError, AttributeError, TypeError, KeyError) as erro:
             raise SemIA(f"{type(erro).__name__}: {erro}") from None
         finally:
             self._desligar()
+
+    def _modelo_carregado(self):
+        """O modelo que já está na memória, se servir: a conta de quanto sobra não vale para ele."""
+        rodando = json.loads(self._pedir("GET", "/api/ps").read(1_000_000)).get("models") or []
+        return next((m["name"] for m in rodando if _serve(m)), None)
+
+    def _modelo_que_cabe(self):
+        modelos = json.loads(self._pedir("GET", "/api/tags").read(1_000_000)).get("models")
+        return escolher_modelo(modelos, psutil.virtual_memory().available)
 
     def _desligar(self):
         """Encerra a conexão atual, para o Ollama saber que ninguém mais espera a resposta."""
@@ -124,7 +138,7 @@ class OllamaLocal:
             raise SemIA(f"o Ollama respondeu {resposta.status}")
         return resposta
 
-    def _ler_frases(self, resposta):
+    def _ler(self, resposta):
         """Junta os pedaços da resposta (uma linha JSON cada) até o fim."""
         texto, fim = "", time.monotonic() + PRAZO
         while True:
@@ -139,7 +153,4 @@ class OllamaLocal:
             texto += pedaco.get("message", {}).get("content", "")
             if pedaco.get("done"):
                 break
-        frases = json.loads(texto)["frases"]
-        if not isinstance(frases, list):
-            raise SemIA("a resposta não é uma lista de frases")
-        return frases
+        return texto

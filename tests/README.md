@@ -45,6 +45,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_expressao_continua.py` | Rosto contínuo: a forma dos olhos segue (valência, ativação) do cérebro, misturando as predefinidas. |
 | `test_falas_ia.py` | Falas com IA local: o filtro, o estoque por situação, o controlador e a conversa com o Ollama. |
 | `test_festa.py` | Fogos de artifício ligados à rede e brincadeira mais animada quando feliz. |
+| `test_frases.py` | Frases: regras de negação, intensidade e pedidos, e a IA local que só devolve o sentimento. |
 | `test_giro_antecipacao.py` | Antecipação do giro: antes de pular girando, ele se inclina para o lado oposto e só então pula. |
 | `test_homeostase.py` | Homeostase: trabalhar é estímulo, então o tédio não sobe enquanto ele programa. |
 | `test_humor.py` | Humor: dura horas, tem limite, muda de leve a rede e não apaga a personalidade nem o que ele aprendeu. |
@@ -62,6 +63,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_motivos.py` | O porquê de cada ação: o motivo vem das ligações da rede, e o monitor mostra a última ação com ele. |
 | `test_nucleo.py` | Testes dos módulos puros: nada de Qt, nada de Windows. |
 | `test_paineis.py` | Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela. |
+| `test_palavras.py` | Palavras: a rede associa o que ouviu ao que aconteceu, sem guardar frases nem números. |
 | `test_pedido.py` | Pedir para trabalhar: o neurônio SENTAR decide. |
 | `test_personalidade.py` | Personalidade ajustável: os controles mudam a rede na hora, só do pet escolhido, sem apagar o que ele aprendeu. |
 | `test_plataforma.py` | Plataforma: cada sistema expõe as mesmas funções, e as leituras de texto (wmctrl, xdotool, ioreg, janelas do Quartz) são testadas com saídas de exemplo, em qualquer sistema. |
