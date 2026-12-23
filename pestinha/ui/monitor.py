@@ -1,8 +1,11 @@
 """
 NEURAL MONITOR - o que a rede está fazendo agora, sincronizado com o corpo.
 
-    esquerda   raster dos disparos (últimos 3 s), uma faixa por população:
-               sentidos, interneurônios e motores. Faixa quieta fica apagada
+    esquerda   duas vistas, trocadas no título do cartão:
+               cérebro    os neurônios em 3D, acendendo ao vivo (ui/grafo.py);
+                          arrastar gira, a roda aproxima, duplo clique volta
+               disparos   raster dos últimos 3 s, uma faixa por população;
+                          faixa quieta fica apagada
     direita    agora      emoção, no plano valência x ativação, necessidades e protesto
                sentidos   entrada de cada canal e o quanto ele está habituado
                motores    expressões (com o parâmetro do corpo que controlam) e
@@ -11,6 +14,8 @@ NEURAL MONITOR - o que a rede está fazendo agora, sincronizado com o corpo.
 Abre pela bandeja ("Monitor neural"). Só grava o raster enquanto está aberto.
 """
 
+import time
+
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
@@ -18,6 +23,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
 from .estilo import APAGADO, BORDA, FUNDO, SUAVE, TEXTO, PainelFlutuante
+from .grafo import GrafoVivo
 from .rotulos import nome_canal
 from ..core.nervous_system import DECISION_MOTORS, RASTER_BIN_MS
 from ..core.protesto import STAGE_NAMES
@@ -32,6 +38,8 @@ COR_DO_TIPO = {0: SENTIDO, 1: EXCITA, 2: INIBE, 3: MOTOR}
 LINHAS = 6                      # do raster por população; a última fica vazia e separa uma da outra
 HZ_CHEIO = 12.0                 # Hz que enche a barra de uma decisão
 HABITUADO = 0.995               # eficácia abaixo disso: o canal já perdeu força, e o painel mostra quanto
+QUADRO_MS = 50                  # da teia de neurônios
+PAINEL_A_CADA = {"cérebro": 4, "disparos": 2}   # quadros entre dois desenhos do painel inteiro (números e barras)
 LIMIARES = {"SENTAR": LIMIAR_SENTAR_HZ, "FUGIR": LIMIAR_FUGA_HZ, "CANTO": LIMIAR_CANTO_HZ}
 
 
@@ -70,33 +78,115 @@ class NeuralMonitor(PainelFlutuante):
     def __init__(self, app, default_pos):
         """Cria a janela do monitor e um relógio para redesenhar."""
         super().__init__(app, "neural", f"{app.nome} · Monitor neural", (1180, 700), (980, 620), default_pos)
+        self.vista = "cérebro"
+        self.grafo = GrafoVivo(app.brain, COR_DO_TIPO)
+        self._caixa = None              # área do cérebro 3D, onde arrastar gira em vez de mover o painel
+        self._giro_de = None            # último ponto do mouse enquanto gira
+        self._abas = {}                 # vista -> área clicável, preenchida ao desenhar
+        self._quadros = 0
+        self._ultimo = time.monotonic()
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update)
-        self.timer.start(100)
+        self.timer.timeout.connect(self._quadro)
+
+    def _quadro(self):
+        """Move a teia e redesenha só o que mudou: ela a cada quadro, o painel inteiro de vez em quando."""
+        agora = time.monotonic()
+        self.grafo.avancar(min(0.1, agora - self._ultimo))
+        self._ultimo = agora
+        self._quadros += 1
+        if self._quadros % PAINEL_A_CADA[self.vista] == 0:
+            self.update()
+        elif self.vista == "cérebro":
+            self.update(self._areas()[1].toAlignedRect())
 
     def showEvent(self, event):
         """Ao abrir, a rede passa a gravar os disparos para o desenho."""
         super().showEvent(event)
         self.app.brain.recording = True
+        self.grafo.reiniciar()
+        self._ultimo = time.monotonic()
+        self.timer.start(QUADRO_MS)
 
     def hideEvent(self, event):
         """Ao fechar, a rede para de gravar e apaga o histórico de disparos (economiza memória)."""
+        self.timer.stop()
+        self._giro_de = None
+        self.grafo.girando = False
         self.app.brain.recording = False
         self.app.brain.raster.clear()
         super().hideEvent(event)
 
+    def mousePressEvent(self, event):
+        """No nome de uma vista, troca o cartão da esquerda; no cérebro, gira; no resto, arrasta o painel."""
+        if event.button() == Qt.LeftButton:
+            for vista, aba in self._abas.items():
+                if aba.contains(event.position()):
+                    self.vista = vista
+                    self.update()
+                    return
+            if self._no_cerebro(event.position()):
+                self._giro_de = event.position()
+                self.grafo.girando = True
+                return
+        super().mousePressEvent(event)
+
+    def _no_cerebro(self, ponto):
+        """O ponto está sobre o cérebro 3D?"""
+        return self.vista == "cérebro" and self._caixa is not None and self._caixa.contains(ponto)
+
+    def mouseMoveEvent(self, event):
+        """Gira o cérebro, se foi nele que você clicou; senão move o painel."""
+        if self._giro_de is None:
+            super().mouseMoveEvent(event)
+            return
+        andou = event.position() - self._giro_de
+        self._giro_de = event.position()
+        self.grafo.girar(andou.x(), andou.y())              # o próximo quadro desenha
+
+    def mouseReleaseEvent(self, event):
+        """Para de girar, ou solta o painel."""
+        if self._giro_de is None:
+            super().mouseReleaseEvent(event)
+        elif event.button() == Qt.LeftButton:
+            self._giro_de = None
+            self.grafo.girando = False
+
+    def mouseDoubleClickEvent(self, event):
+        """Duplo clique no cérebro volta à vista inicial."""
+        if event.button() == Qt.LeftButton and self._no_cerebro(event.position()):
+            self.grafo.vista_inicial()
+        else:
+            super().mouseDoubleClickEvent(event)
+
+    def wheelEvent(self, event):
+        """A roda do mouse aproxima e afasta o cérebro."""
+        if self._no_cerebro(event.position()):
+            self.grafo.aproximar(event.angleDelta().y() / 120.0, event.position(), self._caixa)
+            event.accept()
+        else:
+            super().wheelEvent(event)
+
     # ---------------- desenho ----------------
 
-    def paintEvent(self, _event):
-        """Desenha o monitor inteiro: cabeçalho, raster e cartões."""
-        p = QPainter(self)
-        area = self._moldura(p)
-        self._cabecalho(p, QRectF(area.left(), area.top(), area.width(), 26))
-        area.setTop(area.top() + 34)
-        vao = 10
-        esquerda = QRectF(area.left(), area.top(), area.width() * 0.42, area.height())
-        self._raster(p, esquerda)
+    def _areas(self):
+        """A área livre abaixo do cabeçalho e, dentro dela, a do cartão da esquerda."""
+        area = QRectF(self.rect()).adjusted(14, 44, -14, -14)
+        return area, QRectF(area.left(), area.top(), area.width() * 0.42, area.height())
 
+    def paintEvent(self, event):
+        """Desenha o monitor: cabeçalho, a vista da esquerda e cartões (estes, só se a área deles mudou)."""
+        p = QPainter(self)
+        self._moldura(p)
+        area, esquerda = self._areas()
+        if self.vista == "cérebro":
+            self._cerebro(p, esquerda)
+        else:
+            self._raster(p, esquerda)
+        if esquerda.toAlignedRect().contains(event.rect()):
+            p.end()
+            return
+        self._cabecalho(p, QRectF(area.left(), area.top() - 34, area.width(), 26))
+        vao = 10
         x, w = esquerda.right() + vao, area.width() - esquerda.width() - vao
         livre = area.height() - 2 * vao
         y = area.top()
@@ -118,10 +208,36 @@ class NeuralMonitor(PainelFlutuante):
             p.drawEllipse(QPointF(x - 9, area.center().y() + 1), 4, 4)
             x -= 28
 
+    def _abrir_vista(self, p, area, detalhe):
+        """O cartão da esquerda, com as duas vistas no lugar do título: a atual acesa e sublinhada."""
+        dentro = self._cartao(p, area, "", detalhe)
+        x = dentro.left()
+        for vista in ("cérebro", "disparos"):
+            nome = vista.capitalize()
+            largura = self._fonte(13, True)[1].horizontalAdvance(nome) + 2
+            linha = QRectF(x, dentro.top() - 24, largura, 18)
+            atual = vista == self.vista
+            self._texto(p, linha, nome, TEXTO if atual else SUAVE, 13, forte=True)
+            if atual:
+                p.setPen(QPen(SENTIDO, 2))
+                p.drawLine(QPointF(x, linha.bottom() + 2), QPointF(x + largura - 2, linha.bottom() + 2))
+            self._abas[vista] = linha.adjusted(-7, -7, 7, 7)
+            x += largura + 16
+        return dentro
+
+    def _cerebro(self, p, area):
+        """O cérebro em 3D, acendendo com os disparos de verdade."""
+        dentro = self._abrir_vista(p, area, "arraste: girar · roda: zoom · duplo clique: voltar")
+        self._caixa = dentro.adjusted(0, 0, 0, -20)
+        self.grafo.desenhar(self, p, self._caixa)
+        if self.app.brain.learned_summary(1):
+            self._texto(p, QRectF(dentro.left(), dentro.bottom() - 14, dentro.width(), 14),
+                        "linhas claras: o que ele aprendeu com você", SUAVE, 11)
+
     def _raster(self, p, area):
         """Desenha os disparos dos últimos 3 segundos: uma faixa por população, com o nome aceso se disparou."""
         brain = self.app.brain
-        dentro = self._cartao(p, area, "Disparos", "últimos 3 segundos")
+        dentro = self._abrir_vista(p, area, "últimos 3 segundos")
         nomes_w = 118
         eixo_h = 16
         vao = 8                                             # entre sentidos, interneurônios e motores

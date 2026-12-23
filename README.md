@@ -177,6 +177,7 @@ e você pode editar. Sem o Ollama, tudo funciona como antes.
 ## Documentação
 
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): como as partes conversam.
+- [docs/cerebro.html](docs/cerebro.html): o cérebro funcionando, em animação (abra no navegador).
 - [docs/REDE_NEURAL.md](docs/REDE_NEURAL.md): canais, interneurônios, motores e decisões da rede.
 - [pestinha/README.md](pestinha/README.md) e o README de cada pasta: o que cada arquivo faz.
 - [CONTRIBUTING.md](CONTRIBUTING.md): como rodar os testes e contribuir.

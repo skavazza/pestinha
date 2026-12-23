@@ -116,6 +116,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 ```bash
 python ferramentas/gerar_readmes.py
 python ferramentas/gerar_doc_rede.py
+python ferramentas/gerar_cerebro.py
 ```
 
 - `fuzz_pestinha.py` roda o app com ações aleatórias e checa invariantes:

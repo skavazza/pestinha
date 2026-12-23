@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## O cérebro em animação
+
+- `docs/cerebro.html`: a rede de cada personagem funcionando ao vivo no navegador, sem internet. Escolha uma situação
+  (carinho, tédio, insistência...) e veja quais neurônios acendem e o que dá vontade de fazer.
+- **No monitor neural**, a mesma teia mostra o cérebro do seu pet ao vivo: cada ponto acende quando o neurônio dispara, e
+  as linhas claras são o que ele aprendeu com você. O gráfico de disparos continua lá, na aba ao lado.
+- **Em 3D**, nos dois: arraste para girar, use a roda para dar zoom e dê um duplo clique para voltar. Cada grupo fica numa
+  região (decisões na frente, emoções no centro), só como ilustração. Ideia inspirada no
+  [Brain Atlas](https://github.com/colorpulse6/brain-atlas).
+
 ## Lembretes e foco
 
 - **Lembretes:** em "Lembretes e foco..." (menu do botão direito ou bandeja), você escreve o texto e escolhe daqui a quanto

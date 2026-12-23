@@ -12,6 +12,8 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `emotion.py` | Da atividade dos neurônios motores para UMA emoção. |
 | `episodic.py` | O que aconteceu de verdade, e o que fazer da próxima vez. |
 | `falas.py` | As frases escritas pela IA local: que situação é esta, o que se pede, o que se aceita e onde ficam. |
+| `grafo.py` | O desenho do cérebro em 3D: quais ligações viram linha e como girar os pontos. |
+| `grafo_posicoes.py` | Onde cada neurônio fica no desenho do cérebro e os pontos do contorno. |
 | `homeostasis.py` | Variáveis internas que o pet tenta manter em equilíbrio. |
 | `lembretes.py` | A agenda da pessoa: lembretes com hora marcada, a sessão de foco e o intervalo dos avisos de pausa. |
 | `motor.py` | A atividade dos neurônios motores controla o corpo DIRETAMENTE. |
