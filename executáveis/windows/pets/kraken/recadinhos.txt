@@ -1,0 +1,33 @@
+# Um recadinho do Kraken por linha. Linhas que começam com # são ignoradas.
+# Piada só com TI: nada de cliente, empresa ou pessoa real.
+# Pode editar com ele rodando: ele relê o arquivo sozinho.
+já fez o backup?
+o backup do backup também conta.
+tenho 8 braços e nenhum resolve esse bug.
+commit antes do café.
+na minha máquina funciona.
+já tentou desligar e ligar de novo?
+deploy na sexta? corajoso.
+não é bug. é comportamento não documentado.
+quem escreveu esse código? ah. fui eu.
+esse TODO é de 2019.
+a culpa é do cache.
+é sempre o DNS.
+funcionou de primeira. desconfie.
+faltou um ponto e vírgula. sempre falta.
+li os logs. eles também não sabem.
+oito tentáculos, oito abas abertas.
+posso digitar em quatro teclados. ao mesmo tempo.
+nome de variável: temp_final_v2_agora_vai
+está em produção? então é oficial.
+senha em post-it, não. este aqui é só recadinho.
+atualização instalada: bom humor 2.0
+regex resolvida. agora são dois problemas.
+documentação é carinho com o eu do futuro.
+estica os tentáculos. digo, os braços.
+água: requisito mínimo do sistema.
+revisei seu código com os 8 braços. aprovado.
+teste verde é a minha cor favorita. depois do azul.
+o servidor está bem. perguntei para ele.
+mergulhei no código legado. é fundo.
+cuidado: aqui há polvos.

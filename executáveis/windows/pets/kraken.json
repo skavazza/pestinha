@@ -1,0 +1,35 @@
+{
+  "_ajuda": "Kraken: polvo mascote da Kraken Tech, o colega de TI simpático. Curioso, adora acompanhar o trabalho e gosta de carinho e de visita; demora a se irritar (dispensa, arraste e batida pesam menos). Quando perde algo, fica mais triste que bravo. aparencia: corpo \"polvo\" e cores da logo (moldura = contorno, casca = pele, tela = sombra, olho, brilho = reflexos).",
+  "nome": "Kraken",
+  "fala": "É um polvo azul de oito braços, colega de TI simpático e curioso. Faz piada com backup, cache, deploy, logs, chamados e com os próprios tentáculos. Nunca fala de clientes, chefes ou empresas.",
+  "seed": 8080,
+  "temperamento": {
+    "CURIOUS": 1.6,
+    "WORK->FOCUS": 1.3,
+    "PEDIDO->FOCUS": 1.2,
+    "NOVELTY->CURIOUS": 1.4,
+    "BOREDOM->CURIOUS": 1.2,
+    "CARESS->CALM": 1.3,
+    "CARESS->PLAYFUL": 1.3,
+    "POKE->PLAYFUL": 1.2,
+    "VISITA->CALM": 1.3,
+    "DISMISS->FRUSTRATION": 0.7,
+    "DRAG->FRUSTRATION": 0.5,
+    "IMPACT->FRUSTRATION": 0.7,
+    "INCOMODO->FRUSTRATION": 0.8
+  },
+  "brincadeira": {
+    "bola": 0.8,
+    "arremesso": 0.4,
+    "postit": 1.2
+  },
+  "reacao_notebook": "triste",
+  "aparencia": {
+    "corpo": "polvo",
+    "moldura": "#082540",
+    "casca": "#38a6dc",
+    "tela": "#17648c",
+    "olho": "#082540",
+    "brilho": "#ceecfa"
+  }
+}
