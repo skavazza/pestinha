@@ -16,7 +16,8 @@ from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from pestinha import config  # noqa: E402
-from pestinha.core.grafo import GIRO, INCLINA, aprendidas, ligacoes, projetar  # noqa: E402
+from pestinha.core.grafo import (GIRO, INCLINA, REGIOES, aprendidas, conversa_com, grupo_de, ligacoes,  # noqa: E402
+                                  projetar)
 from pestinha.core.grafo_posicoes import CASCA, POSICOES  # noqa: E402
 from pestinha.core.nervous_system import LIFBrain  # noqa: E402
 from pestinha.core.protesto import STAGE_UP  # noqa: E402
@@ -47,6 +48,7 @@ def monitor(tmp_path, monkeypatch):
     for timer in app.findChildren(app_mod.QTimer):
         timer.stop()
     app.floats.open("neural")
+    app.floats.window("neural").grafo.sozinho = False                      # parado: os testes comparam posições
     return app.floats.window("neural")
 
 
@@ -183,3 +185,70 @@ def test_roda_aproxima_o_que_esta_sob_o_cursor(monitor):
     assert grafo.zoom == 0.6
     roda(monitor, QPointF(900, 300), 3)                                    # nos cartões, a roda não faz nada
     assert grafo.zoom == 0.6
+
+
+def clicar(monitor, ponto):
+    QTest.mouseClick(monitor, Qt.LeftButton, pos=ponto.toPoint())
+    monitor.grab()
+
+
+def test_toda_populacao_tem_uma_area_e_conversa_de_verdade():
+    brain = LIFBrain()
+    nomes = [n for _titulo, _sobre, pops in REGIOES.values() for n in pops]
+    assert sorted(nomes) == sorted(p["name"] for p in brain.pools)
+    i = brain.pool("FOCUS")["start"]
+    recebe, manda = conversa_com(brain, i)
+    assert "WORK" in dict(recebe) and "SENTAR" in dict(manda) and grupo_de(brain, i)["name"] == "FOCUS"
+    assert conversa_com(brain, brain.pool("WORK")["start"])[0] == []        # um sentido só ouve o mundo
+
+
+def test_gira_sozinho_e_para_quando_alguem_mexe_ou_le(monitor):
+    grafo = monitor.grafo
+    monitor.grab()
+
+    def girou():
+        antes = grafo.giro
+        grafo.avancar(0.05)
+        return grafo.giro != antes
+    assert not girou()
+    clicar(monitor, monitor._botoes["girar"].center())
+    assert grafo.sozinho and girou()
+    grafo.girando = True
+    assert not girou()
+    grafo.girando, grafo.escolhido = False, 5
+    assert not girou()
+    monitor.grab()
+
+
+def test_botoes_destacam_as_areas(monitor):
+    grafo = monitor.grafo
+    monitor.grab()
+    clicar(monitor, monitor._botoes["tronco"].center())
+    tronco = monitor.app.brain.pool("BOREDOM")["start"]
+    assert grafo.areas == {"tronco"} and grafo.aceso[tronco] and grafo.aceso.sum() == grafo.da_area["tronco"].sum()
+    clicar(monitor, monitor._botoes["centro"].center())
+    assert grafo.areas == {"tronco", "centro"}
+    fora = int(np.nonzero(~grafo.aceso)[0][0])
+    grafo.escolher(QPointF(*grafo.xy[fora]))
+    assert grafo.escolhido != fora                                          # apagado não se escolhe
+    for chave in set(REGIOES) - grafo.areas:
+        grafo.alternar_area(chave)
+    assert grafo.areas == set() and grafo.acesos().all()                    # todas é o mesmo que nenhuma
+
+
+def test_clique_conta_sobre_o_neuronio_e_no_vazio_desfaz(monitor, monkeypatch):
+    grafo, textos = monitor.grafo, []
+    monitor.grab()
+    alvo = int(np.argmax(grafo.xy[:, 0]))
+    original = type(monitor)._texto
+    monkeypatch.setattr(type(monitor), "_texto", lambda self, p, a, t, *r, **k: (textos.append(t), original(self, p, a, t, *r, **k)))
+    clicar(monitor, QPointF(*grafo.xy[alvo]))
+    assert grafo.escolhido is not None and grafo.aceso[grafo.escolhido] and not grafo.aceso.all()
+    assert any("neurônio" in t and " de " in t for t in textos) and any(t.startswith("Manda para: ") for t in textos)
+    clicar(monitor, monitor._caixa.topLeft() + QPointF(4, 4))
+    assert grafo.escolhido is None and grafo.aceso.all()
+    meio = monitor._caixa.center().toPoint()                                # arrastar não é clicar
+    QTest.mousePress(monitor, Qt.LeftButton, pos=meio)
+    QTest.mouseMove(monitor, meio + QPoint(30, 0))
+    QTest.mouseRelease(monitor, Qt.LeftButton, pos=meio + QPoint(30, 0))
+    assert grafo.escolhido is None

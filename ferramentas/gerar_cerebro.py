@@ -38,17 +38,6 @@ CEREBRO = [((0.30, 0.14, 0.0), (0.42, 0.60, 1.0)), ((0.48, -0.24, 0.18), (0.25, 
 CEREBELO = [((0.20, -0.46, -0.62), (0.32, 0.24, 0.30))]
 TRONCO = [((0.0, -0.72, -0.30), (0.12, 0.40, 0.13))]
 
-# Onde fica cada grupo. É uma ilustração: a rede do pet não tem anatomia de verdade.
-REGIOES = {
-    "frente": ("SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR", "COBRAR"),                 # decisões
-    "topo": ("STARTLE", "WATCH", "WANDER", "CHEER", "SETTLE", "DROWSE", "ANGRY", "SAD"),                # expressões
-    "centro": tuple(nome for nome, *_resto in ns.INTER_SPEC),                                           # emoções
-    "fundo": ("MOTION", "TYPING", "NOVELTY", "SILENCE", "WORK", "PLAY", "SOUND", "SOCIAL", "WEB"),       # o computador
-    "lados": ("POKE", "DRAG", "DISMISS", "CARESS", "TOY_NEAR", "TOY_TAKEN", "THROW", "IMPACT", "INCOMODO",
-              "PEDIDO", "RECUSA", "ALIVIO"),                                                                      # você
-    "cerebelo": ("PRESO", "LEMBRA_FUGA", "PLACA", "ANTECIPA_PLACA", "VISITA", "RECEIO", "RANCOR", "ANTICIPATE"),
-    "tronco": ("FATIGUE", "LONELY", "BOREDOM", "PENDENCIA"),                                                         # o corpo
-}
 ESPACO = 0.085                  # distância mínima entre dois neurônios
 
 
@@ -83,7 +72,7 @@ def calcular_posicoes(brain):
     regiao = regiao_de(nuvem)
     pos = np.zeros((brain.N, 3))
     centros, perto = {}, {}                                 # perto: de cada ponto da região ao neurônio mais próximo
-    for nome, pops in REGIOES.items():
+    for nome, (_titulo, _sobre, pops) in grafo.REGIOES.items():
         pontos = nuvem[regiao == nome]
         perto[nome] = np.full(len(pontos), np.inf)
         longe = np.full(len(pontos), np.inf)
@@ -92,7 +81,7 @@ def calcular_posicoes(brain):
             centros[pop] = pontos[k], pontos, nome
             longe = np.minimum(longe, ((pontos - pontos[k]) ** 2).sum(1))
             k = int(longe.argmax())
-    assert set(centros) == {p["name"] for p in brain.pools}, "população sem região: complete REGIOES"
+    assert set(centros) == {p["name"] for p in brain.pools}, "população sem região: complete grafo.REGIOES"
     for vez in range(max(brain.pool_sizes.astype(int))):    # um neurônio por vez, para nenhuma tomar o lugar da outra
         for pool in brain.pools:
             if vez >= pool["n"]:
@@ -155,8 +144,9 @@ def main():
                 N=brain.N, Ns=brain.Ns, tRef=ns.T_REF, ruido=ns.NOISE_SIGMA, leitura=ns.READ_TAU,
                 kind=brain.kind.tolist(), pos=np.round(pos, 3).tolist(),
                 casca=np.round(casca, 3).tolist(), giro=grafo.GIRO, inclina=grafo.INCLINA, camera=grafo.CAMERA,
-                pools=[{"id": p["name"], "nome": nome_canal(p["name"]), "ini": p["start"], "n": p["n"]}
-                       for p in brain.pools],
+                regioes=[{"nome": titulo, "sobre": sobre} for titulo, sobre, _pops in grafo.REGIOES.values()],
+                pools=[{"id": p["name"], "nome": nome_canal(p["name"]), "ini": p["start"], "n": p["n"],
+                        "regiao": list(grafo.REGIOES).index(grafo.regiao_do_grupo(p["name"]))} for p in brain.pools],
                 taxa=brain.s_rate.tolist(), d=brain.s_d.tolist(), rec=brain.s_rec.tolist(),
                 adaptB=brain.adapt_b.tolist(), adaptDecay=brain.adapt_decay.tolist(),
             )

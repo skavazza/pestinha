@@ -1,5 +1,5 @@
 """
-GRAFO VIVO - o cérebro em 3D, no monitor neural: dá para girar e aproximar.
+GRAFO VIVO - o cérebro em 3D, no monitor neural: gira sozinho, e dá para girar, aproximar, escolher áreas e neurônios.
 
 Cada ponto é um neurônio e acende quando dispara de verdade; os riscos coloridos são sinais correndo
 pelas ligações. O nome de uma população aparece enquanto ela está ativa. As linhas claras são o que
@@ -14,7 +14,7 @@ import numpy as np
 from PySide6.QtCore import QLineF, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 
-from ..core.grafo import GIRO, INCLINA, aprendidas, ligacoes, projetar
+from ..core.grafo import GIRO, INCLINA, REGIOES, aprendidas, ligacoes, projetar
 from ..core.grafo_posicoes import CASCA, POSICOES
 from ..core.nervous_system import RASTER_BIN_MS
 from .estilo import CARTAO, TEXTO
@@ -29,6 +29,9 @@ TONS = 8                        # níveis de brilho desenhados
 PLANOS = 4                      # fatias de profundidade: a mais longe é a mais apagada
 ZOOM_MIN, ZOOM_MAX = 0.6, 6.0
 RAD_POR_PX = 0.008              # quanto cada pixel arrastado gira
+VOLTA_RAD_S = 0.16              # girando sozinho: uma volta em uns 40 s
+LINHAS_LEVES = 2                # em movimento, desenha uma linha a cada tantas
+PERTO_PX = 12                   # a esta distância do clique, o neurônio conta como clicado
 
 
 def _mistura(a, b, t):
@@ -56,6 +59,13 @@ class GrafoVivo:
         self._fundo = None
         self._chave = None
         self.girando = False                                # arrastando agora: o fundo sai simplificado, para acompanhar a mão
+        self.sozinho = True                                 # gira sozinho enquanto ninguém mexe nem lê um neurônio
+        self.areas = set()                                  # áreas em destaque; vazio = o cérebro inteiro
+        self.escolhido = None                               # neurônio clicado
+        self.da_area = {chave: np.zeros(brain.N, dtype=bool) for chave in REGIOES}
+        for chave, (_titulo, _sobre, pops) in REGIOES.items():
+            for pool in map(brain.pool, pops):
+                self.da_area[chave][pool["start"]:pool["start"] + pool["n"]] = True
         self.vista_inicial()
         self.reiniciar()
 
@@ -80,6 +90,34 @@ class GrafoVivo:
         limite = np.array([area.width(), area.height()]) / 2 * self.zoom
         self.desvio = np.clip(self.desvio, -limite, limite)      # não deixa o cérebro se perder fora da área
 
+    # ---------------- áreas e neurônio escolhido ----------------
+
+    def alternar_area(self, chave):
+        """Põe ou tira uma área do destaque. Nenhuma, ou todas, é o cérebro inteiro."""
+        self.areas ^= {chave}
+        if len(self.areas) == len(REGIOES):
+            self.areas = set()
+        self.escolhido = None
+
+    def escolher(self, ponto):
+        """O neurônio aceso mais perto do ponto clicado; longe de todos, desfaz a escolha."""
+        self.escolhido = None                               # escolher de novo parte do cérebro inteiro (ou das áreas)
+        distancia = np.hypot(self.xy[:, 0] - ponto.x(), self.xy[:, 1] - ponto.y())
+        distancia[~self.acesos()] = np.inf
+        if distancia.min() <= PERTO_PX:
+            self.escolhido = int(distancia.argmin())
+
+    def acesos(self):
+        """Quais neurônios estão em destaque: o escolhido e os vizinhos dele, ou as áreas."""
+        if self.escolhido is not None:
+            do_escolhido = (self.linhas == self.escolhido).any(1)
+            aceso = np.zeros(self.brain.N, dtype=bool)
+            aceso[self.linhas[do_escolhido].ravel()] = True
+            return aceso
+        if self.areas:
+            return np.logical_or.reduce([self.da_area[chave] for chave in self.areas])
+        return np.ones(self.brain.N, dtype=bool)
+
     def reiniciar(self):
         """Apaga tudo e passa a acompanhar a rede a partir de agora."""
         self.brilho = np.zeros(self.brain.N)
@@ -90,8 +128,14 @@ class GrafoVivo:
         self._visto = int(self.brain.time_ms // RASTER_BIN_MS)
         self._sobra = 0.0
 
+    def _rodando(self):
+        """Girando sozinho agora: ninguém arrasta nem lê sobre um neurônio."""
+        return self.sozinho and not self.girando and self.escolhido is None
+
     def avancar(self, dt):
         """Reproduz os disparos gravados desde a última vez e move os sinais. `dt` em segundos."""
+        if self._rodando():
+            self.giro = (self.giro - dt * VOLTA_RAD_S) % (2 * np.pi)
         ate = int(self.brain.time_ms // RASTER_BIN_MS)
         novas = min(ate - self._visto, len(self.brain.raster))
         if novas > 0:
@@ -123,10 +167,13 @@ class GrafoVivo:
         """Projeta os neurônios e pinta o fundo (contorno, linhas e neurônios em repouso), só se algo mudou."""
         novas = aprendidas(self.brain)
         chave = (area.x(), area.y(), area.width(), area.height(), densidade, novas.tobytes(),
-                 self.giro, self.inclina, self.zoom, *self.desvio, self.girando)
+                 self.giro, self.inclina, self.zoom, *self.desvio, self.girando, tuple(sorted(self.areas)), self.escolhido)
         if chave == self._chave:
             return
         self._chave = chave
+        leve = self.girando or self._rodando()              # em movimento, as linhas saem simplificadas
+        self.aceso = self.acesos()
+        inteiro = self.aceso.all()
         escala = min(area.width() / 2, area.height() / 2 * 1.15) * 0.93 * self.zoom
         centro = (area.center().x() + self.desvio[0], area.center().y() + self.desvio[1])
         plano, aumento, prof = projetar(self.pos, self.giro, self.inclina)
@@ -141,7 +188,6 @@ class GrafoVivo:
         self._fundo.setDevicePixelRatio(densidade)
         self._fundo.fill(Qt.transparent)
         p = QPainter(self._fundo)
-        p.setRenderHint(QPainter.Antialiasing, not self.girando)
         p.translate(-area.x(), -area.y())
         def tinta(alfa):
             """O tom claro dos textos, com transparência."""
@@ -153,12 +199,25 @@ class GrafoVivo:
             p.drawRects([QRectF(x, y, grao, grao) for x, y in casca[(prof_casca < 0) == perto].tolist()])
         plano_da_linha = (self.plano[self.linhas[:, 0]] + self.plano[self.linhas[:, 1]]) // 2
         pontas = np.concatenate([self.xy[self.linhas[:, 0]], self.xy[self.linhas[:, 1]]], 1).tolist()
+        if self.escolhido is None:
+            destaque = self.aceso[self.linhas].any(1)       # as linhas que entram ou saem das áreas
+        else:
+            destaque = (self.linhas == self.escolhido).any(1)
+        if leve and self.escolhido is None:
+            destaque &= np.arange(len(self.linhas)) % LINHAS_LEVES == 0     # sempre as mesmas, para não piscar
+        p.setRenderHint(QPainter.Antialiasing, not leve)
         for fatia in range(PLANOS):
-            p.setPen(QPen(tinta(12 + 7 * fatia), 0 if self.girando else 0.7))
-            quais = np.nonzero(plano_da_linha == fatia)[0]
-            p.drawLines([QLineF(*pontas[k]) for k in (quais[::3] if self.girando else quais)])
+            forca = (12 if inteiro else 18) + 7 * fatia
+            # em movimento, a cor já misturada: linha transparente custa cinco vezes mais
+            p.setPen(QPen(_mistura(CARTAO, TEXTO, forca / 160), 0) if leve else QPen(tinta(forca), 0.7))
+            quais = np.nonzero((plano_da_linha == fatia) & destaque)[0]
+            p.drawLines([QLineF(*pontas[k]) for k in quais])
+        p.setRenderHint(QPainter.Antialiasing, not self.girando)
         p.setPen(QPen(tinta(110), 1.0))
-        p.drawLines([QLineF(*self.xy[i], *self.xy[j]) for i, j in novas])
+        if self.escolhido is None:
+            p.drawLines([QLineF(*self.xy[i], *self.xy[j]) for i, j in novas if self.aceso[i] or self.aceso[j]])
+        else:
+            p.drawLines([QLineF(*pontas[k]) for k in np.nonzero(destaque)[0]])
         self._pontos(p, np.zeros(self.brain.N, dtype=int), 0)
         p.end()
 
@@ -166,7 +225,7 @@ class GrafoVivo:
         """Os neurônios, cada um no seu tom de brilho; os abaixo de `desde` ficam de fora."""
         p.setPen(Qt.NoPen)
         for i in self.ordem[tons[self.ordem] >= desde]:         # de trás para a frente
-            p.setOpacity(1.0 if tons[i] else 0.45 + 0.55 * self.plano[i] / (PLANOS - 1))
+            p.setOpacity(0.12 if not self.aceso[i] else 1.0 if tons[i] else 0.45 + 0.55 * self.plano[i] / (PLANOS - 1))
             p.setBrush(self.pinceis[int(self.brain.kind[i])][tons[i]])
             p.drawEllipse(QPointF(*self.xy[i]), self.tamanho[i], self.tamanho[i])
         p.setOpacity(1.0)
@@ -178,21 +237,31 @@ class GrafoVivo:
         p.setClipRect(area)                                 # aproximado, o cérebro passa da área
         p.drawPixmap(area.topLeft(), self._fundo)
         kind = self.brain.kind
-        if len(self.fase):
-            de, para = self.xy[self.sinais[:, 0]], self.xy[self.sinais[:, 1]]
-            ponta = de + (para - de) * self.fase[:, None]
-            cauda = de + (para - de) * np.maximum(0.0, self.fase - 0.22)[:, None]
-            tipos = kind[self.sinais[:, 0]]
+        if self.escolhido is None:
+            vale = self.aceso[self.sinais].any(1)
+        else:
+            vale = (self.sinais == self.escolhido).any(1)
+        if vale.any():
+            sinais, fase = self.sinais[vale], self.fase[vale]
+            de, para = self.xy[sinais[:, 0]], self.xy[sinais[:, 1]]
+            ponta = de + (para - de) * fase[:, None]
+            cauda = de + (para - de) * np.maximum(0.0, fase - 0.22)[:, None]
+            tipos = kind[sinais[:, 0]]
             for tipo, cor in self.cores.items():
                 p.setPen(QPen(QColor(cor.red(), cor.green(), cor.blue(), 170), 1.2))
                 p.drawLines([QLineF(*a, *b) for a, b in np.stack([cauda, ponta], 1)[tipos == tipo]])
         p.setPen(Qt.NoPen)
-        for i in np.nonzero(self.brilho > 0.3)[0]:
+        for i in np.nonzero((self.brilho > 0.3) & self.aceso)[0]:
             p.setBrush(self.halos[int(kind[i])])
             r = self.tamanho[i] * 2.0 + 2.5
             p.drawEllipse(QPointF(*self.xy[i]), r, r)
         tons = np.minimum(TONS - 1, (self.brilho * TONS).astype(int))
         self._pontos(p, tons, 1)                            # os em repouso já estão no fundo
+        if self.escolhido is not None:
+            p.setPen(QPen(TEXTO, 1.6))
+            p.setBrush(Qt.NoBrush)
+            r = self.tamanho[self.escolhido] + 5
+            p.drawEllipse(QPointF(*self.xy[self.escolhido]), r, r)
         self._nomes(painel, p, area)
         p.restore()
 
@@ -203,6 +272,8 @@ class GrafoVivo:
             if self.rotulo[k] < 0.05:
                 break
             pool = self.brain.pools[k]
+            if not self.aceso[pool["start"]:pool["start"] + pool["n"]].any():
+                continue
             pontos = self.xy[pool["start"]:pool["start"] + pool["n"]]
             if not area.contains(QPointF(*pontos.mean(0))):
                 continue                                    # aproximado, este grupo ficou fora da vista

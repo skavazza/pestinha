@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Explorar o cérebro
+
+- No monitor neural, o cérebro **gira sozinho** (há um botão para parar). Ele espera enquanto você arrasta ou lê.
+- **Áreas:** Frontal, Parietal, Centro, Occipital, Temporal, Cerebelo e Tronco. Clique em uma ou mais para destacar.
+- **Clique num neurônio** para ver o que ele é, quanto disparou agora, de quem recebe e para quem manda sinais.
+- O mesmo vale para a página `docs/cerebro.html`, que agora volta a girar depois que você arrasta.
+
 ## Ele sente as suas responsabilidades
 
 - As tarefas em aberto das anotações que você liberou agora pesam na rede neural dele: mais quando ficam velhas, quando o prazo

@@ -4,7 +4,8 @@ NEURAL MONITOR - o que a rede está fazendo agora, sincronizado com o corpo.
     no alto    a última coisa que ele fez e por quê, e o que aprendeu com você (mind/motivos.py)
     esquerda   duas vistas, trocadas no título do cartão:
                cérebro    os neurônios em 3D, acendendo ao vivo (ui/grafo.py);
-                          arrastar gira, a roda aproxima, duplo clique volta
+                          gira sozinho; arrastar gira, a roda aproxima, duplo clique volta;
+                          os botões destacam áreas e um clique conta sobre o neurônio
                disparos   raster dos últimos 3 s, uma faixa por população;
                           faixa quieta fica apagada
     direita    agora      emoção, no plano valência x ativação, necessidades e protesto
@@ -23,6 +24,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
+from ..core.grafo import REGIOES, conversa_com, grupo_de, regiao_do_grupo
 from ..core.humor import NOMES as NOMES_HUMOR
 from ..mind.motivos import aprendido, ouviu, sonhando
 from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
@@ -37,6 +39,8 @@ EXCITA = QColor("#199e70")
 INIBE = QColor("#9085e9")
 MOTOR = QColor("#c98500")
 COR_DO_TIPO = {0: SENTIDO, 1: EXCITA, 2: INIBE, 3: MOTOR}
+
+NOME_DO_TIPO = {0: "sentido", 1: "excitatório", 2: "inibitório", 3: "motor"}
 
 LINHAS = 6                      # do raster por população; a última fica vazia e separa uma da outra
 HZ_CHEIO = 12.0                 # Hz que enche a barra de uma decisão
@@ -95,6 +99,9 @@ class NeuralMonitor(PainelFlutuante):
         self.grafo = GrafoVivo(app.brain, COR_DO_TIPO)
         self._caixa = None              # área do cérebro 3D, onde arrastar gira em vez de mover o painel
         self._giro_de = None            # último ponto do mouse enquanto gira
+        self._apertou_em = None         # onde o botão desceu: soltar sem arrastar é um clique
+        self._botoes = {}               # área do cérebro ou "girar" -> área clicável
+        self._conversa = (None, None)   # neurônio escolhido e com quem ele conversa
         self._abas = {}                 # vista -> área clicável, preenchida ao desenhar
         self._quadros = 0
         self._ultimo = time.monotonic()
@@ -137,8 +144,16 @@ class NeuralMonitor(PainelFlutuante):
                     self.vista = vista
                     self.update()
                     return
+            for botao, onde in self._botoes.items() if self.vista == "cérebro" else ():
+                if onde.contains(event.position()):
+                    if botao == "girar":
+                        self.grafo.sozinho = not self.grafo.sozinho
+                    else:
+                        self.grafo.alternar_area(botao)
+                    self.update()
+                    return
             if self._no_cerebro(event.position()):
-                self._giro_de = event.position()
+                self._giro_de = self._apertou_em = event.position()
                 self.grafo.girando = True
                 return
         super().mousePressEvent(event)
@@ -163,11 +178,15 @@ class NeuralMonitor(PainelFlutuante):
         elif event.button() == Qt.LeftButton:
             self._giro_de = None
             self.grafo.girando = False
+            if (event.position() - self._apertou_em).manhattanLength() < 4:
+                self.grafo.escolher(event.position())
+                self.update()
 
     def mouseDoubleClickEvent(self, event):
         """Duplo clique no cérebro volta à vista inicial."""
         if event.button() == Qt.LeftButton and self._no_cerebro(event.position()):
             self.grafo.vista_inicial()
+            self.grafo.escolhido = None
         else:
             super().mouseDoubleClickEvent(event)
 
@@ -259,12 +278,60 @@ class NeuralMonitor(PainelFlutuante):
 
     def _cerebro(self, p, area):
         """O cérebro em 3D, acendendo com os disparos de verdade."""
-        dentro = self._abrir_vista(p, area, "arraste: girar · roda: zoom · duplo clique: voltar")
-        self._caixa = dentro.adjusted(0, 0, 0, -20)
+        dentro = self._abrir_vista(p, area, "arraste: girar · roda: zoom · clique: ver o neurônio")
+        altura = self._areas_do_cerebro(p, dentro)
+        self._caixa = dentro.adjusted(0, altura, 0, -20)
         self.grafo.desenhar(self, p, self._caixa)
         if self.app.brain.learned_summary(1):
             self._texto(p, QRectF(dentro.left(), dentro.bottom() - 14, dentro.width(), 14),
                         "linhas claras: o que ele aprendeu com você", SUAVE, 11)
+        if self.grafo.escolhido is not None:
+            self._neuronio(p, self._caixa, self.grafo.escolhido)
+
+    def _areas_do_cerebro(self, p, dentro):
+        """Os botões das áreas, em quantas linhas couberem, e o de girar sozinho. Devolve a altura que ocuparam."""
+        x, y = dentro.left(), dentro.top()
+        for botao, nome in (*((chave, r[0]) for chave, r in REGIOES.items()), ("girar", "Girar sozinho")):
+            ligado = self.grafo.sozinho if botao == "girar" else botao in self.grafo.areas
+            largura = self._fonte(11)[1].horizontalAdvance(nome) + 16
+            if x + largura > dentro.right() + 1:
+                x, y = dentro.left(), y + 26
+            onde = QRectF(x, y, largura, 21)
+            p.setPen(QPen(SENTIDO if ligado else BORDA, 1))
+            p.setBrush(FUNDO)
+            p.drawRoundedRect(onde, 5, 5)
+            self._texto(p, onde, nome, TEXTO if ligado else SUAVE, 11, lado=Qt.AlignHCenter)
+            self._botoes[botao] = onde
+            x += largura + 5
+        return y + 26 - dentro.top()
+
+    def _neuronio(self, p, caixa, i):
+        """O cartão do neurônio clicado: o que ele é, quanto disparou agora e com quem conversa."""
+        brain = self.app.brain
+        if self._conversa[0] != i:
+            self._conversa = i, conversa_com(brain, i)
+        recebe, manda = self._conversa[1]
+        grupo = grupo_de(brain, i)
+        titulo, sobre, _pops = REGIOES[regiao_do_grupo(grupo["name"])]
+        vezes = sum(bool(coluna[i]) for coluna in brain.raster)
+        def lista(quem, vazio):
+            """Os nomes, com os que freiam marcados."""
+            return ", ".join(nome_canal(n) + (" (freia)" if peso < 0 else "") for n, peso in quem) or vazio
+        linhas = (f"{titulo}: {sobre} · {NOME_DO_TIPO[int(brain.kind[i])]}",
+                  f"Disparou {vezes} {'vez' if vezes == 1 else 'vezes'} nos últimos 3 s"
+                  f" · grupo a {brain.pool_rates()[grupo['name']]:.0f} Hz",
+                  "Recebe de: " + lista(recebe, "o mundo, pelos sentidos"),
+                  "Manda para: " + lista(manda, "o corpo dele"))
+        cartao = QRectF(caixa.left(), caixa.bottom() - 102, caixa.width(), 102)
+        p.setPen(QPen(BORDA, 1))
+        p.setBrush(FUNDO)
+        p.drawRoundedRect(cartao, 8, 8)
+        dentro = cartao.adjusted(12, 8, -12, -8)
+        self._texto(p, QRectF(dentro.left(), dentro.top(), dentro.width(), 18),
+                    f"{nome_canal(grupo['name']).capitalize()} · neurônio {i - grupo['start'] + 1} de {grupo['n']}",
+                    TEXTO, 13, forte=True)
+        for k, linha in enumerate(linhas):
+            self._texto(p, QRectF(dentro.left(), dentro.top() + 20 + 17 * k, dentro.width(), 16), linha, SUAVE, 11)
 
     def _raster(self, p, area):
         """Desenha os disparos dos últimos 3 segundos: uma faixa por população, com o nome aceso se disparou."""

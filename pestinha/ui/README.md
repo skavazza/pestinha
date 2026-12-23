@@ -13,7 +13,7 @@ Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neura
 | `conversa.py` | A janela para falar com o pet e ensinar palavras a ele. |
 | `estilo.py` | O visual comum das janelas: cores, peças de desenho dos painéis e folha de estilo das configurações. |
 | `float_manager.py` | Os painéis flutuantes (monitor neural e painel de protesto). |
-| `grafo.py` | O cérebro em 3D, no monitor neural: dá para girar e aproximar. |
+| `grafo.py` | O cérebro em 3D, no monitor neural: gira sozinho, e dá para girar, aproximar, escolher áreas e neurônios. |
 | `lembretes.py` | A janela em que você cria lembretes, começa uma sessão de foco e liga os avisos de pausa. |
 | `monitor.py` | O que a rede está fazendo agora, sincronizado com o corpo. |
 | `onboarding.py` | Passo a passo da primeira vez, com aviso de projeto em desenvolvimento. |

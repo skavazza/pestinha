@@ -33,6 +33,13 @@
   #camera button { background:#343a43; min-width:32px; height:32px; text-align:center; }
   #camera button[aria-pressed=true] { background:#4a5361; }
   #dica { position:absolute; pointer-events:none; background:#1d2127; border:1px solid var(--linha); border-radius:6px; padding:5px 9px; font-size:12.5px; display:none; white-space:nowrap; }
+  #areas button { display:grid; grid-template-columns:1fr auto; width:calc(100% + 10px); margin:0 -5px; line-height:1.3; }
+  #areas small { color:var(--fraco); font-size:11.5px; } #areas small:last-child { grid-column:1; }
+  #cartao { position:absolute; left:18px; bottom:44px; max-width:min(400px,calc(100% - 36px)); background:#1d2127; border:1px solid var(--linha);
+            border-radius:8px; padding:11px 38px 11px 14px; font-size:12.5px; color:var(--fraco); }
+  #cartao[hidden] { display:none; }
+  #cartao b { display:block; color:#fff; font-size:15px; font-weight:600; }
+  #cartao button { position:absolute; right:6px; top:6px; width:28px; height:28px; padding:0; text-align:center; }
   .nota { font-size:12px; color:var(--fraco); margin:10px 0 0; }
   @media (max-width:760px) {
     body { display:flex; flex-direction:column; } main { order:-1; flex:none; height:100vw; min-height:380px; }
@@ -47,6 +54,8 @@
   <div class="fila" id="pets"></div>
   <h2>O que está acontecendo</h2>
   <div id="cenas"></div>
+  <h2>Áreas do cérebro</h2>
+  <div id="areas"></div>
   <h2>O que dá vontade de fazer</h2>
   <div id="motores"></div>
   <h2>Tempo</h2>
@@ -62,9 +71,10 @@
     <span><b style="background:var(--inibe)"></b>inibição (freia os outros)</span><span><b style="background:var(--motor)"></b>vontades e ações</span>
   </div>
   <div id="camera">
-    <span>arraste para girar, role para dar zoom</span>
+    <span>arraste para girar, role para dar zoom, clique num neurônio</span>
     <button id="girar">Girar sozinho</button><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="volta">Voltar</button>
   </div>
+  <div id="cartao" hidden aria-live="polite"><button id="fechar" aria-label="Fechar">×</button><b id="quem"></b><div id="onde"></div><div id="ritmo"></div><div id="recebe"></div><div id="manda"></div></div>
   <div id="dica"></div>
 </main>
 <script>
@@ -141,7 +151,9 @@ function iniciar() {
   const X = new Float32Array(D.N), Y = new Float32Array(D.N), T = new Float32Array(D.N), P = new Float32Array(D.N);
   const ordem = Array.from({length: D.N}, (_, i) => i), casca = D.casca.map(() => [0, 0, 0]);
   let giro = D.giro, inclina = D.inclina, zoom = 1, desvioX = 0, desvioY = 0, girando = !calmo;
-  let passeio = !calmo, lento = false, pausado = false, trocaEm = 9, foco = -1, antes = 0, resto = 0;
+  let passeio = !calmo, lento = false, pausado = false, trocaEm = 9, foco = -1, escolhido = -1, antes = 0, resto = 0;
+  const areas = new Set(), regiao = i => D.pools[rede.dono[i]].regiao;
+  const aceso = new Uint8Array(D.N).fill(1);
   const rotulo = new Float32Array(D.pools.length);
 
   function trocarPet(k) {
@@ -152,7 +164,7 @@ function iniciar() {
     raio = Array.from(grau, g => 2.1 + Math.sqrt(g) * .72);
     $("nome").textContent = D.pets[k].nome;
     $("nota").textContent = `São ${D.N} neurônios e ${rede.peso.length.toLocaleString("pt-BR")} ligações. A conta usa todas; o desenho mostra as ${(linhas.length / 2).toLocaleString("pt-BR")} principais. É a rede de um pet recém-criado, sem o que o seu já aprendeu.`;
-    trocarCena(cena); medirTela(); marcar();
+    trocarCena(cena); medirTela(); escolher(-1); marcar();
   }
   function trocarCena(k) { cena = k; rede.estimular(CENAS[k][1]); marcar(); }
   function marcar() {
@@ -160,9 +172,38 @@ function iniciar() {
     [...$("cenas").children].forEach((b, i) => b.setAttribute("aria-pressed", i === cena));
     $("passeio").setAttribute("aria-pressed", passeio); $("lento").setAttribute("aria-pressed", lento);
     $("pausa").setAttribute("aria-pressed", pausado); $("girar").setAttribute("aria-pressed", girando);
+    [...$("areas").children].forEach((b, i) => b.setAttribute("aria-pressed", areas.has(i)));
   }
+  /* Em destaque: o neurônio escolhido e os vizinhos dele, ou as áreas marcadas; sem nada marcado, o cérebro inteiro. */
+  function iluminar() {
+    for (let i = 0; i < D.N; i++) aceso[i] = escolhido >= 0 ? i === escolhido : !areas.size || areas.has(regiao(i));
+    if (escolhido >= 0) for (let e = 0; e < linhas.length; e += 2) if (linhas[e] === escolhido || linhas[e + 1] === escolhido) aceso[linhas[e]] = aceso[linhas[e + 1]] = 1;
+  }
+  const emDestaque = (i, j) => escolhido >= 0 ? i === escolhido || j === escolhido : aceso[i] || aceso[j];
+  function escolher(i) {
+    escolhido = i; foco = -1; iluminar(); $("cartao").hidden = i < 0; $("dica").style.display = "none";
+    if (i < 0) return;
+    const q = D.pools[rede.dono[i]], r = D.regioes[q.regiao], entra = new Float64Array(D.pools.length), sai = new Float64Array(D.pools.length);
+    for (let a = 0; a < D.N; a++) for (let s = rede.ini[a]; s < rede.ini[a + 1]; s++) {
+      if (a === i) sai[rede.dono[rede.pos[s]]] += rede.peso[s];
+      if (rede.pos[s] === i && i >= D.Ns) entra[rede.dono[a]] += rede.peso[s];
+    }
+    const lista = (v, vazio) => [...v.keys()].filter(k => v[k]).sort((a, b) => Math.abs(v[b]) - Math.abs(v[a])).slice(0, 3)
+      .map(k => D.pools[k].nome + (v[k] < 0 ? " (freia)" : "")).join(", ") || vazio;
+    $("quem").textContent = `${q.nome[0].toUpperCase() + q.nome.slice(1)} · neurônio ${i - q.ini + 1} de ${q.n}`;
+    $("onde").textContent = `${r.nome}: ${r.sobre} · ${["sentido", "excitatório", "inibitório", "motor"][D.kind[i]]}`;
+    $("recebe").textContent = "Recebe de: " + lista(entra, "o mundo, pelos sentidos");
+    $("manda").textContent = "Manda para: " + lista(sai, "o corpo dele");
+  }
+  $("fechar").onclick = () => escolher(-1);
+  addEventListener("keydown", ev => { if (ev.key === "Escape") escolher(-1); });
   const botao = (pai, texto, f) => { const b = document.createElement("button"); b.textContent = texto; b.onclick = f; $(pai).append(b); };
   D.pets.forEach((p, k) => botao("pets", p.nome, () => trocarPet(k)));
+  D.regioes.forEach((r, k) => {
+    botao("areas", r.nome, () => { areas.has(k) ? areas.delete(k) : areas.add(k); if (areas.size === D.regioes.length) areas.clear(); escolher(-1); marcar(); });
+    const n = D.pools.reduce((t, q) => t + (q.regiao === k ? q.n : 0), 0);
+    for (const t of [n, r.sobre]) { const s = document.createElement("small"); s.textContent = t; $("areas").lastChild.append(s); }
+  });
   CENAS.forEach(([t], k) => botao("cenas", t, () => { passeio = false; trocarCena(k); }));
   $("passeio").onclick = () => { passeio = !passeio; trocaEm = 9; marcar(); };
   $("lento").onclick = () => { lento = !lento; marcar(); };
@@ -176,7 +217,7 @@ function iniciar() {
   }
   function vistaInicial() { giro = D.giro; inclina = D.inclina; zoom = 1; desvioX = desvioY = 0; }
   $("girar").onclick = () => { girando = !girando; marcar(); };
-  $("mais").onclick = () => aproximar(1.3); $("menos").onclick = () => aproximar(1 / 1.3); $("volta").onclick = vistaInicial;
+  $("mais").onclick = () => aproximar(1.3); $("menos").onclick = () => aproximar(1 / 1.3); $("volta").onclick = () => { vistaInicial(); escolher(-1); };
   function projetar() {
     const cg = Math.cos(giro), sg = Math.sin(giro), ci = Math.cos(inclina), si = Math.sin(inclina);
     const esc = Math.min(L / 2, (A - 70) / 2 * 1.15) * .93 * zoom, cx = L / 2 + desvioX, cy = centroY() + desvioY;
@@ -218,37 +259,41 @@ function iniciar() {
       pulsos = pulsos.filter(p => p[2] < 1);
       if (passeio && (trocaEm -= dt * (lento ? .3 : 1)) < 0) { trocaEm = 9; trocarCena((cena + 1) % CENAS.length); }
     }
-    if (girando && !pausado) giro += dt * .16;
+    if (girando && !pausado && !dedos.size && escolhido < 0) giro += dt * .16;
     desenhar(dt);
   }
   function desenhar(dt) {
     c.clearRect(0, 0, L, A); projetar();
     const ponto = Math.sqrt(zoom) * 1.5;
     for (const [x, y, prof] of casca) { c.fillStyle = prof < 0 ? "rgba(214,222,232,.38)" : "rgba(214,222,232,.15)"; c.fillRect(x, y, ponto, ponto); }
-    const fatias = Array.from({length: PLANOS}, () => new Path2D());
+    const fatias = Array.from({length: PLANOS + 1}, () => new Path2D())      /* a última: fora do destaque */;
     for (let e = 0; e < linhas.length; e += 2) {
-      const i = linhas[e], j = linhas[e + 1], f = fatias[Math.min(PLANOS - 1, (P[i] + P[j]) / 2 * PLANOS | 0)];
+      const i = linhas[e], j = linhas[e + 1], f = fatias[!emDestaque(i, j) ? PLANOS : Math.min(PLANOS - 1, (P[i] + P[j]) / 2 * PLANOS | 0)];
       f.moveTo(X[i], Y[i]); f.lineTo(X[j], Y[j]);
     }
     c.lineWidth = .7;
-    fatias.forEach((f, k) => { c.strokeStyle = `rgba(190,200,212,${(.05 + .035 * k) * (foco >= 0 ? .4 : 1)})`; c.stroke(f); });
-    if (foco >= 0) {
+    const inteiro = !areas.size && escolhido < 0;
+    fatias.slice(0, PLANOS).forEach((f, k) => { c.strokeStyle = `rgba(190,200,212,${(inteiro ? .05 + .035 * k : .07 + .04 * k) * (foco >= 0 ? .4 : 1)})`; c.stroke(f); });
+    const olhado = escolhido >= 0 ? escolhido : foco;
+    if (olhado >= 0) {
       c.lineWidth = 1.1; c.strokeStyle = "rgba(235,240,246,.65)"; c.beginPath();
-      for (let e = 0; e < linhas.length; e += 2) if (linhas[e] === foco || linhas[e + 1] === foco) { c.moveTo(X[linhas[e]], Y[linhas[e]]); c.lineTo(X[linhas[e + 1]], Y[linhas[e + 1]]); }
+      for (let e = 0; e < linhas.length; e += 2) if (linhas[e] === olhado || linhas[e + 1] === olhado) { c.moveTo(X[linhas[e]], Y[linhas[e]]); c.lineTo(X[linhas[e + 1]], Y[linhas[e + 1]]); }
       c.stroke();
     }
     if (!calmo) for (const [i, j, t] of pulsos) {
+      if (!emDestaque(i, j)) continue;
       const cor = COR[D.kind[i]], u = Math.max(0, t - .22), px = X[i] + (X[j] - X[i]) * t, py = Y[i] + (Y[j] - Y[i]) * t;
       c.strokeStyle = `rgba(${cor},${.75 * (1 - t * .6)})`; c.lineWidth = 1.3; c.beginPath();
       c.moveTo(X[i] + (X[j] - X[i]) * u, Y[i] + (Y[j] - Y[i]) * u); c.lineTo(px, py); c.stroke();
     }
     for (const i of ordem) {
       const b = rede.brilho[i], alvo = COR[D.kind[i]], m = .42 + .58 * b;
-      if (b > .06) { c.fillStyle = `rgba(${alvo},${.24 * b})`; c.beginPath(); c.arc(X[i], Y[i], T[i] * 2.3 + 3, 0, 7); c.fill(); }
+      if (b > .06 && aceso[i]) { c.fillStyle = `rgba(${alvo},${.24 * b})`; c.beginPath(); c.arc(X[i], Y[i], T[i] * 2.3 + 3, 0, 7); c.fill(); }
       c.fillStyle = `rgb(${alvo.map((x, k) => Math.round(CINZA[k] + (x - CINZA[k]) * m + b * 22))})`;
-      c.globalAlpha = Math.min(1, .4 + .6 * P[i] + b);
+      c.globalAlpha = aceso[i] ? Math.min(1, .4 + .6 * P[i] + b) : .12;
       c.beginPath(); c.arc(X[i], Y[i], T[i] * (1 + .22 * b), 0, 7); c.fill(); c.globalAlpha = 1;
     }
+    if (escolhido >= 0) { c.strokeStyle = "#f2f4f7"; c.lineWidth = 1.6; c.beginPath(); c.arc(X[escolhido], Y[escolhido], T[escolhido] + 5, 0, 7); c.stroke(); }
     nomes(dt); painel();
   }
   /* O nome de uma população aparece enquanto ela está ativa; se dois nomes baterem, fica o da mais ativa. */
@@ -257,8 +302,9 @@ function iniciar() {
     const usados = [];
     [...D.pools.keys()].sort((a, b) => rotulo[b] - rotulo[a] || rede.taxa[b] - rede.taxa[a]).forEach(k => {
       const q = D.pools[k]; let x = 0, y = 1e9, my = 0;
-      for (let i = q.ini; i < q.ini + q.n; i++) { x += X[i] / q.n; my += Y[i] / q.n; y = Math.min(y, Y[i]); }
-      if (x < 0 || x > L || my < 0 || my > A) return;
+      let visto = false;
+      for (let i = q.ini; i < q.ini + q.n; i++) { visto ||= aceso[i]; x += X[i] / q.n; my += Y[i] / q.n; y = Math.min(y, Y[i]); }
+      if (!visto || x < 0 || x > L || my < 0 || my > A) return;
       const w = c.measureText(q.nome).width / 2 + 5; x = Math.max(w, Math.min(L - w, x)); y = Math.max(12, y - 15);
       const bate = usados.some(u => Math.abs(u[0] - x) < u[2] + w && Math.abs(u[1] - y) < 18);
       const quer = !bate && rede.taxa[k] > 3 ? 1 : 0;
@@ -270,24 +316,34 @@ function iniciar() {
     c.globalAlpha = 1;
   }
   function painel() {
+    if (escolhido >= 0) $("ritmo").textContent = `O grupo dispara a ${rede.taxa[rede.dono[escolhido]].toFixed(0)} Hz agora`;
     for (const m of motores) { const hz = rede.taxa[m.k]; m.barra.style.transform = `scaleX(${Math.min(1, hz / 40)})`; m.d.classList.toggle("on", hz >= 6); }
   }
   const dedos = new Map();
-  let abertura = 0;
-  tela.onpointerdown = ev => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); tela.setPointerCapture(ev.pointerId); abertura = 0; tela.classList.add("girando"); };
-  tela.onpointerup = tela.onpointercancel = ev => { dedos.delete(ev.pointerId); abertura = 0; if (!dedos.size) tela.classList.remove("girando"); };
+  let abertura = 0, andou = 0;
+  tela.onpointerdown = ev => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); tela.setPointerCapture(ev.pointerId); abertura = 0; andou = dedos.size > 1 ? 99 : 0; tela.classList.add("girando"); };
+  tela.onpointerup = tela.onpointercancel = ev => {
+    const clique = ev.type === "pointerup" && dedos.has(ev.pointerId) && andou < 5;
+    dedos.delete(ev.pointerId); abertura = 0; if (!dedos.size) tela.classList.remove("girando");
+    if (clique) { escolhido = -1; iluminar(); escolher(perto(ev)); }          // sem arrastar é um clique; no vazio, desfaz
+  };
+  function perto(ev) {
+    const r = tela.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let melhor = 196, qual = -1;
+    for (let i = 0; i < D.N; i++) { const d = (X[i] - x) ** 2 + (Y[i] - y) ** 2; if (aceso[i] && d < melhor) { melhor = d; qual = i; } }
+    return qual;
+  }
   tela.addEventListener("wheel", ev => {
     ev.preventDefault(); const r = tela.getBoundingClientRect();
     aproximar(Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * .0013), ev.clientX - r.left, ev.clientY - r.top);
   }, {passive: false});
-  tela.ondblclick = vistaInicial;
+  tela.ondblclick = () => { vistaInicial(); escolher(-1); };
   tela.onpointermove = ev => {
     const de = dedos.get(ev.pointerId);
     if (de) {
+      andou += Math.abs(ev.clientX - de[0]) + Math.abs(ev.clientY - de[1]);
       dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); foco = -1; $("dica").style.display = "none";
       if (dedos.size === 1) {
         giro -= (ev.clientX - de[0]) * .008; inclina = Math.max(-1.5, Math.min(1.5, inclina - (ev.clientY - de[1]) * .008));
-        if (girando) { girando = false; marcar(); }
       } else {
         const [a, b] = [...dedos.values()], r = tela.getBoundingClientRect(), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (abertura) aproximar(d / abertura, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
@@ -295,11 +351,10 @@ function iniciar() {
       }
       return;
     }
-    const r = tela.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let melhor = 196; foco = -1;
-    for (let i = 0; i < D.N; i++) { const d = (X[i] - x) ** 2 + (Y[i] - y) ** 2; if (d < melhor) { melhor = d; foco = i; } }
+    foco = perto(ev);
     const dica = $("dica"); dica.style.display = foco < 0 ? "none" : "block";
     if (foco >= 0) {
-      dica.textContent = `${D.pools[rede.dono[foco]].nome}: ${rede.ini[foco + 1] - rede.ini[foco]} ligações de saída`;
+      dica.textContent = `${D.pools[rede.dono[foco]].nome} · ${D.regioes[regiao(foco)].nome}`;
       dica.style.left = Math.max(4, Math.min(L - dica.offsetWidth - 4, X[foco] + 14)) + "px"; dica.style.top = Math.max(4, Y[foco] - 36) + "px";
     }
   };

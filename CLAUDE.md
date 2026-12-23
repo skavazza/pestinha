@@ -50,6 +50,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | Permissões | `config.DEFAULT_PERMISSIONS` e `PERMISSION_GROUPS` (a tela se monta sozinha) | `test_configuracoes` |
 | Configurações, bandeja / visual | `ui/ui.py` / `ui/estilo.py` | `test_configuracoes` |
 | Menu do botão direito | `controle/interacao.py` (`show_pet_menu`) | `test_acoes_uteis` |
+| Áreas do cérebro (monitor e página) | `core/grafo.py` (`REGIOES`), `ui/grafo.py`, `ferramentas/cerebro_modelo.html` | `test_monitor` |
 | Monitor neural | `ui/monitor.py`, `ui/grafo.py`; frases em `mind/motivos.py`, causa em `core/porque.py` | `test_monitor`, `test_motivos` |
 | Janelas e programas do sistema | `plataforma/<sistema>.py`, mesmas funções em todos | `test_plataforma` |
 
@@ -65,6 +66,7 @@ sentidos (0 a 1) → rede → Hz dos motores → vontade → regras de "pode ago
   a habituação e o que foi aprendido; os pesos nascem da semente.
 - Mudar a rede muda "quem ele é": `test_incomodo` confere a assinatura das conexões. Canal novo vai **no fim** e em
   `SENTIDOS_NOVOS`; motor novo, no fim e em `MOTORES_NOVOS` (não compete com os outros motores).
+  Os dois precisam de uma área em `grafo.REGIOES`.
 
 ### Costumes (`core/costumes.py`)
 
@@ -190,6 +192,8 @@ ao lado e depois copie `Pestinha.exe`, `assets/` e `pets/` para `executáveis/wi
 - Teste da rede tem ruído: compare com folga, nunca com o limite colado no valor medido.
 - Janela sem tela (offscreen): use `grab()`, porque `repaint()` não desenha. Para ver texto, carregue as fontes com
   `QFontDatabase.addApplicationFont`.
+- Desenho em movimento: linha transparente custa cinco vezes a opaca. Girando, `ui/grafo.py` usa metade das linhas, opacas e
+  sem suavizar (66 ms por quadro viraram 20).
 - Sem fontes, dois textos podem sair iguais em pixels: teste o texto passado a `_texto`, não a imagem.
 - Simular a rede custa caro: até uns 100 s simulados por processo, com vários processos em paralelo.
 - Permissão salva só é aceita com exatamente o mesmo tipo do padrão (`config.permissoes_validas`).
