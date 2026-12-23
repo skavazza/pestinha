@@ -216,3 +216,7 @@ def iniciar_atalho(callback):
         return False
     _atalho.append(callback)
     return True
+
+
+abrir_programa = linux.abrir_programa
+EXTENSOES = linux.EXTENSOES

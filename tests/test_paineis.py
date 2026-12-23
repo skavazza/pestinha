@@ -1,4 +1,4 @@
-"""Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela."""
+"""Painéis do menu (monitor neural e painel de sentimentos): abrir à mão deve manter o painel na tela."""
 import sys
 from pathlib import Path
 
@@ -45,3 +45,20 @@ def test_esconder_o_bryan_esconde_o_painel(pet_app):
     pet_app.floats.open("greve")
     pet_app.floats.sync(False, False)
     assert not pet_app.floats.window("greve").isVisible()
+
+
+@pytest.mark.parametrize("chave", ["neural", "greve"])
+@pytest.mark.parametrize("teste", [False, True])
+def test_o_x_fecha_e_o_menu_reabre(pet_app, chave, teste):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    b = pet_app
+    b.perms["modo_teste"] = teste
+    b.floats.open(chave)
+    painel = b.floats.window(chave)
+    assert painel.rect().contains(painel.fechar.geometry()) and painel.fechar.x() > painel.width() - 50
+    QTest.mouseClick(painel.fechar, Qt.LeftButton)
+    b.update_visibility()                               # nem o modo teste traz de volta
+    assert not painel.isVisible()
+    b.floats.toggle(chave)
+    assert painel.isVisible()

@@ -99,3 +99,24 @@ def test_aparencia_chega_na_janela_do_pet(tmp_path, monkeypatch):
             timer.stop()
         assert bool(app.pet.aparencia.acessorios) is tem_acessorio
         app.pet.grab()                                                     # pinta de verdade, sem erro
+
+
+def test_o_icone_da_bandeja_e_o_pet_escolhido(tmp_path, monkeypatch):
+    qt = QApplication.instance() or QApplication([])
+    import shutil
+    import pestinha.app as app_mod
+    from pestinha.ui.ui import face_icon
+    shutil.copytree(PATHS.pets, tmp_path / "pets")
+    paths = Paths(root=tmp_path)
+    monkeypatch.setattr(app_mod, "PanicHotkey", lambda: SimpleNamespace(ok=True, pressed=Mock()))
+    vistos = []
+    for pet in ("kraken", "jorge", "bryan"):
+        SettingsStore(paths).update(dict(config.DEFAULT_PERMISSIONS, pet=pet))
+        app = app_mod.PestinhaApp(SettingsStore(paths), paths)
+        for timer in app.findChildren(app_mod.QTimer):
+            timer.stop()
+        imagem = app.tray.icon.icon().pixmap(128, 128).toImage()
+        assert imagem == face_icon(aparencia=app.pet.aparencia).pixmap(128, 128).toImage()
+        assert qt.windowIcon().pixmap(128, 128).toImage() == imagem
+        assert imagem not in vistos
+        vistos.append(imagem)

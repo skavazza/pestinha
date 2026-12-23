@@ -7,6 +7,7 @@ Rode depois de mudar módulos ou a rede, para a documentação não desatualizar
 ```bash
 python ferramentas/gerar_readmes.py
 python ferramentas/gerar_doc_rede.py
+python ferramentas/gerar_cerebro.py
 ```
 
 - `fuzz_pestinha.py` roda o app com ações aleatórias e checa invariantes:
@@ -16,7 +17,9 @@ python ferramentas/gerar_doc_rede.py
 | Arquivo | O que faz |
 |---|---|
 | `fuzz_pestinha.py` | Roda o app inteiro com relógio virtual e ações aleatórias, checando invariantes. |
+| `gerar_cerebro.py` | Gera docs/cerebro.html (a ilustração animada do cérebro) e as posições dos neurônios que o monitor neural usa. |
 | `gerar_doc_rede.py` | Gera docs/REDE_NEURAL.md a partir do código (canais, interneurônios, motores, conexões e limiares). |
 | `gerar_panfleto.py` | Desenha pets/jorge/bolinha_papel.png: um panfleto de mentoria amassado, que o Jorge atira na revolução. |
 | `gerar_readmes.py` | Gera pestinha/README.md e o README de cada camada a partir das docstrings dos módulos. |
 | `medir_cartazes.py` | Mede se cada frase do cartazes.txt de cada pet cabe na placa em que aparece, com as fontes de verdade. |
+| `medir_frases.py` | Mede quantas de 50 frases em português a IA local entende (precisa do Ollama aberto): python ferramentas/medir_frases.py |

@@ -6,6 +6,7 @@ apoiado, sem ser segurado, sem voar, sem missão e fora de protesto ativo
 (indignado não dorme). Ao adormecer, consolida a memória episódica.
 """
 
+from ..ajustes import COCHILO_ENERGIA
 from ..log import log
 from ..core.emotion import PRIORITY
 
@@ -20,20 +21,24 @@ class SleepController:
         self.debug = debug          # função -> bool: imprime no terminal só no modo teste
         self.asleep = False
 
-    def can_sleep(self, body, in_flight, protest_stage, mission):
+    def can_sleep(self, body, in_flight, protest_stage, mission, sozinho=False):
         """Diz se ele pode dormir agora (cansado, no chão, sem ser segurado, sem protesto forte e sem missão)."""
-        return (self.drives.sleepy() and body.grounded and not body.held and not in_flight
+        cansado = self.drives.sleepy() or (sozinho and self.drives.energy < COCHILO_ENERGIA)
+        return (cansado and body.grounded and not body.held and not in_flight
                 and protest_stage < 2 and not mission
                 and self.emotion.current not in ("assustado", "dramatico"))
 
-    def tick(self, now, body, in_flight, protest_stage, mission):
-        """Um passo: dorme quando pode e acorda quando está descansado."""
+    def tick(self, now, body, in_flight, protest_stage, mission, sozinho=False):
+        """
+        Um passo: dorme quando pode e acorda quando está descansado. `sozinho`: a pessoa está longe, como
+        costuma estar nesta hora; ele cochila mais cedo e dorme até encher a energia.
+        """
         if self.asleep:
-            if self.drives.rested():
+            if self.drives.rested(sozinho):
                 self.wake(startled=False)
             else:
                 self.emotion.force("dormindo", 0.3, now, PRIORITY["dormindo"])
-        elif self.can_sleep(body, in_flight, protest_stage, mission):
+        elif self.can_sleep(body, in_flight, protest_stage, mission, sozinho):
             self.fall_asleep()
 
     def fall_asleep(self):

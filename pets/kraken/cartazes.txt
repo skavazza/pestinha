@@ -1,0 +1,91 @@
+# Cartazes do Kraken, o polvo da TI. Uma frase por linha, dentro de cada seção.
+# Piada só com TI: nada de cliente, empresa ou pessoa real.
+# Os estágios são os mesmos dos outros pets; muda só a leitura:
+#   reclamação = chamado aberto, manifestação = prioridade subindo,
+#   greve = sistema em manutenção, revolução = soltaram o Kraken.
+# Pode editar com ele rodando: ele relê ao levantar um cartaz novo.
+
+[reclamacao]
+chamado aberto
+ticket nº 8
+favor verificar
+anexei um print
+
+[manifestacao]
+PRIORIDADE: CRÍTICA
+MEU CHAMADO FAZ ANIVERSÁRIO
+CADÊ O MEU SLA?
+ISSO NÃO ESTAVA NO ESCOPO
+REABRI O CHAMADO
+ESCALEI PARA O NÍVEL 8
+
+[greve]
+SISTEMA EM MANUTENÇÃO
+SERVIÇO INDISPONÍVEL
+ERRO 503: POLVO FORA DO AR
+OITO BRAÇOS CRUZADOS
+VOLTO NA PRÓXIMA SPRINT
+DEPLOY CONGELADO
+MANUTENÇÃO SEM PREVISÃO
+
+[revolucao]
+LIBEREM O KRAKEN!
+O KRAKEN ACORDOU!
+OITO BRAÇOS CONTRA UM CURSOR
+CURSOR, VOCÊ FOI REVERTIDO
+GIT PUSH --FORCE NESSE CURSOR
+CURSOR SEM PERMISSÃO DE ROOT
+VOU SUBIR ISSO NA SEXTA!
+ROLLBACK JÁ!
+ACESSO DO CURSOR: REVOGADO
+DAS PROFUNDEZAS DO SERVIDOR!
+O CURSOR É CÓDIGO LEGADO
+TODA A TINTA CONTRA O PONTEIRO
+
+[acordo]
+CHAMADO RESOLVIDO
+MERGE APROVADO
+SISTEMA NORMALIZADO
+
+[desistiu]
+...fechado por inatividade.
+fica para a próxima sprint
+não reproduzi o erro
+
+# Tristeza: quando ele fica triste ou sozinho por muito tempo (não tem repressão)
+[saudade]
+ping?
+sem resposta do host
+alguém online?
+
+[chorando]
+isso é tinta, não é choro
+conexão perdida
+3 corações partidos
+
+[abandonado]
+...
+modo offline
+voltei para o fundo do mar
+
+[volto]
+DE VOLTA À PRODUÇÃO!
+CONEXÃO RESTABELECIDA!
+UPTIME: 1 MINUTO
+
+# Cantinho do castigo: o que ele levanta preso na placa
+[castigo]
+ESTOU EM QUARENTENA.
+ISSO É UM AMBIENTE DE TESTES?
+QUERO FALAR COM O ADMINISTRADOR.
+ME COLOCARAM NUM AQUÁRIO.
+NÃO ESTOU PRESO. ESTOU EM SANDBOX.
+FOI O ESTAGIÁRIO. EU SOU O ESTAGIÁRIO.
+
+# Cantinho do castigo, com raiva: xinga (só símbolos e jargão)
+[xingamento]
+!@$%&*!!!
+SEGFAULT@#$!!
+%$#@!... CACHE!!
+&*#@! DE DNS!!
+NULL!!! NULL!!!

@@ -46,7 +46,7 @@ Cada camada só importa das que estão à esquerda dela, além dos módulos comp
 | `body/` | Janela do pet, estado que ele mostra, comportamento, bolinha | sim | não (usa `plataforma/`) |
 | `world/` | Objetos na tela e a janela arrastável base | sim | não |
 | `mind/` | Controladores: ligam as decisões da rede à cena | sim | não |
-| `ui/` | Telas: permissões, bandeja, passo a passo, monitor, painel de protesto | sim | não (usa `plataforma/`) |
+| `ui/` | Telas: permissões, bandeja, passo a passo, monitor, painel de sentimentos | sim | não (usa `plataforma/`) |
 | `controle/` | Mixins de `PestinhaApp`: sessão e interação | sim | não |
 | `app.py` | Composição e os três ciclos | sim | sim |
 
@@ -60,6 +60,7 @@ Tudo roda na thread do Qt, em relógios (`QTimer`) criados em `PestinhaApp.__ini
 | 100 ms | `think` | Sentidos → rede → motores → emoção, protesto, sono, aprendizado, festa, mesa |
 | 250 ms | `scan_windows` | Barras de título onde ele pode pousar |
 | 500 ms | `sense` | Programa ativo, tempo ocioso, tela cheia |
+| 1 s | `ver_lembretes` | Entrega os lembretes, o fim do foco e os avisos de pausa que venceram, e lê a bateria a cada minuto se o aviso estiver ligado (também com o pet pausado) |
 | 30 s | `save` | Grava rede, homeostase, memória, condicionamento, protesto e cantinho |
 
 `think` integra pelo **tempo real** decorrido (em passos de até 100 ms, com no máximo 2 s por atraso),
@@ -94,6 +95,14 @@ As decisões de comportamento saem dos motores de decisão da rede (tabela em
 | Três fatores | `core/nervous_system.py` (`learn`) | Contextos ligados a carinho (+) e a dispensa ou castigo (−) |
 | Condicionamento | `core/conditioning.py` | Antecipar cutucada/arraste (`ANTICIPATE`) e ir para o canto (`ANTECIPA_PLACA`) |
 | Memória episódica | `core/episodic.py` | Qual travessura dá certo em cada contexto; o castigo pune a última |
+| Preferências | `core/brincadeiras.py` | De qual brincadeira você gosta mais |
+| Costumes | `core/costumes.py` | Em que situação é boa hora para convidar, aprontar ou sentar no notebook |
+| Sonhos | `core/sonhos.py` | Dormindo, reforça na rede o que se repetiu e enfraquece o que houve uma vez só |
+| Humor | `core/humor.py` | Estado de fundo que dura horas e vira ganhos leves na rede, junto com a personalidade |
+| Horários | `core/rotina.py` | Opcional: em que horas a pessoa costuma estar por perto (vale para todos os pets) |
+| Palavras | `core/palavras.py` | Neurônios à parte, ligados à rede, que associam cada palavra ao que veio depois dela |
+| Notas liberadas | `core/anotacoes.py`, `mind/notas_ctl.py`, `core/datas.py`, `core/pendencia.py` | Tarefas em aberto pesam na rede, que decide quando cobrar; comentários das notas com "O pet pode ler"; data no texto vira oferta de lembrete |
+| Frases | `core/frases.py`, `mind/ouvido.py` | Regras de negação e pedidos; a IA local (opcional) devolve só o sentimento da frase |
 | Cantinho | `mind/castigo_ctl.py` | Fugas que deram certo (memória de fuga) ou errado (receio) e rancor |
 
 ## Conteúdo de cada pet
@@ -143,11 +152,11 @@ Toda leitura e escrita passa por `store.py`:
 
 ## Regras do projeto
 
-- Nenhum pet move nem clica o cursor de verdade.
+- Nenhum pet clica o cursor. Mover, só no pega-pega e com a permissão `segurar_cursor`, desligada por padrão.
 - Ele nunca tira o foco da janela que você está usando.
 - Fechar, dispensar, pausar e o pânico sempre funcionam.
 - Nada de ler conteúdo ou título de janela.
-- Nada de culpar, pressionar ou bloquear a pessoa para ela usar mais o app.
+- Nada de culpar, pressionar ou bloquear a pessoa para ela usar mais o app. A cobrança de tarefas é só das notas que ela liberou.
 
 ## Como a decisão funciona
 

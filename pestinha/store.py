@@ -24,6 +24,24 @@ def write_json(path, data, indent=None):
     os.replace(tmp, path)
 
 
+def apagar_arquivo(path):
+    """Apaga um arquivo de estado, se existir. Devolve False se não deu."""
+    try:
+        Path(path).unlink(missing_ok=True)
+    except OSError:
+        return False
+    return True
+
+
+def write_bytes(path, data):
+    """Grava um arquivo binário (uma imagem) de forma atômica, criando a pasta se preciso."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
 def _sem_nan(valor):
     """Recusa NaN e infinito ao gravar ou ler JSON."""
     raise ValueError(f"constante não permitida no JSON: {valor}")

@@ -15,8 +15,8 @@ import time
 from PySide6.QtCore import QObject, Signal
 
 from .. import config
-from .objetos import ImageThing, NoteThing
-from ..ajustes import TAMANHO_MEME as MEME_MAX, TAMANHO_MEME_CANTO as CORNER_MAX
+from .objetos import AvisoThing, ImageThing, NoteThing
+from ..ajustes import TAMANHO_MEME as MEME_MAX, TAMANHO_MEME_BAIXADO as MEME_BAIXADO_MAX, TAMANHO_MEME_CANTO as CORNER_MAX
 
 CORNER_MARGIN = 18
 
@@ -34,6 +34,10 @@ class MischiefEngine(QObject):
         self.notes = config.Notes(conteudo.notes)
         self.notes_sad = config.Notes(conteudo.notes_sad)       # bilhetes de quando ele está triste
 
+        # falas da IA local, ligadas pelo app: None e False = só as escritas à mão
+        self.fala_da_ia = lambda tipo, emocao: None
+        self.tem_fala_de_trabalho = lambda: False
+
     # ---------------- agenda ----------------
 
     def allowed(self, perms, prof, fullscreen):
@@ -44,7 +48,7 @@ class MischiefEngine(QObject):
             return False
         if not (perms["memes"] or perms["fotos"] or perms["bilhetes"]):
             return False
-        return len(self.things) < prof["max_objects"]
+        return sum(thing.aviso is None for thing in self.things) < prof["max_objects"]
 
     def available(self, emotion, perms, working=False):
         """Ações que as regras permitem agora (a memória escolhe entre elas)."""
@@ -53,9 +57,12 @@ class MischiefEngine(QObject):
         if emotion == "triste":                         # triste só cola bilhetes tristes
             return ["bilhete_triste", "nada"] if perms["bilhetes"] and self.notes_sad.has_lines() else []
         if working:                                     # programando sem estar sentado: meme de trabalho
-            trabalho = perms["memes"] and bool(config.list_images(self.paths.memes_trabalho))
-            return ["meme_trabalho", "nada"] if trabalho else []
-        memes = perms["memes"] and config.meme_for(self.paths.memes, emotion) is not None
+            trabalho = perms["memes"] and bool(config.list_memes(self.paths, "trabalhando"))
+            opcoes = ["meme_trabalho"] if trabalho else []
+            if perms["bilhetes"] and self.tem_fala_de_trabalho():
+                opcoes.append("bilhete")
+            return opcoes + ["nada"] if opcoes else []
+        memes = perms["memes"] and config.meme_for(self.paths, emotion) is not None
         notes = perms["bilhetes"] and bool(self.notes.lines or self.notes.pick())
         if emotion == "bravo":
             options = ((["meme_canto", "meme"] if memes else []) + (["bilhete_canto"] if notes else []))
@@ -82,32 +89,42 @@ class MischiefEngine(QObject):
             return ("cross", None)
         return None
 
+    def _tamanho(self, path):
+        """Lado maior na tela: os da internet costumam ter texto miúdo e saem maiores."""
+        baixado = self.paths.baixados is not None and self.paths.baixados in path.parents
+        return MEME_BAIXADO_MAX if baixado else MEME_MAX
+
     def _make(self, kind, emotion, small):
         """Monta o objeto da travessura: imagem, bilhete ou foto, conforme o tipo e a emoção."""
         if kind == "meme":
-            path = config.meme_for(self.paths.memes, emotion)
-            thing = ImageThing(path, CORNER_MAX if small else MEME_MAX) if path else None
+            path = config.meme_for(self.paths, emotion)
+            thing = ImageThing(path, CORNER_MAX if small else self._tamanho(path)) if path else None
         elif kind == "meme_trabalho":
-            options = config.list_images(self.paths.memes_trabalho)
-            thing = ImageThing(random.choice(options), MEME_MAX) if options else None
+            options = config.list_memes(self.paths, "trabalhando")
+            path = random.choice(options) if options else None
+            thing = ImageThing(path, self._tamanho(path)) if path else None
         elif kind == "foto":
             path = config.random_photo(self.paths.fotos)
             thing = ImageThing(path, MEME_MAX) if path else None
         else:
             notes = self.notes_sad if kind == "bilhete_triste" else self.notes
-            text = notes.pick()
+            text = self.fala_da_ia(kind, emotion) or notes.pick()
             thing = NoteThing(text, small=small) if text else None
         if thing is not None and not getattr(thing, "valida", True):
             thing.deleteLater()                      # imagem ilegível: nada de objeto invisível na tela
             return None
         if thing is not None:
-            thing.clicked.connect(self._on_click)
+            self.conectar(thing)
         return thing
+
+    def conectar(self, thing):
+        """Faz o clique no objeto fechá-lo e avisar o app."""
+        thing.clicked.connect(self._on_click)
 
     # ---------------- colocação ----------------
 
-    def show_in_corner(self, thing, bounds, cursor):
-        """Põe o objeto num canto da tela (travessura 'de revolta')."""
+    def show_in_corner(self, thing, bounds, cursor, obrigatorio=False):
+        """Põe o objeto num canto da tela. Sem canto livre, desiste; se for `obrigatorio`, usa o mais longe do cursor."""
         left, top, right, bottom = bounds
         hw, hh = thing.width() / 2, thing.height() / 2
         corners = [
@@ -121,6 +138,8 @@ class MischiefEngine(QObject):
             if all(math.hypot(c[0] - t.x, c[1] - t.y) > 80 for t in self.things)
             and math.hypot(c[0] - cursor[0], c[1] - cursor[1]) > 250
         ]
+        if not free and obrigatorio:
+            free = [max(corners, key=lambda c: math.hypot(c[0] - cursor[0], c[1] - cursor[1]))]
         if not free:
             thing.deleteLater()
             return False
@@ -140,7 +159,7 @@ class MischiefEngine(QObject):
         thing.carried = False
         thing.vy = 0.0
         # post-it cola onde foi largado; meme e foto caem como objetos
-        thing.resting = isinstance(thing, NoteThing)
+        thing.resting = isinstance(thing, (NoteThing, AvisoThing))
 
     def follow(self, thing, anchor_x, anchor_y, dt):
         """Objeto arrastado segue o pet com atraso (mola), parecendo ter peso."""
@@ -167,17 +186,18 @@ class MischiefEngine(QObject):
     def _on_click(self, thing):
         """Clicaram no objeto: ele some e o tempo até o clique é registrado."""
         elapsed = time.monotonic() - thing.born
-        self._remove(thing)
+        self.remover(thing)
         self.dismissed.emit(thing, elapsed)
 
-    def _remove(self, thing):
+    def remover(self, thing):
         """Tira um objeto da tela e da lista."""
         if thing in self.things:
             self.things.remove(thing)
         thing.close()
         thing.deleteLater()
 
-    def clear(self):
-        """Tira todos os objetos da tela."""
+    def clear(self, avisos=False):
+        """Tira as travessuras da tela. Os avisos que a pessoa pediu só saem com `avisos`."""
         for thing in list(self.things):
-            self._remove(thing)
+            if avisos or thing.aviso is None:
+                self.remover(thing)

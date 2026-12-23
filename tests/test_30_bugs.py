@@ -286,7 +286,7 @@ def test_24_tela_inicial_apagar_tudo_funciona(monkeypatch, tmp_path):
 
 # 25
 def test_25_interface_usa_o_nome_bryan():
-    for arquivo in ("app.py", "ui/ui.py", "ui/onboarding.py", "ui/monitor.py", "ui/panel.py"):
+    for arquivo in ("app.py", "ui/ui.py", "ui/onboarding.py", "ui/monitor.py", "ui/sentimentos.py"):
         texto = (ROOT / "pestinha" / arquivo).read_text(encoding="utf-8")
         assert not re.search(r'"Pestinha', texto), arquivo
 

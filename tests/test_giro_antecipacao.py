@@ -72,6 +72,7 @@ def test_segurar_o_pet_cancela_o_preparo():
 
 def test_inclinacao_volta_ao_normal_depois_do_pulo():
     body, st, beh = _cenario()
+    beh.next_roam = 99.0                                # sem pulinho sorteado: aqui não há física para ele pousar
     st.lean = WINDUP_LEAN
     st.lean_target = 0.0
     _rodar(beh, 0.0, 1.0)

@@ -57,12 +57,14 @@ a seção "Como acrescentar um comportamento" tem o passo a passo.
 
 ## Regras que não mudam
 
-- Nenhum pet move nem clica o cursor de verdade.
+- Nenhum pet clica o cursor. Mover, só no pega-pega e com a opção "Segurar o cursor no pega-pega", desligada por padrão
+  (`mind/jogos_juntos.py`).
 - Ele nunca tira o foco da janela que você está usando.
 - Fechar, dispensar, pausar e o pânico (`Ctrl + Alt + Shift + B`) sempre funcionam.
 - Nada de ler conteúdo ou título de janela; só nome de programa, tempo ocioso e geometria.
 - Nada de culpar, pressionar ou bloquear a pessoa para ela usar mais o app.
-- Nada vai para a internet.
+- Nada vai para a internet sozinho. A única saída é a busca de memes (`pestinha/mind/memes_web.py`): só com um clique da
+  pessoa, só para os endereços fixos de lá e sem nenhum dado dela.
 
 ## Antes do pull request
 

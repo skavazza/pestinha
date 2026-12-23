@@ -45,7 +45,7 @@ class Behavior:
         self.crossing_screen = False
         self.emotion = "observando"
         self.tipped_since = None
-        self.mission = None         # ("deliver", thing, x, prazo) | ("cross", x, prazo)
+        self.mission = None         # ("deliver", thing, x, prazo) | ("cross", x, prazo) | ("convite", "brincadeira", "habilidade" ou "desejo", controlador)
         self.look = None            # (x, y, até) ponto que ele encara
         self.tone = state.tone      # o app atualiza com a rede a cada 100 ms
         self.glance = None          # ponto qualquer quando não está fixando o cursor
@@ -59,6 +59,8 @@ class Behavior:
         self.march_dir = 1
         self.next_glance = 0.0
         self.screen_areas = []      # áreas de todos os monitores, atualizadas pelo app
+        self.ao_agir = lambda acao, alvo=None, causa=None: None    # ligado pelo app: conta o que ele fez (ver mind/motivos.py)
+        self.indo_ao_canto = False
         self.windup = None          # (até, sentido, vx, vy): preparo de um pulo com giro, em andamento
 
     def look_at(self, x, y, now):
@@ -74,8 +76,10 @@ class Behavior:
         if emotion == "assustado" and self.body.grounded:
             power = self.tone.startle_power()       # pulo do tamanho do disparo de STARTLE
             self.body.jump(random.uniform(-150, 150), -power, random.uniform(-200, 200))
+            self.ao_agir("Levou um susto", "STARTLE")
         elif emotion == "dramatico" and self.body.grounded:
             self.body.jump(0.0, -500.0, random.choice((-1, 1)) * 540.0)
+            self.ao_agir("Fez drama", causa="você dispensou várias coisas seguidas")
 
     def start_mission(self, plan, bounds, cursor, now):
         """Começa uma missão (levar um objeto para algum lugar), conforme o plano que a rede escolheu."""
@@ -211,7 +215,12 @@ class Behavior:
         left, _top, right, _bottom = bounds
 
         # neurônio CANTO disparando (tristeza): vai para o cantinho e fica lá
-        if self.canto:
+        if not self.canto:
+            self.indo_ao_canto = False
+        else:
+            if not self.indo_ao_canto:
+                self.indo_ao_canto = True
+                self.ao_agir("Foi para o cantinho", "CANTO")
             corner = left + 90 if body.x - left < right - body.x else right - 90
             if abs(body.x - corner) > 12:
                 self._slide_to(corner, 110.0)
@@ -237,6 +246,9 @@ class Behavior:
                 else:
                     self._slide_to(target, 260.0)
                     return
+            elif self.mission[0] in ("convite", "brincadeira", "habilidade", "desejo"):
+                self.mission[1].mover(dt, now, body, cursor, left, right)
+                return
 
         if self.state.protest_stage:
             self._protest_move(dt, now, left, right)
@@ -244,7 +256,10 @@ class Behavior:
 
         # brincar com a bolinha (chutar ou arremessar, conforme o estilo do pet)
         if self.play is not None and self.ball is not None and self.emotion not in STILL and not st.at_desk:
-            if self.play.tick(now, body, self.ball, cursor, self.emotion, self.play_pull):
+            jogada = self.play.tick(now, body, self.ball, cursor, self.emotion, self.play_pull)
+            if jogada:
+                self.ao_agir(*(("Chutou a bolinha", "PLAYFUL") if jogada == "kick"
+                               else ("Jogou a bolinha no cursor", "ANGRY")))
                 body.jump(0.0, -180.0)              # pulinho de quem acabou de chutar
 
         # antecipação: antes de girar, ele se inclina para o lado oposto e só então pula
@@ -274,8 +289,10 @@ class Behavior:
                 self.target_x is not None and not (left + 80 <= self.target_x <= right - 80)
             )
             if platforms and random.random() < tone.climb_chance() and self._jump_to_window(platforms):
+                self.ao_agir("Pulou para uma janela", "WANDER")
                 return
             if random.random() < tone.hop_chance():
+                self.ao_agir("Deu um pulinho", "CHEER")
                 vy = -tone.hop_power() * random.uniform(0.85, 1.15)
                 if random.random() < tone.spin_chance():
                     self.windup = (now + WINDUP_SECONDS, random.choice((-1, 1)), body.vx, vy)
@@ -325,9 +342,11 @@ class Behavior:
         walk_left, walk_right = self._movement_limits(left, right)
         if self.toy and self.emotion in ("feliz", "curioso", "contente") and random.random() < 0.75:
             if abs(self.toy[0] - x) > 40:                  # brincando: vai atrás da bolinha
+                self.ao_agir("Foi atrás da bolinha", "CURIOUS" if self.emotion == "curioso" else "PLAYFUL")
                 return min(walk_right - 80, max(walk_left + 80, self.toy[0]))
         if self.emotion == "curioso":
             side = 1 if x > cursor[0] else -1
+            self.ao_agir("Chegou perto do cursor", "CURIOUS")
             return min(walk_right - 80, max(walk_left + 80, cursor[0] + side * CURIOUS_DISTANCE))
         if self.canto:
             return left + 80 if x - left < right - x else right - 80   # cantinho mais perto
@@ -336,7 +355,9 @@ class Behavior:
         vizinhos = self._lateral_neighbors(left, right)
         if vizinhos and random.random() < CROSS_SCREEN_CHANCE:
             v_left, v_right = random.choice(vizinhos)
+            self.ao_agir("Foi passear no outro monitor", "WANDER")
             return random.uniform(v_left + 100, v_right - 100)
+        self.ao_agir("Foi passear", "WANDER")
         reach = 120 + 450 * self.tone.drive()
         return min(walk_right - 80, max(walk_left + 80, x + random.uniform(-reach, reach)))
 

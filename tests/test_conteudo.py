@@ -63,7 +63,7 @@ def test_nunca_usa_o_conteudo_de_outro_pet(tmp_path):
     caminhos = [c.memes, c.memes_trabalho, c.fotos, c.notes, c.notes_sad, c.signs,
                 c.bolinha_tenis, c.bolinha_papel, c.notebook]
     assert not any("outro" in p.parts for p in caminhos)
-    assert config.meme_for(c.memes, "feliz") is None
+    assert config.meme_for(c, "feliz") is None
     assert config.Notes(c.notes).pick() is None
     assert load_signs(c.signs) == DEFAULT_SIGNS
 
@@ -76,7 +76,7 @@ def test_meme_de_reserva_so_dentro_do_mesmo_pet(tmp_path):
     (proprio / "so_meu.png").write_bytes(PNG)
     c = paths.conteudo("teste")
     for _ in range(20):                                           # sem meme "feliz": usa outro dele mesmo
-        assert config.meme_for(c.memes, "feliz") == proprio / "so_meu.png"
+        assert config.meme_for(c, "feliz") == proprio / "so_meu.png"
 
 
 def test_frases_neutras_nao_sao_de_nenhum_personagem():

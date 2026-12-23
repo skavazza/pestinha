@@ -23,18 +23,20 @@ from ..store import read_json, write_json
 
 SLEEP_BELOW = 0.18          # energia abaixo disso: dorme (se puder)
 WAKE_ABOVE = 0.6            # energia acima disso: acorda sozinho (antes 0,95: dormia quase até o fim)
+WAKE_SEM_PRESSA = 0.95      # o mesmo, sozinho numa hora em que a pessoa costuma estar longe
 BORED_BELOW = 0.35          # estimulação abaixo disso: tédio
 LONELY_ABOVE = 0.5          # contato acima disso: carência
 TIRED_BELOW = 0.5           # energia abaixo disso: cansaço
 TEDIO_PRESO = 3.0           # preso no canto, a estimulação cai 3x mais rápido
 CARENCIA_PRESO = 2.0        # preso e ignorado, a carência cresce 2x mais rápido
+FALTA_DE_COSTUME = 0.1      # você longe numa hora em que costuma estar longe: a carência quase não cresce
 ENGAGED_LEVEL = 0.6         # trabalhando de verdade, a estimulação sobe até aqui (não há tédio)
 ENGAGED_RISE_S = 20.0       # tempo para chegar a esse nível
 
 # quanto cada acontecimento estimula (+) e satisfaz o contato (-)
 STIMULUS = {"app": 0.08, "novelty": 0.2, "poke": 0.15, "drag": 0.2, "throw": 0.35,
-            "mischief": 0.25, "caress": 0.05}
-CONTACT = {"poke": 0.15, "drag": 0.1, "throw": 0.1, "caress": 0.25, "dismiss": 0.05}
+            "mischief": 0.25, "caress": 0.05, "play": 0.2}
+CONTACT = {"poke": 0.15, "drag": 0.1, "throw": 0.1, "caress": 0.25, "dismiss": 0.05, "play": 0.15}
 
 
 class Drives:
@@ -57,7 +59,8 @@ class Drives:
 
     # ---------------- tempo ----------------
 
-    def update(self, dt, prof, asleep, moving, arousal, user_away, engaged=False, preso=False, visitado=False):
+    def update(self, dt, prof, asleep, moving, arousal, user_away, engaged=False, preso=False, visitado=False,
+               longe_de_costume=False):
         """Um passo do tempo: cansa quando acordado e parado, recupera dormindo, e o tédio e a carência crescem sem atenção."""
         if asleep:
             self.energy = clamp(self.energy + dt / prof["sleep_recover"])
@@ -71,7 +74,8 @@ class Drives:
             tedio = TEDIO_PRESO if preso else 1.0          # no canto não acontece nada: o tédio vem rápido
             self.stimulation = clamp(self.stimulation - dt * tedio / prof["stim_decay"])
         # você longe: a falta é mais lenta (ele não "espera" você no banheiro); preso e sem visita, mais rápida
-        falta = 0.3 if user_away else (CARENCIA_PRESO if preso and not visitado else 1.0)
+        # e, se você sempre está longe nesta hora, ele sabe que é assim
+        falta = (FALTA_DE_COSTUME if longe_de_costume else 0.3) if user_away else (CARENCIA_PRESO if preso and not visitado else 1.0)
         self.contact = clamp(self.contact + dt / prof["contact_span"] * falta)
 
     def channels(self):
@@ -86,9 +90,9 @@ class Drives:
         """Diz se a energia está baixa o bastante para ele querer dormir."""
         return self.energy < SLEEP_BELOW
 
-    def rested(self):
-        """Diz se a energia já está alta o bastante para acordar."""
-        return self.energy >= WAKE_ABOVE
+    def rested(self, sem_pressa=False):
+        """Diz se a energia já está alta o bastante para acordar. `sem_pressa`: não há ninguém, dorme até encher."""
+        return self.energy >= (WAKE_SEM_PRESSA if sem_pressa else WAKE_ABOVE)
 
     def describe(self):
         """Texto curto com os três níveis (para o log)."""

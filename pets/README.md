@@ -12,10 +12,12 @@ Um pet são duas coisas com o mesmo nome:
 |---|---|
 | `nome` | Nome que aparece nos textos. |
 | `seed` | Semente da rede (inteiro ≥ 0): outra semente é outro "indivíduo" com a mesma estrutura. |
-| `brincadeira` | Pesos de cada jeito de brincar: `bola` (chuta), `arremesso` (joga no cursor), `postit` (cola post-its). Peso 0 desliga. |
+| `fala` | O jeito de escrever do pet, em uma ou duas frases (até 500 letras). Só é usado pelas falas com IA local. |
+| `brincadeira` | Pesos de cada jeito de brincar: `bola` (chuta), `arremesso` (joga no cursor), `postit` (cola post-its) e o gosto por `bolhas`, `novelo`, `caixa`, `esconde` e `pega` (1 se faltar). Peso 0 desliga; nas cinco últimas, ele só deixa de começar sozinho. |
 | `temperamento` | Ganhos que multiplicam estímulos antes de chegarem aos interneurônios. Ex.: `"DISMISS->FRUSTRATION": 1.3` deixa o pet mais irritado quando você dispensa coisas. Os nomes estão em [docs/REDE_NEURAL.md](../docs/REDE_NEURAL.md). |
+| `habilidades` | Lista do que só ele sabe fazer: `"nadar"`, `"tinta"`, `"camuflar"`, `"grudar"`. Sem o campo, nenhuma. Os tentáculos só se mexem no corpo de polvo. |
 | `reacao_notebook` | `"bravo"` ou `"triste"`: o que ele sente quando arrancam o notebook dele. |
-| `aparencia` | Opcional. Cores `#rrggbb` de `moldura`, `casca`, `tela`, `olho` e `brilho`, e `acessorios` com a cor de cada um: `{"oculos": "#f2f2f2", "gravata": "#b3261e"}`. Sem o campo, o visual original. |
+| `aparencia` | Opcional. `corpo`: `"telinha"` (padrão) ou `"polvo"`. Cores `#rrggbb` de `moldura`, `casca`, `tela`, `olho` e `brilho`, e `acessorios` com a cor de cada um: `{"oculos": "#f2f2f2", "gravata": "#b3261e"}`. No polvo, `moldura` é o contorno, `casca` a pele, `tela` a sombra e `brilho` os reflexos. Sem o campo, o visual original. |
 
 Campos com tipo errado são ignorados e ficam com o valor padrão (não derrubam o app).
 
@@ -26,7 +28,7 @@ Pode editar com ele aberto: ele relê os textos e procura imagens novas sozinho.
 | Arquivo ou pasta | O que é |
 |---|---|
 | `memes/<emoção>/` | Imagens (.png .jpg .gif .webp .bmp) que ele traz com aquela emoção: `feliz`, `contente`, `observando`, `curioso` (arrastadas pela tela), `bravo` (pequenas, num cantinho), `triste`, `assustado`, `dramatico`. Se a pasta da emoção estiver vazia, usa um meme de outra emoção **do mesmo pet**. |
-| `memes/trabalhando/` | Memes de quando você programa e ele não está sentado no notebook. |
+| `memes/trabalhando/` | Memes de quando você programa e ele não está sentado no notebook. Os da internet que você guardar ficam fora daqui, em `memory/memes/<pet>/`. |
 | `recadinhos.txt` | Uma frase por linha, sorteada para os post-its. `#` é comentário. |
 | `recadinhos_tristes.txt` | Bilhetes que ele cola quando está triste. |
 | `cartazes.txt` | Cartazes por seção: `[reclamacao]`, `[manifestacao]`, `[greve]`, `[revolucao]`, `[acordo]`, `[desistiu]`, `[saudade]`, `[chorando]`, `[abandonado]`, `[volto]`, e no cantinho do castigo `[castigo]` e `[xingamento]`. |
@@ -43,6 +45,9 @@ de outro pet.
   com atenção, desesperado quando dispensam as coisas dele e quase nunca triste. O panfleto que ele atira
   (`jorge/bolinha_papel.png`) é desenhado por `ferramentas/gerar_panfleto.py`. Moldura e olhos dourados
   e gravata vermelha. Memes felizes, contentes, curiosos e bravos próprios em `jorge/memes/feliz/`, `contente/`, `curioso/` e `bravo/`; as outras emoções ainda sem memes.
+- **Kraken** (`kraken.json`, `kraken/`): polvo mascote da Kraken Tech, colega de TI. Curioso, companheiro de
+  trabalho e difícil de irritar. É o primeiro com outro corpo (`"corpo": "polvo"`, desenhado em
+  `pestinha/body/desenho_polvo.py`), com as cores da logo. Ainda sem memes.
 
 ## Criar outro pet
 

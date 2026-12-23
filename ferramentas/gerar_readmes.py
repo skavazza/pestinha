@@ -27,7 +27,7 @@ CAMADAS = [
     ("mind", "Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protesto, travessuras, "
              "festa, revolução, cantinho do castigo).", "core, sense, body, world"),
     ("ui", "Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neural e painel de "
-           "protesto.", "core, sense, body, world, mind"),
+           "sentimentos.", "core, sense, body, world, mind"),
     ("controle", "Mixins de `PestinhaApp`: sessão (permissões, visibilidade, pausa, pânico, salvar, sair, apagar) e "
                  "interação (cutucar, arrastar, menus, notebook).", "todas as anteriores"),
 ]
@@ -116,6 +116,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 ```bash
 python ferramentas/gerar_readmes.py
 python ferramentas/gerar_doc_rede.py
+python ferramentas/gerar_cerebro.py
 ```
 
 - `fuzz_pestinha.py` roda o app com ações aleatórias e checa invariantes:

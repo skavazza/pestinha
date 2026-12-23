@@ -2,15 +2,16 @@
 UI - tela inicial de permissões, ícone na bandeja e atalho de pânico.
 """
 
+import os
+
 from .. import plataforma
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QAction, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
-    QComboBox,
     QDialog,
+    QFileDialog,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -24,41 +25,36 @@ from PySide6.QtWidgets import (
 )
 
 from .. import config
+from ..core.musica import GostoDaPessoa, GostoDoPet, resumo_musical
+from ..core.rotina import Rotina
 from ..sense import timeline
+from ..store import apagar_arquivo
+from ..core.atalhos import ATALHOS_MAXIMO, Atalhos
 from ..core.emotion import EYE_SHAPES
-from ..body.pet import draw_face
+from ..body.desenho_polvo import POSES, draw_polvo
+from ..body.desenho_rosto import PADRAO, draw_face
+from .busca_memes import BuscaDeMemes
+from .estilo import FOLHA, Deslizante, Interruptor, Lista
 
-STYLE = """
-QDialog { background: #0c1f13; }
-QScrollArea { background: #0c1f13; border: none; }
-QWidget#conteudo, QWidget#qt_scrollarea_viewport { background: #0c1f13; }
-QLabel { color: #b9f5c8; }
-QLabel#title { color: #63e56f; font: bold 20px 'Consolas'; }
-QLabel#hint { color: #6f9c7b; font-size: 11px; }
-QGroupBox { color: #63e56f; font: bold 12px; border: 1px solid #24402c;
-            border-radius: 8px; margin-top: 14px; padding: 10px 8px 6px 8px; }
-QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
-QCheckBox { color: #dfffe6; font-size: 13px; spacing: 8px; }
-QCheckBox:disabled { color: #4d6655; }
-QComboBox { background: #17201a; color: #dfffe6; border: 1px solid #2c5236; padding: 3px 6px; }
-QPushButton { background: #17201a; color: #dfffe6; border: 1px solid #2c5236;
-              border-radius: 6px; padding: 7px 18px; font-size: 13px; }
-QPushButton#start { background: #2c8a40; border-color: #63e56f; font-weight: bold; }
-QPushButton:hover { border-color: #63e56f; }
-"""
-
-
-def face_icon(emotion="observando"):
+def face_icon(emotion="observando", aparencia=PADRAO):
     """Ícone da bandeja e das janelas: o rosto do pet desenhado numa imagem pequena."""
     pix = QPixmap(128, 128)
     pix.fill(Qt.transparent)
     p = QPainter(pix)
     p.setRenderHint(QPainter.Antialiasing)
     p.translate(64, 64)
-    p.scale(0.95, 0.95)
-    draw_face(p, EYE_SHAPES[emotion])
+    if aparencia.corpo == "polvo":
+        p.translate(0, 4)
+        p.scale(1.08, 1.08)                 # os tentáculos quase encostam na borda: no ícone pequeno, cada pixel conta
+        draw_polvo(p, EYE_SHAPES[emotion], (0.0, 0.0), 1.0, emotion, False, aparencia, POSES[emotion], 0.0)
+    else:
+        p.scale(0.95, 0.95)
+        draw_face(p, EYE_SHAPES[emotion], emotion=emotion, aparencia=aparencia)
     p.end()
     return QIcon(pix)
+
+
+NIVEIS = {-2: "bem menos", -1: "menos", 0: "o jeito dele", 1: "mais", 2: "bem mais"}
 
 
 class SettingsDialog(QDialog):
@@ -77,12 +73,11 @@ class SettingsDialog(QDialog):
         self.perms = dict(perms)           # cópia: só o app grava, pela transição certa
         self.paths = paths
         self.setWindowTitle(config.APP_NOME)
-        self.setWindowIcon(face_icon())
-        self.setStyleSheet(STYLE)
-        self.setMinimumWidth(460)
+        self.setStyleSheet(FOLHA)
+        self.setMinimumWidth(480)
         # cabe na tela: o conteúdo rola dentro da janela, e o botão de começar fica sempre visível
         screen = QApplication.primaryScreen().availableGeometry()
-        self.resize(500, min(760, int(screen.height() * 0.85)))
+        self.resize(540, min(760, int(screen.height() * 0.85)))
         outer = QVBoxLayout(self)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -93,10 +88,12 @@ class SettingsDialog(QDialog):
         outer.addWidget(scroll, 1)
         self._outer = outer
         self.boxes = {}
+        self.descricoes = {}
 
         root = QVBoxLayout(content)
-        root.setSpacing(8)
-        title = QLabel(config.APP_NOME.upper())
+        root.setSpacing(12)
+        root.setContentsMargins(6, 4, 10, 8)
+        title = QLabel(config.APP_NOME)
         title.setObjectName("title")
         root.addWidget(title)
         if first_run:
@@ -112,14 +109,14 @@ class SettingsDialog(QDialog):
         hint.setWordWrap(True)
         root.addWidget(hint)
 
-        top = QGroupBox(config.APP_NOME)
+        top = QGroupBox("Geral")
         top_layout = QVBoxLayout(top)
-        self.active_box = QCheckBox(f"{config.APP_NOME} ligado")
+        self.active_box = Interruptor(f"{config.APP_NOME} ligado")
         self.active_box.setChecked(perms["ativo"])
         self.active_box.toggled.connect(lambda on: self._set("ativo", on))
         top_layout.addWidget(self.active_box)
         if plataforma.TEM_INICIO_AUTOMATICO:
-            self.inicio_box = QCheckBox(f"Abrir o {config.APP_NOME} ao entrar no {plataforma.NOME_DO_SISTEMA}")
+            self.inicio_box = Interruptor(f"Abrir o {config.APP_NOME} ao entrar no {plataforma.NOME_DO_SISTEMA}")
             self.inicio_box.setChecked(plataforma.inicia_com_sistema())
             self.inicio_box.toggled.connect(self._definir_inicio)
             top_layout.addWidget(self.inicio_box)
@@ -130,8 +127,8 @@ class SettingsDialog(QDialog):
             top_layout.addWidget(warn)
 
         pet_row = QHBoxLayout()
-        pet_row.addWidget(QLabel("Personagem:"))
-        self.pet_combo = QComboBox()
+        pet_row.addWidget(QLabel("Personagem"))
+        self.pet_combo = Lista()
         for pet_id in config.list_pets(self.paths):            # só pets/<id>.json; memória antiga não conta
             self.pet_combo.addItem(config.load_pet(self.paths, pet_id)["nome"], pet_id)
         atual = config.escolher_pet(self.paths, perms["pet"])
@@ -145,12 +142,16 @@ class SettingsDialog(QDialog):
         self.pet_aviso.setVisible(not first_run)
         top_layout.addWidget(self.pet_aviso)
         root.addWidget(top)
+        self.tracos = {}
+        if not first_run:
+            root.addWidget(self._grupo_personalidade())
 
         for group_title, items in config.PERMISSION_GROUPS:
             group = QGroupBox(group_title)
             layout = QVBoxLayout(group)
+            layout.setSpacing(2)
             for key, label, description in items:
-                box = QCheckBox(label)
+                box = Interruptor(label)
                 box.setChecked(bool(perms[key]))
                 box.setToolTip(description)
                 box.toggled.connect(lambda on, k=key: self._set(k, on))
@@ -159,11 +160,26 @@ class SettingsDialog(QDialog):
                 desc = QLabel(description)
                 desc.setObjectName("hint")
                 desc.setWordWrap(True)
-                desc.setContentsMargins(26, 0, 0, 4)
+                desc.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 10)
+                self.descricoes[key] = desc
                 layout.addWidget(desc)
+                if key == "gosto_musical":
+                    self.musica_resumo = QLabel()
+                    self.musica_resumo.setWordWrap(True)
+                    self.musica_resumo.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 12)
+                    layout.addWidget(self.musica_resumo)
+                if key == "horarios":
+                    self.horarios_resumo = QLabel()
+                    self.horarios_resumo.setWordWrap(True)
+                    self.horarios_resumo.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 12)
+                    layout.addWidget(self.horarios_resumo)
             if group_title == "Travessuras":
                 self.resumo = self._asset_summary()
                 layout.addWidget(self.resumo)
+                buscar = QPushButton("Buscar memes na internet...")
+                buscar.clicked.connect(self._buscar_memes)
+                layout.addSpacing(8)
+                layout.addWidget(buscar)
             if group_title == "Rotina":
                 row = QHBoxLayout()
                 self.history_label = QLabel()
@@ -173,15 +189,25 @@ class SettingsDialog(QDialog):
                 wipe.clicked.connect(self._wipe_history)
                 row.addWidget(wipe)
                 layout.addLayout(row)
+                layout.addSpacing(8)
                 everything = QPushButton(f"Apagar todos os dados do {config.APP_NOME}")
                 everything.clicked.connect(self._wipe_everything)
+                everything.setObjectName("perigo")
                 layout.addWidget(everything)
-                pasta = QLabel(f"Pasta de dados: {self.paths.memory}")
+                layout.addSpacing(8)
+                # espaços invisíveis deixam o caminho quebrar em qualquer ponto, por mais comprido que seja
+                caminho = "\u200b".join(str(self.paths.memory))
+                pasta = QLabel(f"Pasta de dados: {caminho}")
                 pasta.setObjectName("hint")
                 pasta.setWordWrap(True)
                 layout.addWidget(pasta)
                 self._update_history_label()
+                self._mostrar_horarios()
+                self._mostrar_musica()
             root.addWidget(group)
+
+        if not first_run:
+            root.addWidget(self._grupo_programas())
 
         panic = QLabel(f"Pânico (desliga tudo e fica desligado): {config.PANIC_HOTKEY_TEXT}")
         panic.setObjectName("hint")
@@ -205,6 +231,123 @@ class SettingsDialog(QDialog):
 
         self._sync_enabled()
 
+    def _grupo_personalidade(self):
+        """Um controle por traço, do personagem escolhido em cima."""
+        grupo = QGroupBox("Personalidade")
+        layout = QVBoxLayout(grupo)
+        layout.setSpacing(2)
+        self.personalidade_hint = QLabel()
+        self.personalidade_hint.setObjectName("hint")
+        self.personalidade_hint.setWordWrap(True)
+        self.personalidade_hint.setContentsMargins(0, 0, 0, 10)
+        layout.addWidget(self.personalidade_hint)
+        for chave, nome, texto, _alvo, _sentido in config.TRACOS:
+            linha = QHBoxLayout()
+            linha.addWidget(QLabel(nome))
+            valor = QLabel()
+            valor.setObjectName("hint")
+            valor.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            linha.addWidget(valor, 1)
+            layout.addLayout(linha)
+            controle = Deslizante(config.NIVEL_MAXIMO)
+            controle.setAccessibleName(nome)
+            controle.valueChanged.connect(self._mudar_personalidade)
+            layout.addWidget(controle)
+            descricao = QLabel(texto)
+            descricao.setObjectName("hint")
+            descricao.setWordWrap(True)
+            descricao.setContentsMargins(0, 0, 0, 12)
+            layout.addWidget(descricao)
+            self.tracos[chave] = (controle, valor)
+        self.personalidade_zerar = QPushButton("Voltar ao jeito dele")
+        self.personalidade_zerar.clicked.connect(self._zerar_personalidade)
+        layout.addWidget(self.personalidade_zerar)
+        self._mostrar_personalidade()
+        return grupo
+
+    def _mostrar_personalidade(self):
+        """Põe os controles nos níveis do personagem escolhido, sem gravar nada."""
+        if not self.tracos:
+            return
+        pet = config.escolher_pet(self.paths, self.perms["pet"])
+        niveis = config.personalidade(self.perms, pet)
+        for chave, (controle, valor) in self.tracos.items():
+            controle.blockSignals(True)
+            controle.setValue(niveis[chave])
+            controle.blockSignals(False)
+            valor.setText(NIVEIS[niveis[chave]])
+        nome = config.load_pet(self.paths, pet)["nome"]
+        self.personalidade_hint.setText(f"Ajusta só {nome}, a partir do jeito natural dele. Vale na hora, e o que ele "
+                                        "aprendeu com você continua.")
+        self.personalidade_zerar.setEnabled(any(niveis.values()))
+
+    def _mudar_personalidade(self, _valor):
+        """Grava os níveis deste personagem; os dos outros ficam como estão."""
+        self._gravar_personalidade({chave: controle.value() for chave, (controle, _v) in self.tracos.items()})
+
+    def _zerar_personalidade(self):
+        """Tudo volta ao temperamento original do personagem."""
+        self._gravar_personalidade({})
+
+    def _gravar_personalidade(self, niveis):
+        pet = config.escolher_pet(self.paths, self.perms["pet"])
+        self._set("personalidade", {**self.perms["personalidade"], pet: niveis})
+        self._mostrar_personalidade()
+
+    def _grupo_programas(self):
+        """Os programas que aparecem no menu do pet: escolher e tirar."""
+        grupo = QGroupBox("Programas no menu")
+        layout = QVBoxLayout(grupo)
+        texto = QLabel("Aparecem em \"Abrir programa\", no menu do botão direito. O pet nunca abre nada sozinho.")
+        texto.setObjectName("hint")
+        texto.setWordWrap(True)
+        layout.addWidget(texto)
+        self.atalhos = Atalhos(self.paths.atalhos)
+        self.programas = QVBoxLayout()
+        layout.addLayout(self.programas)
+        self.programa_novo = QPushButton("Escolher programa...")
+        self.programa_novo.clicked.connect(self._escolher_programa)
+        layout.addWidget(self.programa_novo)
+        self._mostrar_programas()
+        return grupo
+
+    def _mostrar_programas(self):
+        """Refaz a lista de programas."""
+        while self.programas.count():
+            linha = self.programas.takeAt(0).widget()
+            linha.hide()
+            linha.deleteLater()
+        for nome, caminho in self.atalhos.itens:
+            linha = QWidget()
+            caixa = QHBoxLayout(linha)
+            caixa.setContentsMargins(0, 2, 0, 2)
+            rotulo = QLabel(nome)
+            rotulo.setTextFormat(Qt.PlainText)
+            rotulo.setToolTip(caminho)
+            caixa.addWidget(rotulo, 1)
+            tirar = QPushButton("Tirar")
+            tirar.setAccessibleName(f"Tirar {nome} do menu")
+            tirar.clicked.connect(lambda _=False, c=caminho: self._tirar_programa(c))
+            caixa.addWidget(tirar)
+            self.programas.addWidget(linha)
+        self.programa_novo.setEnabled(len(self.atalhos.itens) < ATALHOS_MAXIMO)
+
+    def _tirar_programa(self, caminho):
+        """Tira do menu; o programa continua instalado."""
+        self.atalhos.remover(caminho)
+        self._mostrar_programas()
+
+    def _escolher_programa(self):
+        """Abre a escolha de arquivo, já no menu Iniciar quando ele existe."""
+        filtro = f"Programas ({' '.join('*' + e for e in plataforma.EXTENSOES)})" if plataforma.EXTENSOES else ""
+        inicio = os.path.join(os.environ.get("ProgramData", ""), "Microsoft", "Windows", "Start Menu", "Programs")
+        caminho, _filtro = QFileDialog.getOpenFileName(
+            self, "Escolher programa", inicio if os.path.isdir(inicio) else "", filtro,
+            options=QFileDialog.DontResolveSymlinks)        # guarda o atalho, com os parâmetros dele
+        if caminho and (not plataforma.EXTENSOES or caminho.lower().endswith(plataforma.EXTENSOES)):
+            self.atalhos.adicionar(caminho)
+            self._mostrar_programas()
+
     def _asset_summary(self):
         """Linha de resumo do conteúdo do pet escolhido (memes, fotos, recadinhos)."""
         label = QLabel()
@@ -220,8 +363,8 @@ class SettingsDialog(QDialog):
             return
         pet = config.escolher_pet(self.paths, self.perms["pet"])
         conteudo = self.paths.conteudo(pet)
-        memes = sum(len(config.list_images(conteudo.memes / e)) for e in config.EMOTIONS)
-        trabalho = len(config.list_images(conteudo.memes_trabalho))
+        memes = sum(len(config.list_memes(conteudo, e)) for e in config.EMOTIONS)
+        trabalho = len(config.list_memes(conteudo, "trabalhando"))
         photos = len(config.list_images(conteudo.fotos))
         notes = config.Notes(conteudo.notes)
         notes._reload()
@@ -231,16 +374,41 @@ class SettingsDialog(QDialog):
         self.resumo.setText(f"Conteúdo de {nome}: {memes} memes de emoção, {trabalho} de trabalho, {photos} fotos, "
                             f"{len(notes.lines)} recadinhos e {len(tristes.lines)} bilhetes tristes.")
 
+    def _buscar_memes(self):
+        """Abre a janela de busca para o personagem escolhido; ao fechar, refaz a conta do conteúdo."""
+        pet = config.escolher_pet(self.paths, self.perms["pet"])
+        self.busca_memes = BuscaDeMemes(self.paths, pet, self)
+        self.busca_memes.finished.connect(lambda _r: self._atualizar_resumo())
+        self.busca_memes.open()
+
+    def _mostrar_horarios(self):
+        """Mostra o que ele sabe dos seus horários, para você conferir. Desligado, a linha some."""
+        ligado = self.perms["horarios"]
+        self.horarios_resumo.setVisible(ligado)
+        if ligado:
+            self.horarios_resumo.setText(Rotina(self.paths.rotina, True).resumo())
+
+    def _mostrar_musica(self):
+        """Mostra o que ele sabe do seu gosto musical, e do que o personagem escolhido está gostando."""
+        ligado = self.perms["gosto_musical"]
+        self.musica_resumo.setVisible(ligado)
+        if ligado:
+            pet = config.load_pet(self.paths, self.perms["pet"])
+            self.musica_resumo.setText(resumo_musical(
+                GostoDaPessoa(self.paths.musica, True), GostoDoPet(self.paths.pet(pet["id"]).musica, pet["musica"], True),
+                pet["nome"]))
+
     def _update_history_label(self):
         """Mostra quantos minutos de rotina estão gravados."""
         minutes = timeline.count_rows(self.paths.timeline)
         self.history_label.setText(f"Histórico: {minutes} minutos ({minutes / 60:.1f} h) gravados.")
 
     def _wipe_history(self):
-        """Apaga a rotina (timeline.csv) depois de pedir confirmação."""
+        """Apaga a rotina (timeline.csv e os horários aprendidos) depois de pedir confirmação."""
         answer = QMessageBox.question(
             self, "Apagar histórico",
-            f"Apagar todo o histórico da sua rotina ({self.paths.timeline})? Não dá para desfazer.",
+            f"Apagar todo o histórico da sua rotina ({self.paths.timeline}) e os horários que ele aprendeu? "
+            "Não dá para desfazer.",
         )
         if answer == QMessageBox.Yes:
             try:
@@ -248,7 +416,9 @@ class SettingsDialog(QDialog):
             except OSError as error:
                 QMessageBox.warning(self, "Apagar histórico", f"Não deu para apagar: {error}")
             self.history_wiped.emit()             # o app descarta também o minuto que ainda está em RAM
+            apagar_arquivo(self.paths.rotina)
             self._update_history_label()
+            self._mostrar_horarios()
 
     def _wipe_everything(self):
         """Apaga todos os dados do app depois de pedir confirmação; o app fecha em seguida."""
@@ -274,6 +444,7 @@ class SettingsDialog(QDialog):
     def _trocar_pet(self, _indice):
         """Só grava a escolha: o pet que está na tela continua até reabrir (a memória dele é outra)."""
         self._set("pet", self.pet_combo.currentData())
+        self._mostrar_personalidade()
         self._atualizar_resumo()
 
     def _set(self, key, value):
@@ -281,13 +452,24 @@ class SettingsDialog(QDialog):
         self.perms[key] = value
         self._sync_enabled()
         self.changed.emit({key: value})          # só o campo mudado: o resto é do app
+        if key == "horarios":
+            self._mostrar_horarios()
+        if key == "gosto_musical":
+            self._mostrar_musica()
 
     def _sync_enabled(self):
         """Liga ou desliga os itens que dependem de 'Travessuras' (memes, fotos, bilhetes)."""
         master = self.perms["travessuras"]
         for key in ("memes", "fotos", "bilhetes"):
             self.boxes[key].setEnabled(master)
+        self.boxes["falas_ia"].setEnabled(master and self.perms["bilhetes"])
         self.boxes["mostrar_emocao"].setEnabled(self.perms["modo_teste"])
+        self.boxes["segurar_cursor"].setEnabled(self.perms["brincadeiras"] and plataforma.TEM_SEGURAR_CURSOR)
+        self.boxes["fone"].setEnabled(plataforma.TEM_SOM)
+        self.boxes["fone_navegador"].setEnabled(plataforma.TEM_SOM and self.perms["fone"])
+        self.boxes["gosto_musical"].setEnabled(plataforma.TEM_SOM and self.perms["fone"])
+        for key, desc in self.descricoes.items():
+            desc.setEnabled(self.boxes[key].isEnabled())        # a explicação apaga junto com a opção
 
     def set_active(self, on):
         """Atualiza a caixa 'ligado' sem disparar a gravação (usado pelo pânico)."""
@@ -299,6 +481,9 @@ class SettingsDialog(QDialog):
 class Tray(QObject):
     """Ícone da bandeja do sistema, com o menu de controle do pet."""
     open_settings = Signal()
+    open_lembretes = Signal()
+    open_anotacoes = Signal()
+    open_conversa = Signal()
     open_monitor = Signal()
     open_panel = Signal()
     toggle_floating = Signal()
@@ -308,18 +493,21 @@ class Tray(QObject):
     panic = Signal()
     quit = Signal()
 
-    def __init__(self, nome):
-        """Cria o ícone e o menu; cada item emite um sinal que o app ouve."""
+    def __init__(self, nome, aparencia=PADRAO):
+        """Cria o ícone, com a cara do pet, e o menu; cada item emite um sinal que o app ouve."""
         super().__init__()
         self.titulo = f"{config.APP_NOME} · {nome}"
-        self.icon = QSystemTrayIcon(face_icon())
+        self.icon = QSystemTrayIcon(face_icon(aparencia=aparencia))
         self.icon.setToolTip(self.titulo)
         menu = QMenu()
         self.actions = {}
         for key, text, signal in [
             ("settings", "Configurações...", self.open_settings),
+            ("lembretes", "Lembretes e foco...", self.open_lembretes),
+            ("anotacoes", "Anotações...", self.open_anotacoes),
+            ("conversa", "Falar com ele...", self.open_conversa),
             ("monitor", "Monitor neural", self.open_monitor),
-            ("panel", "Painel de protesto", self.open_panel),
+            ("panel", "Painel de sentimentos", self.open_panel),
             ("floating", "Esconder painéis de teste", self.toggle_floating),
             ("pause", "Pausar", self.toggle_pause),
             ("hide", "Esconder", self.toggle_hidden),

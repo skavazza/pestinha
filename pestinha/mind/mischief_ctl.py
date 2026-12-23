@@ -46,14 +46,14 @@ class MischiefController:
         return now < self.penalty_until
 
     def maybe_act(self, now, dt, bounds, cursor, body, *, motores, activity, emotion, perms, prof,
-                  fullscreen, asleep, protest_stage, working=False):
+                  fullscreen, asleep, protest_stage, working=False, ganho=1.0):
         """
         Tenta uma travessura neste quadro. A frequência é o disparo do neurônio TRAVESSURA:
-        quanto mais ele dispara, mais travessuras por segundo. Devolve a ação escolhida, ou None.
+        quanto mais ele dispara, mais travessuras por segundo. `ganho`: o costume da situação. Devolve a ação escolhida, ou None.
         """
         if self.pedido_forcado and now > self.forcado_ate:
             self.pedido_forcado = False                # o pedido do menu venceu sem dar certo
-        if not self.pedido_forcado and random.random() >= motores.get("TRAVESSURA", 0.0) * GANHO_TRAVESSURA * dt:
+        if not self.pedido_forcado and random.random() >= motores.get("TRAVESSURA", 0.0) * GANHO_TRAVESSURA * ganho * dt:
             return None
         if body.held or not body.grounded or self.behavior.mission:
             return None

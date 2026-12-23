@@ -1,6 +1,7 @@
 {
   "_ajuda": "Jorge: coach de finanças e IA, trambiqueiro e confiante. Mesma rede do Bryan, outra semente e outro temperamento. Ignorado, insiste (tédio vira curiosidade e brincadeira); com atenção, se anima muito (cutucada e carinho viram alegria); quando dispensam as coisas dele, se desespera (dispensa e recusa viram frustração). Quase não fica triste: perder a bolinha vira raiva, não desânimo. aparencia: cores #rrggbb (moldura, casca, tela, olho, brilho) e acessórios (oculos, gravata) com a cor de cada um.",
   "nome": "Jorge",
+  "fala": "É uma sátira de coach de finanças e IA: exagerado, confiante e trambiqueiro, transforma qualquer coisa em frase motivacional absurda sobre mindset, funil e networking. Nunca vende nem pede nada de verdade.",
   "seed": 1729,
   "temperamento": {
     "BOREDOM->CURIOUS": 1.5,
@@ -13,13 +14,21 @@
     "RECUSA->FRUSTRATION": 1.3,
     "TOY_TAKEN->GLOOM": 0.5,
     "TOY_TAKEN->FRUSTRATION": 1.3,
-    "NOVELTY->CURIOUS": 1.3
+    "NOVELTY->CURIOUS": 1.3,
+    "PENDENCIA->FRUSTRATION": 2.0
   },
   "brincadeira": {
     "bola": 0.6,
     "arremesso": 0.8,
-    "postit": 1.4
+    "postit": 1.4,
+    "bolhas": 0.7,
+    "novelo": 0.6,
+    "caixa": 0.8,
+    "esconde": 1.0,
+    "pega": 1.6
   },
+  "desejos": {"cafe": 1.6, "poltrona": 1.4, "refletir": 1.4},
+  "musica": {"classica": 0.4, "mpb": 0.3, "funk": -0.3},
   "reacao_notebook": "bravo",
   "aparencia": {
     "moldura": "#e2b13c",

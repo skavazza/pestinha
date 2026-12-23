@@ -15,6 +15,8 @@ from PySide6.QtGui import QColor, QFont, QPainterPath, QPen, QPolygonF
 
 from ..ajustes import ZZZ_PERIODO as ZZZ_PERIOD, ZZZ_QUANTIDADE as ZZZ_COUNT
 
+from .desenho_desejos import TEMAS
+
 BODY_W, BODY_H = 120, 90
 FRAME = QColor("#63e56f")
 SHELL = QColor("#101512")
@@ -23,6 +25,7 @@ EYE = QColor("#3ee877")
 SHINE = QColor("#c8ffd8")
 
 ACESSORIOS = ("oculos", "gravata")
+CORPOS = ("telinha", "polvo")          # o polvo é desenhado em desenho_polvo.py
 COR_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 COR_PADRAO_ACESSORIO = {"oculos": "#e8e8e8", "gravata": "#b3261e"}
 
@@ -36,6 +39,12 @@ class Aparencia:
     olho: QColor = field(default_factory=lambda: QColor(EYE))
     brilho: QColor = field(default_factory=lambda: QColor(SHINE))
     acessorios: tuple = ()             # ((nome, QColor), ...) na ordem em que são desenhados
+    corpo: str = "telinha"             # um de CORPOS
+
+    @property
+    def aviso(self):
+        """Cor do que aparece fora do corpo (Zzz, "!" e rótulo): o olho do polvo é escuro e sumiria."""
+        return self.casca if self.corpo == "polvo" else self.olho
 
 
 CAMPOS_DE_COR = ("moldura", "casca", "tela", "olho", "brilho")
@@ -43,8 +52,8 @@ CAMPOS_DE_COR = ("moldura", "casca", "tela", "olho", "brilho")
 
 def aparencia_de(dados):
     """
-    Monta a Aparencia a partir do "aparencia" do pet.json. Cor fora do formato #rrggbb e
-    acessório desconhecido são ignorados (ficam com o padrão), como os outros campos do pet.
+    Monta a Aparencia a partir do "aparencia" do pet.json. Cor fora do formato #rrggbb,
+    acessório e corpo desconhecidos são ignorados (ficam com o padrão), como os outros campos do pet.
     """
     if not isinstance(dados, dict):
         return Aparencia()
@@ -58,7 +67,8 @@ def aparencia_de(dados):
                 cor = pedidos[nome]
                 cor = cor if isinstance(cor, str) and COR_HEX.match(cor) else COR_PADRAO_ACESSORIO[nome]
                 acessorios.append((nome, QColor(cor)))
-    return Aparencia(**cores, acessorios=tuple(acessorios))
+    corpo = dados.get("corpo")
+    return Aparencia(**cores, acessorios=tuple(acessorios), corpo=corpo if corpo in CORPOS else "telinha")
 
 
 PADRAO = Aparencia()
@@ -78,10 +88,19 @@ def draw_face(p, shape, gaze=(0.0, 0.0), blink=1.0, emotion="observando", carinh
     p.setPen(Qt.NoPen)
     p.setBrush(a.tela)
     p.drawRoundedRect(QRectF(-BODY_W / 2 + 11, -BODY_H / 2 + 11, BODY_W - 22, BODY_H - 22), 12, 12)
+    desenhar_acessorio_do_corpo(p, a)
+    desenhar_feicoes(p, shape, gaze, blink, emotion, carinho, a)
+
+
+def desenhar_acessorio_do_corpo(p, a):
+    """A gravata: atrás dos olhos, na frente do corpo."""
     for nome, cor in a.acessorios:
         if nome == "gravata":                          # por cima da tela, sempre dentro do contorno do corpo
             _gravata(p, cor)
 
+
+def desenhar_feicoes(p, shape, gaze, blink, emotion, carinho, a):
+    """Olhos (ou os olhinhos fechados do carinho) e óculos: iguais em qualquer corpo."""
     if carinho:
         # carinho: olhinhos fechados de felicidade, em arco para cima (^ ^)
         p.setPen(QPen(a.olho, 5, Qt.SolidLine, Qt.RoundCap))
@@ -201,3 +220,67 @@ def draw_zzz(p, cx, cy, now, cor=EYE):
         p.setFont(QFont("Consolas", int(size), QFont.Bold))
         p.drawText(QRectF(-20, -20, 40, 40), Qt.AlignCenter, "Z")
         p.restore()
+
+
+def desenhar_sonho(p, x, y, tipo, now):
+    """Nuvem de pensamento com o tema: coração, bolinha, papel com um X, a placa do castigo ou um desejo."""
+    p.save()
+    p.translate(x, y + 1.5 * math.sin(now * 1.3))
+    p.setPen(QPen(QColor("#2a2740"), 1.2))
+    p.setBrush(QColor("#ffffff"))
+    p.drawEllipse(QPointF(9, 3), 2.4, 2.4)
+    p.drawEllipse(QPointF(5, -3), 3.6, 3.6)
+    nuvem = QPainterPath()
+    for cx, cy, r in ((-12, -20, 10), (0, -26, 12), (12, -20, 10), (0, -16, 10)):
+        bola = QPainterPath()
+        bola.addEllipse(QPointF(cx, cy), r, r)
+        nuvem = nuvem.united(bola)
+    p.drawPath(nuvem)
+    p.translate(0, -20)
+    if tipo in TEMAS:
+        TEMAS[tipo](p)
+    elif tipo == "carinho":
+        coracao = QPainterPath(QPointF(0, 7))
+        coracao.cubicTo(-13, -2, -6, -10, 0, -4)
+        coracao.cubicTo(6, -10, 13, -2, 0, 7)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#e8476a"))
+        p.drawPath(coracao)
+    elif tipo in ("brincadeira", "bola"):
+        p.setPen(QPen(QColor("#6f8f1e"), 1.2))
+        p.setBrush(QColor("#c9e265"))
+        p.drawEllipse(QPointF(0, 0), 7, 7)
+        p.setPen(QPen(QColor("#ffffff"), 1.4))
+        p.setBrush(Qt.NoBrush)
+        p.drawArc(QRectF(-14, -7, 11, 14), -60 * 16, 120 * 16)
+        p.drawArc(QRectF(3, -7, 11, 14), 120 * 16, 120 * 16)
+    elif tipo == "dispensa":
+        p.setBrush(QColor("#ffe58a"))
+        p.drawRect(QRectF(-6, -7, 12, 13))
+        p.setPen(QPen(QColor("#c0392b"), 2))
+        p.drawLine(QPointF(-3, -4), QPointF(3, 3))
+        p.drawLine(QPointF(3, -4), QPointF(-3, 3))
+    else:
+        p.setBrush(QColor("#c99a62"))
+        p.drawRect(QRectF(-1.2, 0, 2.4, 8))
+        p.drawRoundedRect(QRectF(-8, -7, 16, 8), 2, 2)
+    p.restore()
+
+
+def desenhar_balao(p, cx, base, texto):
+    """Balãozinho de fala com a ponta em (cx, base), logo acima da cabeça."""
+    p.save()
+    p.setFont(QFont("Segoe UI", 10, QFont.DemiBold))
+    largura = p.fontMetrics().horizontalAdvance(texto) + 20
+    caixa = QRectF(cx - largura / 2, base - 36, largura, 26)
+    forma = QPainterPath()
+    forma.addRoundedRect(caixa, 11, 11)
+    ponta = QPainterPath()
+    ponta.addPolygon(QPolygonF([QPointF(cx - 6, caixa.bottom() - 1), QPointF(cx + 6, caixa.bottom() - 1),
+                                QPointF(cx, base - 3)]))
+    p.setPen(QPen(QColor("#2a2740"), 1.2))
+    p.setBrush(QColor("#ffffff"))
+    p.drawPath(forma.united(ponta))
+    p.setPen(QColor("#2a2740"))
+    p.drawText(caixa, Qt.AlignCenter, texto)
+    p.restore()

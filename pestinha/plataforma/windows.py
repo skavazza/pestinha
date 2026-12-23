@@ -1,6 +1,7 @@
 """Windows: a API do sistema (user32, dwmapi) via ctypes e pywin32. Retângulos em pixels físicos."""
 
 import ctypes
+import os
 import sys
 import threading
 import winreg
@@ -15,6 +16,7 @@ import win32gui
 import win32process
 
 from ..log import log
+from . import midia_windows, som_windows
 
 SHELL_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
 
@@ -24,6 +26,10 @@ HOTKEY_ID = 0xB0DD
 
 CHAVE_INICIO = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALOR_INICIO = "Pestinha"
+
+programas_com_som = som_windows.programas_com_som
+midia_tocando = midia_windows.midia_tocando
+EXTENSOES = (".exe", ".lnk")                # programas e atalhos; nada de scripts
 
 
 class LASTINPUTINFO(ctypes.Structure):
@@ -133,6 +139,12 @@ def janelas_visiveis(excluir, escala=1.0):
     return found
 
 
+def botao_apertado():
+    """Há um botão do mouse apertado agora, em qualquer programa?"""
+    return any(ctypes.windll.user32.GetAsyncKeyState(botao) & 0x8000
+               for botao in (win32con.VK_LBUTTON, win32con.VK_RBUTTON, win32con.VK_MBUTTON))
+
+
 def retangulo_ativo(escala=1.0):
     """Retângulo da janela ativa (pixels físicos), para ele olhar para ela."""
     hwnd = win32gui.GetForegroundWindow()
@@ -216,3 +228,8 @@ def iniciar_atalho(callback):
     threading.Thread(target=laco, daemon=True).start()
     pronto.wait(2.0)
     return resultado["ok"]
+
+
+def abrir_programa(caminho):
+    """Abre como um duplo clique no Explorer, na pasta do próprio programa."""
+    os.startfile(caminho, cwd=str(Path(caminho).parent))

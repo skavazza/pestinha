@@ -124,7 +124,7 @@ def test_no_cocoa_sem_pyobjc_o_pet_continua_funcionando(macos, monkeypatch, nati
 def test_configuracoes_pedem_o_foco_ao_abrir(monkeypatch):
     dialogo = Mock()
     monkeypatch.setattr("pestinha.controle.sessao.SettingsDialog", lambda *_a, **_k: dialogo)
-    app = SimpleNamespace(settings=None, perms={}, paths=None, timeline=Mock(),
+    app = SimpleNamespace(settings=None, perms={}, paths=None, timeline=Mock(), rotina=Mock(),
                           apply_perms=Mock(), wipe_all_data=Mock())
     SessaoMixin.open_settings(app)
     dialogo.show.assert_called_once()

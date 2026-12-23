@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O cérebro do pet funcionando</title>
+<style>
+  :root { color-scheme:dark; --fundo:#2b3038; --painel:#262b32; --linha:#3d444e; --texto:#d6dae0; --fraco:#a0a8b3;
+          --sentido:#5aa9f0; --inter:#52c49a; --inibe:#e0655f; --motor:#e8b64f; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { background:var(--fundo); color:var(--texto); font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+         display:grid; grid-template-columns:272px 1fr; }
+  aside { background:var(--painel); border-right:1px solid var(--linha); padding:14px 16px; overflow-y:auto; height:100vh; }
+  h1 { font-size:17px; font-weight:600; margin:0 0 12px; }
+  h2 { font-size:13px; font-weight:600; color:var(--fraco); margin:13px 0 4px; }
+  button { font:inherit; color:var(--texto); background:none; border:0; border-radius:5px; padding:3px 9px; cursor:pointer; text-align:left; }
+  button:hover { background:#343a43; }
+  button:focus-visible { outline:2px solid var(--sentido); outline-offset:1px; }
+  button[aria-pressed=true] { background:#3f4752; color:#fff; }
+  .fila { display:flex; gap:4px; flex-wrap:wrap; }
+  #cenas { display:grid; grid-template-columns:1fr 1fr; gap:2px; margin:0 -5px; }
+  .m { display:grid; grid-template-columns:124px 1fr; align-items:center; gap:8px; font-size:12.5px; height:18px; color:var(--fraco); }
+  .m.on { color:#fff; }
+  .m i { display:block; height:5px; border-radius:3px; background:var(--motor); width:100%; transform-origin:left; transform:scaleX(0); }
+  main { position:relative; height:100vh; min-width:0; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #legenda { position:absolute; left:18px; bottom:14px; right:18px; display:flex; flex-wrap:wrap; gap:4px 16px; font-size:12.5px; color:var(--fraco); pointer-events:none; }
+  #legenda b { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  canvas { cursor:grab; touch-action:none; } canvas.girando { cursor:grabbing; }
+  #camera { position:absolute; right:16px; top:14px; display:flex; gap:4px; align-items:center; color:var(--fraco); font-size:12.5px; }
+  #camera span { margin-right:8px; }
+  #camera button { background:#343a43; min-width:32px; height:32px; text-align:center; }
+  #camera button[aria-pressed=true] { background:#4a5361; }
+  #dica { position:absolute; pointer-events:none; background:#1d2127; border:1px solid var(--linha); border-radius:6px; padding:5px 9px; font-size:12.5px; display:none; white-space:nowrap; }
+  #areas button { display:grid; grid-template-columns:1fr auto; width:calc(100% + 10px); margin:0 -5px; line-height:1.3; }
+  #areas small { color:var(--fraco); font-size:11.5px; } #areas small:last-child { grid-column:1; }
+  #cartao { position:absolute; left:18px; bottom:44px; max-width:min(400px,calc(100% - 36px)); background:#1d2127; border:1px solid var(--linha);
+            border-radius:8px; padding:11px 38px 11px 14px; font-size:12.5px; color:var(--fraco); }
+  #cartao[hidden] { display:none; }
+  #cartao b { display:block; color:#fff; font-size:15px; font-weight:600; }
+  #cartao button { position:absolute; right:6px; top:6px; width:28px; height:28px; padding:0; text-align:center; }
+  .nota { font-size:12px; color:var(--fraco); margin:10px 0 0; }
+  @media (max-width:760px) {
+    body { display:flex; flex-direction:column; } main { order:-1; flex:none; height:100vw; min-height:380px; }
+    aside { height:auto; border-right:0; border-top:1px solid var(--linha); }
+    #cenas button { padding:8px 9px; } #camera span { display:none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>O cérebro do <span id="nome"></span></h1>
+  <div class="fila" id="pets"></div>
+  <h2>O que está acontecendo</h2>
+  <div id="cenas"></div>
+  <h2>Áreas do cérebro</h2>
+  <div id="areas"></div>
+  <h2>O que dá vontade de fazer</h2>
+  <div id="motores"></div>
+  <h2>Tempo</h2>
+  <div class="fila">
+    <button id="passeio">Passeio automático</button><button id="lento">Câmera lenta</button><button id="pausa">Pausar</button>
+  </div>
+  <p class="nota" id="nota"></p>
+</aside>
+<main>
+  <canvas id="tela" role="img" aria-label="Grafo animado dos neurônios do pet: cada ponto acende quando o neurônio dispara"></canvas>
+  <div id="legenda">
+    <span><b style="background:var(--sentido)"></b>sentidos</span><span><b style="background:var(--inter)"></b>emoções e estados</span>
+    <span><b style="background:var(--inibe)"></b>inibição (freia os outros)</span><span><b style="background:var(--motor)"></b>vontades e ações</span>
+  </div>
+  <div id="camera">
+    <span>arraste para girar, role para dar zoom, clique num neurônio</span>
+    <button id="girar">Girar sozinho</button><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="volta">Voltar</button>
+  </div>
+  <div id="cartao" hidden aria-live="polite"><button id="fechar" aria-label="Fechar">×</button><b id="quem"></b><div id="onde"></div><div id="ritmo"></div><div id="recebe"></div><div id="manda"></div></div>
+  <div id="dica"></div>
+</main>
+<script>
+"use strict";
+const D = /*DADOS*/null;
+const CENAS = [
+  ["Nada", {}], ["Você trabalha", {WORK:1, TYPING:.5}], ["Você navega", {WEB:1, NOVELTY:.4}], ["Música", {SOUND:1}],
+  ["Você joga", {PLAY:1}], ["Carinho", {CARESS:1}], ["Cutucada", {POKE:1}], ["Insistência", {POKE:.6, INCOMODO:1}],
+  ["Susto", {MOTION:1}], ["Tédio", {BOREDOM:1}], ["Sozinho", {LONELY:1, SILENCE:.5}], ["Cansaço", {FATIGUE:.9, SILENCE:1}],
+  ["Pedir trabalho", {PEDIDO:1}], ["Castigo", {PRESO:1, LEMBRA_FUGA:.5}],
+];
+const ler = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+
+/* A mesma conta de pestinha/core/nervous_system.py (LIFBrain._substep), passo de 1 ms. */
+class Rede {
+  constructor(pet) {
+    const {N, Ns} = D, Nl = N - Ns;
+    const pre = ler(pet.pre, Uint16Array);
+    this.pos = ler(pet.pos, Uint16Array); this.peso = ler(pet.peso, Float32Array); this.decay = ler(pet.decay, Float32Array);
+    this.ini = new Uint32Array(N + 1);
+    for (const p of pre) this.ini[p + 1]++;
+    for (let i = 0; i < N; i++) this.ini[i + 1] += this.ini[i];
+    this.v = new Float64Array(Nl); this.a = new Float64Array(Nl); this.ref = new Uint8Array(Nl);
+    this.spk = new Uint8Array(N); this.p = new Float64Array(Ns).fill(1); this.prob = new Float64Array(Ns);
+    this.drive = new Float64Array(Nl); this.brilho = new Float32Array(N);
+    this.conta = new Float64Array(D.pools.length); this.taxa = new Float64Array(D.pools.length);
+    this.dono = new Uint8Array(N);
+    D.pools.forEach((q, k) => this.dono.fill(k, q.ini, q.ini + q.n));
+  }
+  estimular(cena) {
+    for (let i = 0; i < D.Ns; i++) this.prob[i] = D.taxa[i] * (cena[D.pools[this.dono[i]].id] || 0) * .001;
+  }
+  passo(aoDisparar) {
+    const {N, Ns} = D, {drive, v, a, ref, spk, p} = this;
+    drive.fill(0);
+    for (let i = 0; i < N; i++) if (spk[i]) {
+      const g = i < Ns ? p[i] : 1;
+      for (let s = this.ini[i]; s < this.ini[i + 1]; s++) if (this.pos[s] >= Ns) drive[this.pos[s] - Ns] += this.peso[s] * g;
+    }
+    for (let k = 0; k < N - Ns; k++) {
+      v[k] = v[k] * this.decay[k] + drive[k] + D.ruido * normal();
+      if (ref[k]) { v[k] = 0; ref[k]--; }
+      if (v[k] < -.5) v[k] = -.5;
+      const f = v[k] >= 1 + a[k];
+      a[k] *= D.adaptDecay[k];
+      if (f) { v[k] = 0; ref[k] = D.tRef; a[k] += D.adaptB[k]; }
+      spk[Ns + k] = f;
+    }
+    for (let i = 0; i < Ns; i++) {
+      const f = Math.random() < this.prob[i];
+      if (f) p[i] *= 1 - D.d[i];
+      p[i] += (1 - p[i]) * D.rec[i];
+      spk[i] = f;
+    }
+    for (let i = 0; i < N; i++) if (spk[i]) { this.conta[this.dono[i]]++; aoDisparar && aoDisparar(i); }
+  }
+  medir(ms) {
+    const k = 1 - Math.exp(-ms / 1000 / D.leitura);
+    D.pools.forEach((q, i) => { this.taxa[i] += k * (this.conta[i] / (ms / 1000 * q.n) - this.taxa[i]); this.conta[i] = 0; });
+  }
+}
+const NORMAIS = Float32Array.from({length: 65536}, () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()));
+let ultimo = 0;
+const normal = () => (ultimo = (ultimo + 1 + (Math.random() * 4 | 0)) & 65535, NORMAIS[ultimo]);
+
+if (typeof document !== "undefined") iniciar();
+
+function iniciar() {
+  const $ = id => document.getElementById(id), tela = $("tela"), c = tela.getContext("2d");
+  const COR = [[90,169,240],[82,196,154],[224,101,95],[232,182,79]], CINZA = [112,121,133];
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PLANOS = 4;
+  let rede, linhas, saidas, raio, L = 0, A = 0, pulsos = [], cena = 1, petAtual = 0;
+  const X = new Float32Array(D.N), Y = new Float32Array(D.N), T = new Float32Array(D.N), P = new Float32Array(D.N);
+  const ordem = Array.from({length: D.N}, (_, i) => i), casca = D.casca.map(() => [0, 0, 0]);
+  let giro = D.giro, inclina = D.inclina, zoom = 1, desvioX = 0, desvioY = 0, girando = !calmo;
+  let passeio = !calmo, lento = false, pausado = false, trocaEm = 9, foco = -1, escolhido = -1, antes = 0, resto = 0;
+  const areas = new Set(), regiao = i => D.pools[rede.dono[i]].regiao;
+  const aceso = new Uint8Array(D.N).fill(1);
+  const rotulo = new Float32Array(D.pools.length);
+
+  function trocarPet(k) {
+    petAtual = k; rede = new Rede(D.pets[k]); linhas = ler(D.pets[k].linhas, Uint16Array); pulsos = [];
+    saidas = Array.from({length: D.N}, () => []);
+    const grau = new Float32Array(D.N);
+    for (let e = 0; e < linhas.length; e += 2) { saidas[linhas[e]].push(linhas[e + 1]); grau[linhas[e]]++; grau[linhas[e + 1]] += .3; }
+    raio = Array.from(grau, g => 2.1 + Math.sqrt(g) * .72);
+    $("nome").textContent = D.pets[k].nome;
+    $("nota").textContent = `São ${D.N} neurônios e ${rede.peso.length.toLocaleString("pt-BR")} ligações. A conta usa todas; o desenho mostra as ${(linhas.length / 2).toLocaleString("pt-BR")} principais. É a rede de um pet recém-criado, sem o que o seu já aprendeu.`;
+    trocarCena(cena); medirTela(); escolher(-1); marcar();
+  }
+  function trocarCena(k) { cena = k; rede.estimular(CENAS[k][1]); marcar(); }
+  function marcar() {
+    [...$("pets").children].forEach((b, i) => b.setAttribute("aria-pressed", i === petAtual));
+    [...$("cenas").children].forEach((b, i) => b.setAttribute("aria-pressed", i === cena));
+    $("passeio").setAttribute("aria-pressed", passeio); $("lento").setAttribute("aria-pressed", lento);
+    $("pausa").setAttribute("aria-pressed", pausado); $("girar").setAttribute("aria-pressed", girando);
+    [...$("areas").children].forEach((b, i) => b.setAttribute("aria-pressed", areas.has(i)));
+  }
+  /* Em destaque: o neurônio escolhido e os vizinhos dele, ou as áreas marcadas; sem nada marcado, o cérebro inteiro. */
+  function iluminar() {
+    for (let i = 0; i < D.N; i++) aceso[i] = escolhido >= 0 ? i === escolhido : !areas.size || areas.has(regiao(i));
+    if (escolhido >= 0) for (let e = 0; e < linhas.length; e += 2) if (linhas[e] === escolhido || linhas[e + 1] === escolhido) aceso[linhas[e]] = aceso[linhas[e + 1]] = 1;
+  }
+  const emDestaque = (i, j) => escolhido >= 0 ? i === escolhido || j === escolhido : aceso[i] || aceso[j];
+  function escolher(i) {
+    escolhido = i; foco = -1; iluminar(); $("cartao").hidden = i < 0; $("dica").style.display = "none";
+    if (i < 0) return;
+    const q = D.pools[rede.dono[i]], r = D.regioes[q.regiao], entra = new Float64Array(D.pools.length), sai = new Float64Array(D.pools.length);
+    for (let a = 0; a < D.N; a++) for (let s = rede.ini[a]; s < rede.ini[a + 1]; s++) {
+      if (a === i) sai[rede.dono[rede.pos[s]]] += rede.peso[s];
+      if (rede.pos[s] === i && i >= D.Ns) entra[rede.dono[a]] += rede.peso[s];
+    }
+    const lista = (v, vazio) => [...v.keys()].filter(k => v[k]).sort((a, b) => Math.abs(v[b]) - Math.abs(v[a])).slice(0, 3)
+      .map(k => D.pools[k].nome + (v[k] < 0 ? " (freia)" : "")).join(", ") || vazio;
+    $("quem").textContent = `${q.nome[0].toUpperCase() + q.nome.slice(1)} · neurônio ${i - q.ini + 1} de ${q.n}`;
+    $("onde").textContent = `${r.nome}: ${r.sobre} · ${["sentido", "excitatório", "inibitório", "motor"][D.kind[i]]}`;
+    $("recebe").textContent = "Recebe de: " + lista(entra, "o mundo, pelos sentidos");
+    $("manda").textContent = "Manda para: " + lista(sai, "o corpo dele");
+  }
+  $("fechar").onclick = () => escolher(-1);
+  addEventListener("keydown", ev => { if (ev.key === "Escape") escolher(-1); });
+  const botao = (pai, texto, f) => { const b = document.createElement("button"); b.textContent = texto; b.onclick = f; $(pai).append(b); };
+  D.pets.forEach((p, k) => botao("pets", p.nome, () => trocarPet(k)));
+  D.regioes.forEach((r, k) => {
+    botao("areas", r.nome, () => { areas.has(k) ? areas.delete(k) : areas.add(k); if (areas.size === D.regioes.length) areas.clear(); escolher(-1); marcar(); });
+    const n = D.pools.reduce((t, q) => t + (q.regiao === k ? q.n : 0), 0);
+    for (const t of [n, r.sobre]) { const s = document.createElement("small"); s.textContent = t; $("areas").lastChild.append(s); }
+  });
+  CENAS.forEach(([t], k) => botao("cenas", t, () => { passeio = false; trocarCena(k); }));
+  $("passeio").onclick = () => { passeio = !passeio; trocaEm = 9; marcar(); };
+  $("lento").onclick = () => { lento = !lento; marcar(); };
+  $("pausa").onclick = () => { pausado = !pausado; marcar(); };
+  /* Câmera: a mesma projeção de pestinha/core/grafo.py. */
+  const centroY = () => A / 2 - 8;
+  function aproximar(fator, x = L / 2, y = centroY()) {
+    const antes = zoom; zoom = Math.max(.6, Math.min(8, zoom * fator));
+    const dx = x - L / 2, dy = y - centroY(), k = zoom / antes, lx = L / 2 * zoom, ly = A / 2 * zoom;
+    desvioX = Math.max(-lx, Math.min(lx, dx - (dx - desvioX) * k)); desvioY = Math.max(-ly, Math.min(ly, dy - (dy - desvioY) * k));
+  }
+  function vistaInicial() { giro = D.giro; inclina = D.inclina; zoom = 1; desvioX = desvioY = 0; }
+  $("girar").onclick = () => { girando = !girando; marcar(); };
+  $("mais").onclick = () => aproximar(1.3); $("menos").onclick = () => aproximar(1 / 1.3); $("volta").onclick = () => { vistaInicial(); escolher(-1); };
+  function projetar() {
+    const cg = Math.cos(giro), sg = Math.sin(giro), ci = Math.cos(inclina), si = Math.sin(inclina);
+    const esc = Math.min(L / 2, (A - 70) / 2 * 1.15) * .93 * zoom, cx = L / 2 + desvioX, cy = centroY() + desvioY;
+    const um = ([x, y, z]) => {
+      const f = z * cg - x * sg, prof = y * si + f * ci, a = D.camera / (D.camera + prof);
+      return [cx + (x * cg + z * sg) * a * esc, cy - (y * ci - f * si) * a * esc, prof, a];
+    };
+    for (let i = 0; i < D.N; i++) {
+      const [x, y, prof, a] = um(D.pos[i]);
+      X[i] = x; Y[i] = y; T[i] = raio[i] * a * a * Math.sqrt(zoom); P[i] = Math.max(0, Math.min(1, (1 - prof) / 2));
+    }
+    D.casca.forEach((q, i) => casca[i] = um(q));
+    ordem.sort((a, b) => P[a] - P[b]);
+  }
+  const motores = D.pools.map((q, k) => ({q, k})).filter(o => D.kind[o.q.ini] === 3).map(({q, k}) => {
+    const d = document.createElement("div"); d.className = "m"; d.append(q.nome, document.createElement("i")); $("motores").append(d);
+    return {k, d, barra: d.lastChild};
+  });
+
+  function medirTela() {
+    const r = tela.getBoundingClientRect(), z = Math.min(devicePixelRatio || 1, 2);
+    L = r.width; A = r.height; tela.width = L * z; tela.height = A * z; c.setTransform(z, 0, 0, z, 0, 0);
+  }
+  function disparou(i) {
+    if (rede.brilho[i] < .35 && pulsos.length < 700) for (const j of saidas[i]) if (Math.random() < .5) pulsos.push([i, j, 0]);
+    rede.brilho[i] = 1;
+  }
+  function quadro(agora) {
+    requestAnimationFrame(quadro);
+    const dt = Math.min(.05, (agora - antes) / 1000 || 0); antes = agora;
+    if (!pausado) {
+      resto += dt * 1000 * (lento ? .15 : 1);
+      const n = Math.floor(resto); resto -= n;
+      const cai = Math.exp(-dt / (lento ? .5 : .16));
+      for (let i = 0; i < D.N; i++) rede.brilho[i] *= cai;
+      for (let k = 0; k < n; k++) rede.passo(disparou);
+      if (n) rede.medir(n);
+      for (const p of pulsos) p[2] += dt / (lento ? 1.1 : .38);
+      pulsos = pulsos.filter(p => p[2] < 1);
+      if (passeio && (trocaEm -= dt * (lento ? .3 : 1)) < 0) { trocaEm = 9; trocarCena((cena + 1) % CENAS.length); }
+    }
+    if (girando && !pausado && !dedos.size && escolhido < 0) giro += dt * .16;
+    desenhar(dt);
+  }
+  function desenhar(dt) {
+    c.clearRect(0, 0, L, A); projetar();
+    const ponto = Math.sqrt(zoom) * 1.5;
+    for (const [x, y, prof] of casca) { c.fillStyle = prof < 0 ? "rgba(214,222,232,.38)" : "rgba(214,222,232,.15)"; c.fillRect(x, y, ponto, ponto); }
+    const fatias = Array.from({length: PLANOS + 1}, () => new Path2D())      /* a última: fora do destaque */;
+    for (let e = 0; e < linhas.length; e += 2) {
+      const i = linhas[e], j = linhas[e + 1], f = fatias[!emDestaque(i, j) ? PLANOS : Math.min(PLANOS - 1, (P[i] + P[j]) / 2 * PLANOS | 0)];
+      f.moveTo(X[i], Y[i]); f.lineTo(X[j], Y[j]);
+    }
+    c.lineWidth = .7;
+    const inteiro = !areas.size && escolhido < 0;
+    fatias.slice(0, PLANOS).forEach((f, k) => { c.strokeStyle = `rgba(190,200,212,${(inteiro ? .05 + .035 * k : .07 + .04 * k) * (foco >= 0 ? .4 : 1)})`; c.stroke(f); });
+    const olhado = escolhido >= 0 ? escolhido : foco;
+    if (olhado >= 0) {
+      c.lineWidth = 1.1; c.strokeStyle = "rgba(235,240,246,.65)"; c.beginPath();
+      for (let e = 0; e < linhas.length; e += 2) if (linhas[e] === olhado || linhas[e + 1] === olhado) { c.moveTo(X[linhas[e]], Y[linhas[e]]); c.lineTo(X[linhas[e + 1]], Y[linhas[e + 1]]); }
+      c.stroke();
+    }
+    if (!calmo) for (const [i, j, t] of pulsos) {
+      if (!emDestaque(i, j)) continue;
+      const cor = COR[D.kind[i]], u = Math.max(0, t - .22), px = X[i] + (X[j] - X[i]) * t, py = Y[i] + (Y[j] - Y[i]) * t;
+      c.strokeStyle = `rgba(${cor},${.75 * (1 - t * .6)})`; c.lineWidth = 1.3; c.beginPath();
+      c.moveTo(X[i] + (X[j] - X[i]) * u, Y[i] + (Y[j] - Y[i]) * u); c.lineTo(px, py); c.stroke();
+    }
+    for (const i of ordem) {
+      const b = rede.brilho[i], alvo = COR[D.kind[i]], m = .42 + .58 * b;
+      if (b > .06 && aceso[i]) { c.fillStyle = `rgba(${alvo},${.24 * b})`; c.beginPath(); c.arc(X[i], Y[i], T[i] * 2.3 + 3, 0, 7); c.fill(); }
+      c.fillStyle = `rgb(${alvo.map((x, k) => Math.round(CINZA[k] + (x - CINZA[k]) * m + b * 22))})`;
+      c.globalAlpha = aceso[i] ? Math.min(1, .4 + .6 * P[i] + b) : .12;
+      c.beginPath(); c.arc(X[i], Y[i], T[i] * (1 + .22 * b), 0, 7); c.fill(); c.globalAlpha = 1;
+    }
+    if (escolhido >= 0) { c.strokeStyle = "#f2f4f7"; c.lineWidth = 1.6; c.beginPath(); c.arc(X[escolhido], Y[escolhido], T[escolhido] + 5, 0, 7); c.stroke(); }
+    nomes(dt); painel();
+  }
+  /* O nome de uma população aparece enquanto ela está ativa; se dois nomes baterem, fica o da mais ativa. */
+  function nomes(dt) {
+    c.font = "600 13px 'Segoe UI',system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    const usados = [];
+    [...D.pools.keys()].sort((a, b) => rotulo[b] - rotulo[a] || rede.taxa[b] - rede.taxa[a]).forEach(k => {
+      const q = D.pools[k]; let x = 0, y = 1e9, my = 0;
+      let visto = false;
+      for (let i = q.ini; i < q.ini + q.n; i++) { visto ||= aceso[i]; x += X[i] / q.n; my += Y[i] / q.n; y = Math.min(y, Y[i]); }
+      if (!visto || x < 0 || x > L || my < 0 || my > A) return;
+      const w = c.measureText(q.nome).width / 2 + 5; x = Math.max(w, Math.min(L - w, x)); y = Math.max(12, y - 15);
+      const bate = usados.some(u => Math.abs(u[0] - x) < u[2] + w && Math.abs(u[1] - y) < 18);
+      const quer = !bate && rede.taxa[k] > 3 ? 1 : 0;
+      rotulo[k] += (quer - rotulo[k]) * Math.min(1, dt * 6);
+      if (rotulo[k] < .04 || bate) return;
+      usados.push([x, y, w]); c.globalAlpha = rotulo[k];
+      c.strokeStyle = "#2b3038"; c.lineWidth = 5; c.strokeText(q.nome, x, y); c.fillStyle = "#f2f4f7"; c.fillText(q.nome, x, y);
+    });
+    c.globalAlpha = 1;
+  }
+  function painel() {
+    if (escolhido >= 0) $("ritmo").textContent = `O grupo dispara a ${rede.taxa[rede.dono[escolhido]].toFixed(0)} Hz agora`;
+    for (const m of motores) { const hz = rede.taxa[m.k]; m.barra.style.transform = `scaleX(${Math.min(1, hz / 40)})`; m.d.classList.toggle("on", hz >= 6); }
+  }
+  const dedos = new Map();
+  let abertura = 0, andou = 0;
+  tela.onpointerdown = ev => { dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); tela.setPointerCapture(ev.pointerId); abertura = 0; andou = dedos.size > 1 ? 99 : 0; tela.classList.add("girando"); };
+  tela.onpointerup = tela.onpointercancel = ev => {
+    const clique = ev.type === "pointerup" && dedos.has(ev.pointerId) && andou < 5;
+    dedos.delete(ev.pointerId); abertura = 0; if (!dedos.size) tela.classList.remove("girando");
+    if (clique) { escolhido = -1; iluminar(); escolher(perto(ev)); }          // sem arrastar é um clique; no vazio, desfaz
+  };
+  function perto(ev) {
+    const r = tela.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let melhor = 196, qual = -1;
+    for (let i = 0; i < D.N; i++) { const d = (X[i] - x) ** 2 + (Y[i] - y) ** 2; if (aceso[i] && d < melhor) { melhor = d; qual = i; } }
+    return qual;
+  }
+  tela.addEventListener("wheel", ev => {
+    ev.preventDefault(); const r = tela.getBoundingClientRect();
+    aproximar(Math.exp(-Math.max(-120, Math.min(120, ev.deltaY)) * .0013), ev.clientX - r.left, ev.clientY - r.top);
+  }, {passive: false});
+  tela.ondblclick = () => { vistaInicial(); escolher(-1); };
+  tela.onpointermove = ev => {
+    const de = dedos.get(ev.pointerId);
+    if (de) {
+      andou += Math.abs(ev.clientX - de[0]) + Math.abs(ev.clientY - de[1]);
+      dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); foco = -1; $("dica").style.display = "none";
+      if (dedos.size === 1) {
+        giro -= (ev.clientX - de[0]) * .008; inclina = Math.max(-1.5, Math.min(1.5, inclina - (ev.clientY - de[1]) * .008));
+      } else {
+        const [a, b] = [...dedos.values()], r = tela.getBoundingClientRect(), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (abertura) aproximar(d / abertura, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+        abertura = d;
+      }
+      return;
+    }
+    foco = perto(ev);
+    const dica = $("dica"); dica.style.display = foco < 0 ? "none" : "block";
+    if (foco >= 0) {
+      dica.textContent = `${D.pools[rede.dono[foco]].nome} · ${D.regioes[regiao(foco)].nome}`;
+      dica.style.left = Math.max(4, Math.min(L - dica.offsetWidth - 4, X[foco] + 14)) + "px"; dica.style.top = Math.max(4, Y[foco] - 36) + "px";
+    }
+  };
+  tela.onpointerleave = () => { foco = -1; $("dica").style.display = "none"; };
+  addEventListener("resize", medirTela);
+  trocarPet(0); requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>

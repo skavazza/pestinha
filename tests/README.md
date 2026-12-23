@@ -20,6 +20,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 |---|---|
 | `macos_cocoa.py` | Roda em outro processo, com o Qt no Cocoa de verdade, para o test_macos_real.py. |
 | `test_30_bugs.py` | Regressão dos 30 bugs encontrados na rodada de fuzzing e revisão (docs/auditorias/BUGS_30_RODADA.md). |
+| `test_acoes_uteis.py` | Pequenas ações úteis: anotações, programas no menu e o aviso de bateria. |
 | `test_aparencia.py` | Etapa 5 do multipet: cores e acessórios por pet, numa camada por cima do rosto. |
 | `test_app.py` | Testes de integração do app, com Qt em modo offscreen e tudo numa pasta temporária. |
 | `test_arquitetura.py` | Regra de camadas do pacote `pestinha`: cada camada só importa das que estão abaixo dela. |
@@ -27,6 +28,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_auditoria_30.py` | Contratos dos 30 bugs da auditoria (docs/auditorias/AUDITORIA_30_BUGS.md). |
 | `test_bolinha.py` | Testes da bolinha e da tristeza (abandono). |
 | `test_brincadeira.py` | Bolinha: colisão com post-its e estilos de brincadeira por pet. |
+| `test_brincadeiras.py` | Bolhas, novelo, caixa, esconde-esconde e pega-pega: começam, acabam, não atrapalham, e ele aprende de qual você gosta. |
 | `test_cantinho_cenarios.py` | 100 cenários explícitos do cantinho. |
 | `test_cantinho_rede.py` | As 10 funções do cantinho que mexem na rede neural: entrada, aprendizado e efeito nos motores. |
 | `test_carinho.py` | Carinho: olhinhos fechados de felicidade enquanto ele recebe carinho, e voltam ao normal depois. |
@@ -35,19 +37,46 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_castigo_integracao.py` | Cantinho do castigo dentro do app: o castigo vence a mesa e as travessuras, e o pânico encerra a fuga. |
 | `test_castigo_real.py` | Cantinho no app inteiro, com relógio virtual: soltar no ar, pousar, ficar preso e reagir pela rede. |
 | `test_condicionamento.py` | Testes do condicionamento: aprender a reagir antes, extinguir, e persistir. |
+| `test_configuracoes.py` | Janela de configurações: os interruptores funcionam com mouse e teclado, e um caminho comprido não corta as opções. |
 | `test_conteudo.py` | Etapa 2 do multipet: conteúdo por pet (frases, cartazes, memes, imagens). |
+| `test_convite.py` | Convite para brincar: entediado, ele traz a bolinha, espera, e aceitar ou ignorar tem o efeito certo. |
+| `test_costumes.py` | Costumes: ele aprende em que situação vale a pena chamar, aprontar ou sentar, devagar e sem nunca desistir de vez. |
+| `test_desejos.py` | Desejos: nascem do que ele precisa, duram, se realizam sozinhos ou com você, e somem sem frustrar. |
+| `test_digitacao.py` | Balanço de digitação: só enquanto ele está sentado no notebook, pequeno e rítmico. |
 | `test_escolha_pet.py` | Etapa 3 do multipet: escolha do personagem nas configurações e o nome certo em cada texto. |
+| `test_expressao_continua.py` | Rosto contínuo: a forma dos olhos segue (valência, ativação) do cérebro, misturando as predefinidas. |
+| `test_falas_ia.py` | Falas com IA local: o filtro, o estoque por situação, o controlador e a conversa com o Ollama. |
 | `test_festa.py` | Fogos de artifício ligados à rede e brincadeira mais animada quando feliz. |
+| `test_fone.py` | Fone de ouvido: quando há música, quando não há, o que ele mostra e o que nunca faz sem permissão. |
+| `test_frases.py` | Frases: regras de negação, intensidade e pedidos, e a IA local que só devolve o sentimento. |
+| `test_giro_antecipacao.py` | Antecipação do giro: antes de pular girando, ele se inclina para o lado oposto e só então pula. |
+| `test_habilidades.py` | Habilidades do personagem: nadar, tinta, camuflagem e borda da tela. |
 | `test_homeostase.py` | Homeostase: trabalhar é estímulo, então o tédio não sobe enquanto ele programa. |
+| `test_humor.py` | Humor: dura horas, tem limite, muda de leve a rede e não apaga a personalidade nem o que ele aprendeu. |
+| `test_incomodo.py` | Incômodo: insistir (cutucar, segurar, arremessar, acordar) frustra; brincar não, e carinho acalma. |
 | `test_janela_na_frente.py` | No macOS o pet não some ao trocar de programa; as Configurações pedem o foco. |
 | `test_jorge.py` | Etapa 4 do multipet: o Jorge, segundo personagem, feito só de configuração e conteúdo. |
+| `test_kraken.py` | O Kraken, terceiro personagem: o primeiro com outro corpo (polvo) em vez da telinha. |
+| `test_lembretes.py` | Lembretes e foco: a agenda guarda o que a pessoa pediu, o pet entrega na hora e fechar o aviso não frustra. |
 | `test_macos_real.py` | Janelas, atalho e leituras do sistema num Mac real, sem imitar o AppKit. |
 | `test_melhorias_windows.py` | Melhorias para o Windows: tela cheia, vários monitores, pasta de dados, uma cópia só, início automático e fechamento seguro. |
+| `test_memes_web.py` | Memes da internet: o que a busca aceita, para onde ela pode ir, e nada gravado sem você clicar em Guardar. |
 | `test_mesa.py` | Notebook: sentar e levantar pelo disparo do neurônio SENTAR. |
 | `test_migracao.py` | Etapa 1 do multipet: memória por pet (memory/pets/<pet>/) e a migração da versão antiga. |
+| `test_monitor.py` | Monitor neural e painel de sentimentos: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado. |
+| `test_motivos.py` | O porquê de cada ação: o motivo vem das ligações da rede, e o monitor mostra a última ação com ele. |
+| `test_musica.py` | Gosto musical: o que conta como gostar, o estilo, a privacidade do navegador e o que o pet aprende. |
+| `test_notas.py` | Anotações que o pet pode ler: só as liberadas, comentário, cobrança, esquecimento e a oferta de lembrete. |
 | `test_nucleo.py` | Testes dos módulos puros: nada de Qt, nada de Windows. |
-| `test_paineis.py` | Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela. |
+| `test_paineis.py` | Painéis do menu (monitor neural e painel de sentimentos): abrir à mão deve manter o painel na tela. |
+| `test_palavras.py` | Palavras: a rede associa o que ouviu ao que aconteceu, sem guardar frases nem números. |
 | `test_pedido.py` | Pedir para trabalhar: o neurônio SENTAR decide. |
+| `test_pendencia.py` | Pendência: o peso das tarefas em aberto, o que ele faz na rede de cada pet, a cobrança e o alívio. |
+| `test_personalidade.py` | Personalidade ajustável: os controles mudam a rede na hora, só do pet escolhido, sem apagar o que ele aprendeu. |
 | `test_plataforma.py` | Plataforma: cada sistema expõe as mesmas funções, e as leituras de texto (wmctrl, xdotool, ioreg, janelas do Quartz) são testadas com saídas de exemplo, em qualquer sistema. |
 | `test_robustez.py` | Robustez: arquivo corrompido, assets faltando, log em arquivo. |
 | `test_robustez_v2.py` | Falhas do relatório técnico (docs/auditorias/ANALISE_TECNICA.md): cada caso tem um teste que reproduz o problema. |
+| `test_rodinha.py` | Rodinha do mouse: girar rápido deixa o pet tonto; girar devagar não. |
+| `test_rotina.py` | Rotina: só com permissão, guarda médias por hora, sem datas, e nunca vira cobrança. |
+| `test_sentimentos.py` | Painel de sentimentos: o que pesa agora, o que acalma, a última hora e o desenho em cada estado. |
+| `test_sonhos.py` | Sonhos: dormindo, ele revive o dia, fixa o que se repetiu e não mexe o corpo nem estraga o que já sabia. |

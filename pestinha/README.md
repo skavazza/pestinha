@@ -20,7 +20,7 @@ core  <  sense  <  body  <  world  <  mind  <  ui  <  controle  <  app.py
 | `body/` | O corpo do pet: a janela com o rosto, o estado que ele mostra, o comportamento (movimento) e a bolinha. |
 | `world/` | Objetos que aparecem na tela: post-its, memes, cartazes, notebook, fogos e a janela arrastável base. |
 | `mind/` | Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protesto, travessuras, festa, revolução, cantinho do castigo). |
-| `ui/` | Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neural e painel de protesto. |
+| `ui/` | Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neural e painel de sentimentos. |
 | `controle/` | Mixins de `PestinhaApp`: sessão (permissões, visibilidade, pausa, pânico, salvar, sair, apagar) e interação (cutucar, arrastar, menus, notebook). |
 | `app.py` | Composição: cria tudo, liga os relógios e roda os três ciclos (sentidos, pensamento e quadro). |
 

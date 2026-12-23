@@ -24,7 +24,7 @@ CANAIS_SENSORIAIS = {
     "THROW": "arremesso",
     "IMPACT": "batida",
     "ANTICIPATE": "antecipação",
-    "TOY_NEAR": "bolinha perto",
+    "TOY_NEAR": "brinquedo perto",
     "TOY_TAKEN": "bolinha levada",
     "BOREDOM": "tédio",
     "PEDIDO": "pedido de trabalho",
@@ -36,6 +36,9 @@ CANAIS_SENSORIAIS = {
     "VISITA": "visita no canto",
     "RECEIO": "receio de fugir",
     "RANCOR": "rancor",
+    "INCOMODO": "incômodo",
+    "PENDENCIA": "tarefas em aberto",
+    "ALIVIO": "tarefa terminada",
 }
 
 INTERNEURONIOS = {
@@ -67,6 +70,7 @@ MOTORES = {
     "TRAVESSURA": "aprontar",
     "PAPEL": "atirar papel",
     "ACEITAR": "aceitar o castigo",
+    "COBRAR": "cobrar tarefa",
 }
 
 GRUPOS = {"sensory": "sentido", "inter": "interneurônio", "motor": "motor"}

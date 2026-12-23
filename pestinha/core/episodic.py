@@ -97,6 +97,7 @@ class EpisodicMemory:
         self.last_choice = None     # (contexto, ação, motivo) para o terminal
         self.ultima_acao = None     # episódio da última travessura, para o castigo ensinar
         self._contador = 0
+        self.ao_resolver = lambda contexto, acao, valencia: None      # ligado pelo app: ensina os costumes
 
     # ---------------- escolha ----------------
 
@@ -168,6 +169,7 @@ class EpisodicMemory:
             return
         antigo = record["valencia"]
         record["resultado"], record["valencia"] = result, round(valence, 3)
+        self.ao_resolver(record["contexto"], record["acao"], valence)
         for stats in (self.table.setdefault(record["contexto"], {}).setdefault(record["acao"], [1, antigo]),
                       self.totals.setdefault(record["acao"], [1, antigo])):
             stats[1] += (valence - antigo) / max(stats[0], 1)    # substitui uma amostra da média
@@ -240,6 +242,7 @@ class EpisodicMemory:
         self.recent.append(record)
         self.recent = self.recent[-KEEP_EPISODES:]
         self._learn(record["contexto"], record["acao"], valence)
+        self.ao_resolver(record["contexto"], record["acao"], valence)
         try:
             append_line(self.episodes_path, json.dumps(record, ensure_ascii=False))
         except OSError as error:

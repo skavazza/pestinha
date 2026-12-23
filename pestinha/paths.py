@@ -95,6 +95,46 @@ class PetPaths:
         return self.base / "castigo.json"
 
     @property
+    def costumes(self):
+        """Em que situações costuma dar certo chamar, aprontar e sentar (não existia na versão antiga)."""
+        return self.base / "costumes.json"
+
+    @property
+    def brincadeiras(self):
+        """De qual brincadeira você gosta mais (não existia na versão antiga)."""
+        return self.base / "brincadeiras.json"
+
+    @property
+    def musica(self):
+        """De que estilos de música ele gosta (só com 'Aprender meu gosto musical' ligado)."""
+        return self.base / "musica.json"
+
+    @property
+    def humor(self):
+        """Humor que dura horas (não existia na versão antiga)."""
+        return self.base / "humor.json"
+
+    @property
+    def palavras(self):
+        """As palavras que ele ouviu de você e o que cada uma o faz sentir (não existia na versão antiga)."""
+        return self.base / "palavras.json"
+
+    @property
+    def desejos(self):
+        """O que ele quer agora, a fome e o que aprendeu a gostar de fazer (não existia na versão antiga)."""
+        return self.base / "desejos.json"
+
+    @property
+    def sonhos(self):
+        """Lembranças do dia, à espera do próximo sonho (não existia na versão antiga)."""
+        return self.base / "sonhos.json"
+
+    @property
+    def falas_ia(self):
+        """Falas escritas pela IA local, por situação (só com 'Falas com IA local' ligado)."""
+        return self.base / "falas_ia.txt"
+
+    @property
     def marcador(self):
         """Existe só depois que a migração deste pet foi validada e concluída."""
         return self.base / ".migrado"
@@ -114,6 +154,7 @@ class ConteudoPaths:
     """
     proprio: Path
     comum: Path
+    baixados: Path = None           # memes da internet que você guardou para este pet (na pasta de dados)
 
     def resolver(self, nome):
         """Caminho do item `nome`: primeiro no pet, depois no comum; se nenhum tiver, o do pet (inexistente)."""
@@ -197,6 +238,11 @@ class Paths:
         return self.comum / "programas.json"
 
     @property
+    def estilos(self):
+        """Artistas conhecidos de cada estilo de música (lista que você edita)."""
+        return self.comum / "estilos.json"
+
+    @property
     def pets(self):
         """`<pet>.json` (quem ele é) e a pasta `<pet>/` (as frases, cartazes e memes dele)."""
         return self.root / "pets"
@@ -211,7 +257,13 @@ class Paths:
         """Conteúdo de um pet (ConteudoPaths): pasta do pet, com fallback para assets/comum/."""
         if not pet_id_valido(pet_id):
             raise ValueError(f"id de pet inválido: {pet_id!r}")
-        return ConteudoPaths(self.pets / pet_id, self.comum)
+        return ConteudoPaths(self.pets / pet_id, self.comum, self.memes_baixados(pet_id))
+
+    def memes_baixados(self, pet_id):
+        """memory/memes/<pet>/: os memes da internet que você guardou, nas mesmas pastas de memes/ (feliz/, bravo/...)."""
+        if not pet_id_valido(pet_id):
+            raise ValueError(f"id de pet inválido: {pet_id!r}")
+        return self.memory / "memes" / pet_id
 
     # ----- estado do app e seu (global) -----
 
@@ -226,9 +278,34 @@ class Paths:
         return self.memory / "permissions.json"
 
     @property
+    def lembretes(self):
+        """Seus lembretes, a sessão de foco e o intervalo dos avisos de pausa (valem para todos os pets)."""
+        return self.memory / "lembretes.json"
+
+    @property
+    def anotacoes(self):
+        """Suas anotações rápidas."""
+        return self.memory / "anotacoes.json"
+
+    @property
+    def atalhos(self):
+        """Os programas que você escolheu para o menu do pet."""
+        return self.memory / "atalhos.json"
+
+    @property
     def timeline(self):
-        """Sua rotina, um minuto por linha (só com 'Aprender minha rotina' ligado)."""
+        """Sua rotina, um minuto por linha (só com 'Registrar minha rotina' ligado)."""
         return self.memory / "timeline.csv"
+
+    @property
+    def rotina(self):
+        """Em que horas você costuma estar por perto (só com 'Conhecer meus horários' ligado)."""
+        return self.memory / "rotina.json"
+
+    @property
+    def musica(self):
+        """De que artistas, músicas e estilos você gosta (só com 'Aprender meu gosto musical' ligado)."""
+        return self.memory / "musica.json"
 
     @property
     def panels(self):

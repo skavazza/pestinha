@@ -7,10 +7,13 @@ a leitura correspondente vira o valor padrão.
 """
 
 import os
+import subprocess
 
 import psutil
 
 from ._comum import atalho_pynput, rodar
+
+EXTENSOES = ()                              # um executável no Linux não tem extensão
 
 LARGURA_MINIMA, ALTURA_MINIMA = 120, 60
 
@@ -105,3 +108,10 @@ def sem_foco_nativo(janela_id):
 def iniciar_atalho(callback):
     """Registra Ctrl+Alt+Shift+B pelo pynput; devolve True se conseguiu."""
     return atalho_pynput(callback)
+
+
+def abrir_programa(caminho):
+    """Abre o executável, ou o .desktop pelo gio, solto deste processo."""
+    comando = ["gio", "launch", caminho] if caminho.endswith(".desktop") else [caminho]
+    subprocess.Popen(comando, start_new_session=True, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -170,7 +170,7 @@ class MesaController:
         """Ele levanta à força. A frustração vem pela rede (o app manda o sinal de dispensa)."""
         self.decisao.at_desk = False
         self.decisao.left_at = now
-        self.ancora = None
+        self.ancora = self.ancora_corpo = None       # senão, ao sentar de novo, ele saltaria para o lugar antigo
 
     # ---------------- janela ----------------
 
@@ -184,7 +184,7 @@ class MesaController:
         self.escondido = not self.escondido
         if self.escondido and self.sentado:          # sem notebook não dá para trabalhar: levanta na hora
             self.decisao.at_desk = False
-            self.ancora = None
+            self.ancora = self.ancora_corpo = None
             self.caderno.set_working(False)
         self._aplicar_visibilidade()
 

@@ -84,7 +84,15 @@ SENSORY_SPEC = {
     "VISITA":  (6,  60.0, 0.0,        1.0),   # você está perto dele enquanto ele está preso
     "RECEIO":  (6,  40.0, 0.0,        1.0),   # interno: fugas que deram errado (devolvido ao canto)
     "RANCOR":  (6,  40.0, 0.0,        1.0),   # interno: tempo de castigo acumulado, decai devagar
+    "INCOMODO": (6,  60.0, 0.0,        1.0),   # você insistiu: cutucadas, arremessos ou segurar demais, ou acordou ele
+    "PENDENCIA": (6, 60.0, 0.0,        1.0),   # interno: o peso das tarefas em aberto que você liberou (não habitua)
+    "ALIVIO":  (6,  80.0, 0.0,        1.0),   # você terminou uma tarefa que ele acompanhava
 }
+
+# Sentidos e motores criados depois que os personagens já existiam. Ficam no fim das listas e têm sorteio próprio:
+# no sorteio principal, mudariam todas as conexões, e cada pet viraria outro "indivíduo".
+SENTIDOS_NOVOS = {"INCOMODO", "PENDENCIA", "ALIVIO"}
+MOTORES_NOVOS = {"COBRAR"}
 
 # ============================================================
 # APRENDIZADO POR CARINHO (regra de três fatores)
@@ -138,6 +146,7 @@ MOTOR_SPEC = [
     ("TRAVESSURA", 10, 60.0, 0.030, 4.0),   # apronta uma travessura (a taxa vira a frequência)
     ("PAPEL",   10, 60.0, 0.030, 4.0),      # atira bolinha de papel (na revolução)
     ("ACEITAR", 10, 80.0, 0.020, 4.0),      # aceita o castigo e sai do canto por conta própria (perdão)
+    ("COBRAR",  10, 80.0, 0.020, 4.0),      # cobra uma tarefa em aberto
 ]
 
 # ============================================================
@@ -192,6 +201,8 @@ CONNECTIONS = [
     ("IMPACT",  "ALERT",   0.10, 0.6),
     ("IMPACT",  "FRUSTRATION", 0.06, 0.6),
     ("IMPACT",  "GLOOM",   0.02, 0.6),
+    ("INCOMODO", "FRUSTRATION", 0.12, 0.6),  # insistência: a graça acaba
+    ("INCOMODO", "ALERT",  0.03, 0.6),
     ("BOREDOM", "CURIOUS", 0.12, 0.6),
     ("BOREDOM", "PLAYFUL", 0.09, 0.6),
 
@@ -290,9 +301,21 @@ CONNECTIONS = [
     ("RECEIO",  "GLOOM",   0.04, 0.6),
     ("CARTAZ",  "FRUSTRATION", -0.20, 0.6), # 9) colar cartaz é desabafo
     ("BOREDOM", "FUGIR",   0.15, 0.6),      # 10) entediado no canto, foge do tédio
+
+    # ---- responsabilidade: as tarefas em aberto pesam, e terminar alivia ----
+    ("PENDENCIA", "FOCUS",  0.05, 0.6),     # inquieto para trabalhar
+    ("PENDENCIA", "PLAYFUL", -0.05, 0.6),   # ...e com menos cabeça para brincar
+    ("PENDENCIA", "FRUSTRATION", 0.012, 0.6),  # incomoda, mas sozinha não pode virar protesto
+    ("PENDENCIA", "COBRAR", 0.30, 0.6),
+    ("FOCUS",   "COBRAR", -0.12, 0.6),      # você já está trabalhando: ele espera
+    ("PLAYFUL", "COBRAR", -0.10, 0.6),      # brincando, ele se distrai
+    ("TIRED",   "COBRAR", -0.20, 0.6),
+    ("ALIVIO",  "PLAYFUL", 0.14, 0.6),
+    ("ALIVIO",  "CALM",    0.05, 0.6),
+    ("ALIVIO",  "FRUSTRATION", -0.10, 0.6),
 ]
 
-DECISION_MOTORS = {"SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR"}   # decisões, não expressão
+DECISION_MOTORS = {"SENTAR", "FUGIR", "CARTAZ", "CANTO", "TRAVESSURA", "PAPEL", "ACEITAR", "COBRAR"}   # decisões, não expressão
 LATERAL_INHIBITION = 0.05      # cada motor inibe os outros
 STARTLE_INHIBITION = 0.10      # o susto inibe mais forte
 
@@ -420,7 +443,11 @@ class LIFBrain(Brain):
             sl = slice(p["start"], p["start"] + p["n"])
             s_rate[sl], s_d[sl], s_tau_rec[sl] = rate, d, rec
 
-        tau_m *= rng.uniform(0.9, 1.1, self.N)       # heterogeneidade
+        n_novos = sum(SENSORY_SPEC[c][0] for c in SENTIDOS_NOVOS)
+        n_motores = sum(n for nome, n, *_resto in MOTOR_SPEC if nome in MOTORES_NOVOS)
+        antigos = np.r_[0:self.Ns - n_novos, self.Ns:self.N - n_motores]
+        tau_m[antigos] *= rng.uniform(0.9, 1.1, len(antigos))       # heterogeneidade
+        rng_novos = np.random.default_rng(self.seed + 2)
 
         Ns = self.Ns
         self.decay = np.exp(-1.0 / tau_m[Ns:])
@@ -439,8 +466,9 @@ class LIFBrain(Brain):
         def connect(pre, post, weight, density):
             """Liga dois pools com peso e densidade; o peso de cada ligação varia um pouco (lognormal, média 1)."""
             a, b = self.pool(pre), self.pool(post)
-            mask = rng.random((a["n"], b["n"])) < density
-            strength = rng.lognormal(0.0, 0.25, (a["n"], b["n"]))
+            sorteio = rng_novos if pre in SENTIDOS_NOVOS or post in MOTORES_NOVOS else rng
+            mask = sorteio.random((a["n"], b["n"])) < density
+            strength = sorteio.lognormal(0.0, 0.25, (a["n"], b["n"]))
             strength /= np.exp(0.25 ** 2 / 2)         # média 1
             block = weight * strength * mask
             W[a["start"]:a["start"] + a["n"], b["start"]:b["start"] + b["n"]] += block
@@ -450,7 +478,7 @@ class LIFBrain(Brain):
                 weight *= self.temperament.get(f"{pre}->{post}", self.temperament.get(post, 1.0))
             connect(pre, post, weight, density)
 
-        motors = [m[0] for m in MOTOR_SPEC]
+        motors = [m[0] for m in MOTOR_SPEC if m[0] not in MOTORES_NOVOS]     # os novos não competem com os outros
         for a in motors:
             for b in motors:
                 # motores de expressão (corpo) e de decisão (sentar, fugir...) competem só dentro do seu grupo
@@ -459,6 +487,7 @@ class LIFBrain(Brain):
 
         self.W = W
         self.W_base = W.copy()
+        self._W_original = W.copy()                 # sem o ajuste de personalidade da pessoa (ver ajustar)
 
         # sinapses plásticas sensor -> PLASTIC_POSTS (rng próprio: não muda o resto da rede)
         plastic_rng = np.random.default_rng(self.seed + 1)
@@ -523,6 +552,7 @@ class LIFBrain(Brain):
         self.kind = kind
 
         self.time_ms = 0.0
+        self.ouvido = None                          # área de palavras acesa agora (core/palavras.py), ou None
 
         # raster para o Neural Monitor (só grava quando alguém está olhando)
         self.recording = False
@@ -554,6 +584,8 @@ class LIFBrain(Brain):
         Ns = self.Ns
 
         drive = (self.spikes * self.pre_gain) @ self.W_lif
+        if self.ouvido is not None:                 # você falou: os neurônios de palavras também empurram
+            drive += self.ouvido.corrente(rng)
 
         v = self.v
         v *= self.decay
@@ -622,6 +654,17 @@ class LIFBrain(Brain):
         """Zera a habituação: todo estímulo volta a ser novidade."""
         self.p[:] = 1.0
 
+    def ajustar(self, ganhos):
+        """
+        Personalidade escolhida pela pessoa: {interneurônio: ganho} multiplica as sinapses dos sentidos
+        para ele, por cima do temperamento do pet. Vale na hora e não mexe no que ele aprendeu.
+        """
+        self.W_base = self._W_original.copy()
+        for nome, ganho in ganhos.items():
+            p = self.pool(nome)
+            self.W_base[:self.Ns, p["start"]:p["start"] + p["n"]] *= ganho
+        self._apply_learning()
+
     # ---------------- aprendizado ----------------
 
     def learn(self, reward, dt_s, rate):
@@ -636,6 +679,11 @@ class LIFBrain(Brain):
             return
         delta = rate * reward * dt_s * np.outer(self.eligibility, self.post_sign)
         self.learned = np.clip(self.learned + delta, LEARN_MIN, LEARN_MAX)
+        self._apply_learning()
+
+    def reescrever(self, learned):
+        """Troca todo o aprendizado de uma vez (o sonho faz isso, ver core/sonhos.py)."""
+        self.learned = np.clip(learned, LEARN_MIN, LEARN_MAX)
         self._apply_learning()
 
     def _apply_learning(self):
