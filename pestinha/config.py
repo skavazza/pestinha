@@ -168,6 +168,8 @@ PROFILES = {
         "cond_rate": 0.12,           # condicionamento: ~10 repetições já criam a antecipação
         # homeostase (s): quanto dura cada reserva
         "energy_span": 300.0,        # acordado e parado, de cheio a vazio
+        "sonho_espera": 4.0,         # dormindo há este tempo, começa a sonhar
+        "sonho_cena": 3.0,           # quanto dura cada lembrança no sonho
         "sleep_recover": 60.0,       # dormindo, de vazio a cheio
         "stim_decay": 40.0,          # estimulação some sem nada acontecer
         "contact_span": 120.0,       # de satisfeito a carente sem interação
@@ -201,6 +203,8 @@ PROFILES = {
         "learn_rate": 0.001,
         "cond_rate": 0.03,
         "energy_span": 3 * 3600.0,
+        "sonho_espera": 60.0,
+        "sonho_cena": 12.0,
         "sleep_recover": 20 * 60.0,
         "stim_decay": 240.0,
         "contact_span": 40 * 60.0,

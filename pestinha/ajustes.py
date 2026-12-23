@@ -87,6 +87,10 @@ INTERVALO_CONVITE_TESTE_S = 30.0    # o mesmo, no modo teste
 TAXA_COSTUME = 0.2              # quanto cada resultado muda o costume daquela situação (core/costumes.py)
 EVIDENCIA_COSTUME = 3           # resultados numa situação antes de o costume valer
 SENTADO_EM_PAZ_S = 300.0        # s sentado sem ninguém tirar: conta como boa hora para trabalhar junto
+FORCA_SONHO = 0.8               # quanto da intensidade original uma lembrança tem no sonho
+CENAS_SONHO = 5                 # cenas por sonho, no máximo
+REFORCO_SONHO = 1.2             # o que se repetiu no dia fica este tanto mais forte (core/sonhos.py)
+ESQUECE_SONHO = 0.5             # o que aconteceu uma vez só fica com este tanto
 INTERVALO_PAPEL = 0.45          # s entre bolinhas de papel na revolução
 
 # ---------------------------------------------------------------------------
@@ -221,6 +225,10 @@ _LIMITES = {
     "TAXA_COSTUME": (float, 0.0, 1.0),
     "EVIDENCIA_COSTUME": (int, 1, 100),
     "SENTADO_EM_PAZ_S": (float, 1.0, 86400.0),
+    "FORCA_SONHO": (float, 0.0, 1.0),
+    "CENAS_SONHO": (int, 1, 20),
+    "REFORCO_SONHO": (float, 1.0, 2.0),
+    "ESQUECE_SONHO": (float, 0.0, 1.0),
     "INTERVALO_PAPEL": (float, 0.05, 60.0),
     "HISTERESE": (float, 0.0, 1.0),
     "INSATISFACAO_MAXIMA": (float, 0.1, 10.0),

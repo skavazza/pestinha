@@ -209,6 +209,7 @@ class SessaoMixin:
             ("a memória", self.memory.save),
             ("o cantinho", self.castigo.salvar),
             ("os costumes", self.costumes.salvar),
+            ("os sonhos", self.sonhos.salvar),
             ("o condicionamento", self.conditioning.save),
             ("o protesto", self.protest_ctl.save),
             ("a tristeza", self.sad.save),

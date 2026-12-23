@@ -6,6 +6,7 @@ Se nada na rede explica a ação, a frase diz isso. Fica só na memória do prog
 """
 
 from ..core.porque import caminho
+from ..core.sonhos import situacao_de
 
 SENTIMENTOS = {
     "ALERT": "ficou alerta",
@@ -77,6 +78,26 @@ SITUACOES = {
     "MUSIC": "quando você está no programa de música",
     "IDLE": "quando você usa outros programas",
 }
+
+SONHOS = {"carinho": "o seu carinho", "brincadeira": "a brincadeira com você", "dispensa": "algo que você dispensou",
+          "castigo": "o cantinho do castigo"}
+ENQUANTO = {"WORK": "enquanto você trabalhava", "PLAY": "enquanto você jogava", "SOUND": "com o programa de música aberto",
+            "SOCIAL": "enquanto você conversava", "WEB": "enquanto você navegava"}
+
+
+def sonhando(lembranca):
+    """'Sonhando com o seu carinho, enquanto você navegava.'"""
+    situacao = ENQUANTO.get(situacao_de(lembranca))
+    return f"Sonhando com {SONHOS[lembranca['tipo']]}" + (f", {situacao}." if situacao else ".")
+
+
+def sonhou(fixou, afrouxou):
+    """O que o sonho mudou na memória, em uma frase."""
+    if not fixou and not afrouxou:
+        return "reviu o dia, e nada mudou na memória"
+    partes = [f"{verbo} {n} {'ligação' if n == 1 else 'ligações'}"
+              for verbo, n in (("reforçou", fixou), ("enfraqueceu", afrouxou)) if n]
+    return "reviu o dia e " + " e ".join(partes)
 
 
 def aprendido(costumes, quantos=3):

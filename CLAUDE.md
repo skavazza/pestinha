@@ -28,6 +28,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | O que os sentidos medem | `sense/senses.py`; valores entram em `app.think` | `test_incomodo` |
 | **Quando** é boa hora (por situação) | `core/costumes.py`; ligado em `app.py` | `test_costumes` |
 | **Qual** travessura fazer | `core/episodic.py`, `mind/mischief_ctl.py` | `test_nucleo` |
+| Sono / sonhos | `mind/sleep.py` / `core/sonhos.py`, `app.think`, `app._motores` | `test_sonhos` |
 | Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
@@ -74,7 +75,18 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Simulado (10 dias, 6 h/dia): navegando, com 10% de aceite, cai de 3 ou 4 convites por dia para 1; com música, 80% de
   aceite, sobe de uns 10 para 15.
 - O monitor mostra os Hz de `SENTAR` sem o ganho do costume.
-- Ideias ainda não feitas: sonhar (rever o dia no sono), humor que dura horas, conhecer os horários da pessoa.
+- Ideias ainda não feitas: humor que dura horas, conhecer os horários da pessoa.
+
+### Sonhos (`core/sonhos.py`)
+
+- Acordado, recompensa e brincadeira viram lembranças (tipo e sentidos). Dormindo há `sonho_espera`, até 5 cenas de
+  `sonho_cena` segundos entram na rede no lugar do mundo. Um sonho por sono.
+- O corpo lê os motores por `app._motores()`, que dá zero durante a cena: um sonho com dispensa chega a 20 Hz de raiva no
+  Jorge e viraria protesto. **Código novo que age pelo motor usa `_motores()`, nunca `brain.motor_activity()`.**
+- `brain.learn` fica suspenso na cena, senão um carinho real ensinaria a lembrança.
+- No fim, só a mudança desde o último sonho é revista: 2 ou mais lembranças, ou de acordo com o que já sabia, x1,2; senão x0,5.
+- Sonhar não gasta a habituação. `sonhos.json` só vale se a rede também foi restaurada, e inteiro (não item a item).
+- Simulado em 14 dias: o repetido fica uns 18% mais forte, e o que houve uma vez cai pela metade.
 
 ## Comandos
 
@@ -104,6 +116,7 @@ ao lado e depois copie `Pestinha.exe`, `assets/` e `pets/` para `executáveis/wi
   na mão do teste. `behavior` sorteia pulinhos e passeios: fixe `next_roam` ou a semente.
 - Fixture de outro arquivo de teste: `import test_x` e `mundo = test_x.mundo`. Com `from ... import`, o pyflakes acusa
   redefinição e a verificação do GitHub falha (ele não respeita `noqa`).
+- A fixture `mundo` só avança `frame()`; para a rede andar, chame também `b.think()` (`pensar`, em `test_sonhos`).
 - Teste da rede tem ruído: compare com folga, nunca com o limite colado no valor medido.
 - Janela sem tela (offscreen): use `grab()`, porque `repaint()` não desenha. Para ver texto, carregue as fontes com
   `QFontDatabase.addApplicationFont`.

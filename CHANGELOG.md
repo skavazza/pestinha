@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## Ele sonha
+
+- Dormindo, o pet revive o que aconteceu desde o último sonho (carinho, brincadeira, travessura dispensada, castigo). A rede
+  neural acende com a lembrança, e o corpo fica quieto.
+- O sonho mexe na memória: o que se repetiu fica mais forte, e o que aconteceu uma vez só enfraquece. O que ele já sabia
+  não muda, e acordá-lo no meio não estraga nada.
+- Uma nuvem de pensamento mostra com o que ele sonha, e o monitor neural conta a cena e o que mudou.
+
 ## Ele aprende a hora certa
 
 - O pet aprende em que situações você gosta que ele chame para brincar, apronte ou sente para trabalhar. Se você ignora o

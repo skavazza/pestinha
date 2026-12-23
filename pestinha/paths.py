@@ -100,6 +100,11 @@ class PetPaths:
         return self.base / "costumes.json"
 
     @property
+    def sonhos(self):
+        """Lembranças do dia, à espera do próximo sonho (não existia na versão antiga)."""
+        return self.base / "sonhos.json"
+
+    @property
     def falas_ia(self):
         """Falas escritas pela IA local, por situação (só com 'Falas com IA local' ligado)."""
         return self.base / "falas_ia.txt"

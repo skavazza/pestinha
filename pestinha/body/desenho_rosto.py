@@ -220,6 +220,49 @@ def draw_zzz(p, cx, cy, now, cor=EYE):
         p.restore()
 
 
+def desenhar_sonho(p, x, y, tipo, now):
+    """Nuvem de pensamento com o tema do sonho: coração, bolinha, papel com um X ou a placa do castigo."""
+    p.save()
+    p.translate(x, y + 1.5 * math.sin(now * 1.3))
+    p.setPen(QPen(QColor("#2a2740"), 1.2))
+    p.setBrush(QColor("#ffffff"))
+    p.drawEllipse(QPointF(9, 3), 2.4, 2.4)
+    p.drawEllipse(QPointF(5, -3), 3.6, 3.6)
+    nuvem = QPainterPath()
+    for cx, cy, r in ((-12, -20, 10), (0, -26, 12), (12, -20, 10), (0, -16, 10)):
+        bola = QPainterPath()
+        bola.addEllipse(QPointF(cx, cy), r, r)
+        nuvem = nuvem.united(bola)
+    p.drawPath(nuvem)
+    p.translate(0, -20)
+    if tipo == "carinho":
+        coracao = QPainterPath(QPointF(0, 7))
+        coracao.cubicTo(-13, -2, -6, -10, 0, -4)
+        coracao.cubicTo(6, -10, 13, -2, 0, 7)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#e8476a"))
+        p.drawPath(coracao)
+    elif tipo == "brincadeira":
+        p.setPen(QPen(QColor("#6f8f1e"), 1.2))
+        p.setBrush(QColor("#c9e265"))
+        p.drawEllipse(QPointF(0, 0), 7, 7)
+        p.setPen(QPen(QColor("#ffffff"), 1.4))
+        p.setBrush(Qt.NoBrush)
+        p.drawArc(QRectF(-14, -7, 11, 14), -60 * 16, 120 * 16)
+        p.drawArc(QRectF(3, -7, 11, 14), 120 * 16, 120 * 16)
+    elif tipo == "dispensa":
+        p.setBrush(QColor("#ffe58a"))
+        p.drawRect(QRectF(-6, -7, 12, 13))
+        p.setPen(QPen(QColor("#c0392b"), 2))
+        p.drawLine(QPointF(-3, -4), QPointF(3, 3))
+        p.drawLine(QPointF(3, -4), QPointF(-3, 3))
+    else:
+        p.setBrush(QColor("#c99a62"))
+        p.drawRect(QRectF(-1.2, 0, 2.4, 8))
+        p.drawRoundedRect(QRectF(-8, -7, 16, 8), 2, 2)
+    p.restore()
+
+
 def desenhar_balao(p, cx, base, texto):
     """Balãozinho de fala com a ponta em (cx, base), logo acima da cabeça."""
     p.save()

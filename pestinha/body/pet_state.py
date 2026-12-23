@@ -32,6 +32,7 @@ class PetState:
         self.pose = (0.8, 1.5)          # tentáculos (altura, agito), só no corpo de polvo: ver desenho_polvo.py
         self.gaze = (0.0, 0.0)
         self.exclamacao_until = 0.0     # "!" de quem quer sentar e o notebook está fora do alcance
+        self.sonho = None               # com o que está sonhando ("carinho", "brincadeira"...), ou None
         self.balao_until = 0.0          # "Brinca?" de quem trouxe a bolinha e espera
         self.lean = 0.0                # graus de inclinação de preparo (antes de girar) e o alvo dela
         self.lean_target = 0.0

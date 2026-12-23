@@ -62,6 +62,7 @@ from .controle.sessao import SessaoMixin
 from .core.conditioning import Conditioning
 from .core.anotacoes import Anotacoes
 from .core.costumes import Costumes
+from .core.sonhos import Sonhos
 from .core.emotion import PRIORITY, EmotionState
 from .core.episodic import EpisodicMemory
 from .core.homeostasis import Drives
@@ -76,7 +77,7 @@ from .mind.festa import FestaController
 from .mind.lembretes_ctl import LembretesController
 from .mind.mesa import MesaController, pull
 from .mind.mischief_ctl import MischiefController
-from .mind.motivos import ESTAGIOS, TRAVESSURAS, Motivos
+from .mind.motivos import ESTAGIOS, TRAVESSURAS, Motivos, sonhou
 from .mind.protest_ctl import ProtestController
 from .mind.revolucao import RevolucaoController
 from .mind.sleep import SleepController
@@ -126,7 +127,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.reacao_notebook = pet_def["reacao_notebook"]     # "bravo" ou "triste": depende do pet
         self.brain = LIFBrain(seed=pet_def["seed"], temperament=pet_def.get("temperamento"))
         self.state_file = self.pet_paths.nervous
-        self.brain.load(str(self.state_file))
+        restaurada = self.brain.load(str(self.state_file))
+        self.sonhos = Sonhos(self.brain, self.pet_paths.sonhos, restaurada)
         self.pet_id = pet_id
         self.niveis = None                            # personalidade que a rede está usando
         self._aplicar_personalidade()
@@ -455,6 +457,12 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         intensities.update(self.castigo.sinais(body))  # preso, memória de fuga, placa, visita, receio, rancor
         intensities["RECUSA"] = self.pulso_recusa
         self.pulso_recusa = 0.0
+        sonho = self.sonhos.tick(dt, self.asleep, self.prof["sonho_espera"], self.prof["sonho_cena"])
+        if sonho:
+            self.agiu("Sonhou", causa=sonhou(*sonho))
+        if self.sonhos.cena is not None:             # no sonho, a rede sente a lembrança em vez do mundo
+            intensities = {"FATIGUE": intensities["FATIGUE"], **self.sonhos.sentidos()}
+        st.sonho = self.sonhos.cena["tipo"] if self.sonhos.cena is not None else None
         total_ms = max(1, round(dt * 1000))
         while total_ms > 0:
             chunk = min(100, total_ms)
@@ -462,7 +470,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.brain.step(chunk)
             total_ms -= chunk
         self.intensities = intensities
-        motor = self.brain.motor_activity()
+        motor = self._motores()
         st.tone.update(motor, dt)
 
         change = self.protest_ctl.tick(dt, st.tone, self.prof, caressing, now)
@@ -494,7 +502,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             if self.mischief_ctl.penalty_active(now):
                 reward += DISMISS_PENALTY
         reward += self.castigo.punicao(now)          # ser preso é recompensa negativa: o castigo ensina
-        self.brain.learn(reward, dt, self.prof["learn_rate"])
+        if self.sonhos.cena is None:                 # sonhando, um carinho seu ensinaria a cena errada
+            self.brain.learn(reward, dt, self.prof["learn_rate"])
+        if reward and not self.asleep:
+            self.sonhos.lembrar("carinho" if reward > 0 else "castigo" if self.castigo.dentro else "dispensa",
+                                intensities, now)
 
         if self.in_flight:
             if body.grounded:
@@ -535,6 +547,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         st.affect = (self.emotion.valence, self.emotion.arousal)
         st.forced = self.emotion.override is not None
         self.behavior.on_emotion(emotion, time.monotonic())
+
+    def _motores(self):
+        """Hz de cada motor. Sonhando, tudo zero: a rede revive a cena, mas o corpo não anda, não protesta nem foge."""
+        hz = self.brain.motor_activity()
+        return dict.fromkeys(hz, 0.0) if self.sonhos.cena is not None else hz
 
     def ver_lembretes(self):
         """De 1 em 1 s: entrega o que venceu. Pausado, os post-its aparecem direto; no pânico, esperam ele voltar."""
@@ -583,7 +600,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                 self.sleep.wake(startled=True)
             if speed >= DIZZY_IMPACT:
                 self.pet_state.dizzy_until = now + DIZZY_SECONDS
-        motores = self.brain.motor_activity()
+        motores = self._motores()
         self.behavior.canto = motores["CANTO"] >= LIMIAR_CANTO_HZ
         self.behavior.tick(dt, now, cursor, bounds, self.prof, self.platforms)
         estava = self.castigo.dentro
@@ -645,6 +662,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             if self.convite.rodadas == 1:            # um convite, um resultado: as rodadas seguintes não contam
                 self.costumes.aprender("convite", self.convite.situacao, 1.0)
             self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
+            self.sonhos.lembrar("brincadeira", {**self.intensities, "TOY_NEAR": 1.0}, now)
             self.drives.stimulate("play")
             self.drives.touched("play")
             self.memory.on_interaction()
@@ -683,7 +701,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
     def _atualizar_mesa(self, now):
         """O neurônio SENTAR decide se ele senta no notebook. Aqui só entram as condições do corpo."""
         rates = self.brain.pool_rates()
-        motores = self.brain.motor_activity()
+        motores = self._motores()
         pode_sentar = (not self.asleep and self.pet.body.grounded and not self.pet.body.held
                        and not self.behavior.mission and not self.in_flight
                        and not self.castigo.dentro and self.castigo.fuga is None)   # preso ou fugindo não senta

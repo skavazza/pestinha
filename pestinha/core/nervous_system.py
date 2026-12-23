@@ -661,6 +661,11 @@ class LIFBrain(Brain):
         self.learned = np.clip(self.learned + delta, LEARN_MIN, LEARN_MAX)
         self._apply_learning()
 
+    def reescrever(self, learned):
+        """Troca todo o aprendizado de uma vez (o sonho faz isso, ver core/sonhos.py)."""
+        self.learned = np.clip(learned, LEARN_MIN, LEARN_MAX)
+        self._apply_learning()
+
     def _apply_learning(self):
         """Recalcula as sinapses que aprendem, a partir do rastro (trace) de atividade recente."""
         W = self.W_base.copy()

@@ -23,7 +23,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
-from ..mind.motivos import aprendido
+from ..mind.motivos import aprendido, sonhando
 from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
 from .grafo import GrafoVivo
 from .rotulos import nome_canal
@@ -216,7 +216,8 @@ class NeuralMonitor(PainelFlutuante):
         motivos = self.app.motivos
         dentro = area.adjusted(14, 0, -14, 0)
         dentro, embaixo = dentro.adjusted(0, 5, 0, -26), dentro.adjusted(0, 28, 0, -5)
-        self._texto(p, embaixo, aprendido(self.app.costumes)
+        cena = self.app.sonhos.cena
+        self._texto(p, embaixo, sonhando(cena) if cena else aprendido(self.app.costumes)
                     or "Ainda está aprendendo em que horas você gosta de companhia.", SUAVE, 12)
         if motivos.texto is None:
             self._texto(p, dentro, "Ele ainda não fez nada. Aqui aparece a última ação e o motivo.", SUAVE, 13)
@@ -309,7 +310,7 @@ class NeuralMonitor(PainelFlutuante):
     def _agora(self, p, area):
         """Emoção, necessidades e protesto."""
         app = self.app
-        nome = "DORMINDO" if app.asleep else EMOTION_NAMES.get(app.pet_state.emotion, app.pet_state.emotion)
+        nome = ("SONHANDO" if app.sonhos.cena else "DORMINDO") if app.asleep else EMOTION_NAMES.get(app.pet_state.emotion, app.pet_state.emotion)
         dentro = self._cartao(p, area, "Agora")
         lado = dentro.height()
         self._plano_da_emocao(p, QRectF(dentro.right() - lado * 1.5, dentro.top() - 22, lado * 1.5, lado + 22))
@@ -385,7 +386,7 @@ class NeuralMonitor(PainelFlutuante):
         larguras = ((dentro.width() - vao) * 0.57, (dentro.width() - vao) * 0.43)
         passo = (dentro.height() - 16) / max(len(tom.r), len(DECISION_MOTORS))
         for coluna, (titulo, motores) in enumerate((
-                ("expressões → corpo", list(tom.r)),
+                ("expressões · corpo desligado" if self.app.sonhos.cena else "expressões → corpo", list(tom.r)),
                 ("decisões · risco = limiar", [m for m in brain.motor_names if m in DECISION_MOTORS]))):
             w = larguras[coluna]
             x = dentro.left() + coluna * (larguras[0] + vao)

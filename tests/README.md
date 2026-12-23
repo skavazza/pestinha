@@ -67,3 +67,4 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_robustez.py` | Robustez: arquivo corrompido, assets faltando, log em arquivo. |
 | `test_robustez_v2.py` | Falhas do relatório técnico (docs/auditorias/ANALISE_TECNICA.md): cada caso tem um teste que reproduz o problema. |
 | `test_rodinha.py` | Rodinha do mouse: girar rápido deixa o pet tonto; girar devagar não. |
+| `test_sonhos.py` | Sonhos: dormindo, ele revive o dia, fixa o que se repetiu e não mexe o corpo nem estraga o que já sabia. |
