@@ -12,7 +12,6 @@ from ..log import log
 from .jogos_brinquedos import Bolhas, CaixaDePapelao, NoveloDeLa
 from .jogos_juntos import EscondeEsconde, PegaPega
 
-MISSAO = "brincadeira"
 DIGITOU_S = 0.8                 # s de teclado que encerram uma brincadeira; um clique parado parece tecla e dura 0,3 s
 
 
@@ -31,13 +30,15 @@ class Cena:
 
 
 class BrincadeirasController:
-    """A brincadeira em andamento e os brinquedos que ainda estão na tela."""
+    """A brincadeira em andamento e os brinquedos que ainda estão na tela. (mind/sossego.py reaproveita isto.)"""
+
+    missao = "brincadeira"
+    tipos = (Bolhas, NoveloDeLa, CaixaDePapelao, EscondeEsconde, PegaPega)
 
     def __init__(self, body, behavior, state, debug):
         """Cria as brincadeiras; as janelas delas só nascem quando são usadas."""
         self.body, self.behavior, self.state, self.debug = body, behavior, state, debug
-        self.jogos = {j.nome: j for j in (Bolhas(self), NoveloDeLa(self), CaixaDePapelao(self),
-                                          EscondeEsconde(self), PegaPega(self))}
+        self.jogos = {tipo.nome: tipo(self) for tipo in self.tipos}
         self.camufla = False            # este personagem sabe se camuflar: vale no esconde-esconde
         self.atual = None
         self.pedido = False             # foi você quem pediu
@@ -52,7 +53,7 @@ class BrincadeirasController:
     @property
     def ativo(self):
         """Há uma brincadeira em andamento? (outra missão, ou você pegar o pet, encerra)"""
-        return self.atual is not None and self.behavior.mission == (MISSAO, self)
+        return self.atual is not None and self.behavior.mission == (self.missao, self)
 
     @property
     def na_caixa(self):
@@ -76,10 +77,10 @@ class BrincadeirasController:
         self._teclas, self._tocado = 0.0, False
         self.atual, self.cena = self.jogos[nome], cena
         self.pedido, self.situacao, self.contou, self.emocao = pedido, situacao, False, None
-        self.behavior.mission = (MISSAO, self)
+        self.behavior.mission = (self.missao, self)
         self.atual.preparar(now, pedido)
         if self.debug():
-            log(f"[brincadeira] {nome}" + (" (pedida)" if pedido else ""))
+            log(f"[{self.missao}] {nome}" + (" (pedida)" if pedido else ""))
 
     def encerrar(self, now):
         """Para agora e devolve o pet ao normal. Os brinquedos soltos somem sozinhos depois."""
@@ -87,7 +88,7 @@ class BrincadeirasController:
             return
         jogo, self.atual, self.acabou = self.atual, None, True
         jogo.acabar(now)
-        if self.behavior.mission == (MISSAO, self):
+        if self.behavior.mission == (self.missao, self):
             self.behavior.mission = None
             self.behavior.next_roam = now + 2.0
         st = self.state

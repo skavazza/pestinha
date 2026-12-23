@@ -16,6 +16,7 @@ import win32gui
 import win32process
 
 from ..log import log
+from . import midia_windows, som_windows
 
 SHELL_CLASSES = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
 
@@ -26,6 +27,8 @@ HOTKEY_ID = 0xB0DD
 CHAVE_INICIO = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALOR_INICIO = "Pestinha"
 
+programas_com_som = som_windows.programas_com_som
+midia_tocando = midia_windows.midia_tocando
 EXTENSOES = (".exe", ".lnk")                # programas e atalhos; nada de scripts
 
 

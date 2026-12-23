@@ -35,7 +35,7 @@ from . import config
 from . import log as log_module
 from . import migracao
 from . import plataforma
-from .store import pasta_gravavel
+from .store import apagar_arquivo, pasta_gravavel
 from .ajustes import (
     AUSENCIA_CHEGADA_S,
     ATIVIDADE_MINIMA_VOO as REFLEX_MIN_HZ,
@@ -43,6 +43,8 @@ from .ajustes import (
     BATIDA_TONTA as DIZZY_IMPACT,
     DURACAO_TONTURA as DIZZY_SECONDS,
     INTERVALO_BATERIA_S,
+    INTERVALO_FESTA_MUSICA_S,
+    INTERVALO_HUMOR_MUSICA_S,
     INTERVALO_BATIDA as IMPACT_COOLDOWN,
     LIMIAR_CANTO_HZ,
     PEDIDO_NO_FOCO,
@@ -54,6 +56,7 @@ from .ajustes import (
     SILENCIO_MOUSE as MOUSE_QUIET,
 )
 from .ajustes import ALCANCE_NOTEBOOK, EXCLAMACAO_SEGUNDOS, LIMIAR_SENTAR_HZ
+from .ajustes import DESCANSO_POLTRONA_S, DESEJO_MOSTRA_S, ENERGIA_CAFE, PENSAMENTO_DESEJO_S
 from .body.behavior import Behavior
 from .body.bolinha import Ball, load_sprite
 from .body.brincadeira import Play
@@ -67,7 +70,10 @@ from .core.conditioning import Conditioning
 from .core.anotacoes import Anotacoes
 from .core.brincadeiras import PEDIU, RECUSOU, SOZINHO, TOPOU, Preferencias, combina, sono
 from .core.costumes import Costumes
+from .core.desejos import NOMES as NOMES_DESEJOS, SOSSEGO as TIPOS_SOSSEGO, Desejos, necessidades
 from .core.humor import NOMES as NOMES_HUMOR, Humor
+from .core.musica import (CANSADO, CLARAMENTE as GOSTA_DA_MUSICA, ESTILOS, GostoDaPessoa, GostoDoPet,
+                          carregar_conhecidos, jeito_de_ouvir)
 from .core.palavras import Palavras
 from .core.rotina import Rotina
 from .core.sonhos import Sonhos
@@ -86,16 +92,18 @@ from .mind.falas_ctl import FalasController
 from .mind.habilidades_ctl import HabilidadesController
 from .mind.notas_ctl import PREFIXO, NotasController
 from .mind.ouvido import Ouvido
+from .mind.musica_ctl import MusicaController
 from .mind.festa import FestaController
 from .mind.lembretes_ctl import LembretesController
 from .mind.mesa import MesaController, pull
 from .mind.mischief_ctl import MischiefController
-from .mind.motivos import BRINCADEIRAS, ESTAGIOS, HABILIDADES, TRAVESSURAS, Motivos, sonhou
+from .mind.motivos import BRINCADEIRAS, ESTAGIOS, HABILIDADES, OUVINDO, SOSSEGO, TRAVESSURAS, Motivos, sonhou
 from .mind.protest_ctl import ProtestController
 from .mind.revolucao import RevolucaoController
 from .mind.sleep import SleepController
+from .mind.sossego import SossegoController
 from .paths import Paths
-from .sense import senses
+from .sense import senses, som
 from .sense.timeline import TimelineRecorder
 from .ui.float_manager import FloatManager
 from .ui.ui import PanicHotkey, Tray
@@ -223,10 +231,23 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.behavior.ball = self.ball
         self.behavior.play = Play(self.play_weights)
         self.convite = ConviteController(self.behavior, self.ball, self.debugging)
+        self.musica = som.Musica()
+        ligado = self.perms["gosto_musical"]
+        self.gosto_musical = MusicaController(
+            GostoDaPessoa(self.paths.musica, ligado), GostoDoPet(self.pet_paths.musica, pet_def["musica"], ligado),
+            carregar_conhecidos(self.paths.estilos))
+        if not ligado:
+            self.esquecer_gosto_musical()       # desligou com o programa fechado: também apaga
+        self._jeito_contado = None              # o último que virou notícia no monitor
+        self._festa_musica = self._humor_musica = float("-inf")
         self.brincadeiras = BrincadeirasController(self.pet.body, self.behavior, self.pet_state, self.debugging)
         self.habilidades = HabilidadesController(self.pet.body, self.behavior, self.pet_state,
                                                  pet_def["habilidades"], self.debugging)
         self.brincadeiras.camufla = "camuflar" in self.habilidades.tem
+        self.desejos = Desejos(self.pet_paths.desejos, pet_def["desejos"])
+        self.sossego = SossegoController(self.pet.body, self.behavior, self.pet_state, self.debugging)
+        self.sossego_pedido = None      # igual às de baixo
+        self._mostrar_desejo = 0.0      # quando ele pensa de novo no que quer
         self.habilidade_pedida = None   # igual à de baixo
         self.brincadeira_pedida = None  # (qual, até quando): espera ele pousar ou se endireitar
         self.toy_tracker = ToyTracker()
@@ -264,6 +285,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.janela_lembretes = None
         self.janela_anotacoes = None
         self.janela_conversa = None
+        self.janela_gosto = None
         self.tray = Tray(self.nome, self.pet.aparencia)
         QApplication.setWindowIcon(self.tray.icon.icon())      # as janelas dele também
         self.tray.open_settings.connect(self.open_settings)
@@ -383,7 +405,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         exclude |= {int(w.winId()) for w in self.sad_ctl.sign_windows()}
         if self.ball.isVisible():
             exclude.add(int(self.ball.winId()))
-        exclude |= {int(w.winId()) for w in self.brincadeiras.janelas() + self.habilidades.janelas()}
+        exclude |= {int(w.winId()) for w in self.brincadeiras.janelas() + self.habilidades.janelas()
+                    + self.sossego.janelas()}
         above = []
         platforms = []
         for hwnd, (l, t, r, b), maximized in senses.list_windows(exclude, telas[0][4]):
@@ -414,6 +437,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         events = self.tracker.observe(app, self.activity)
         self.senses.on_events(events)
         self._acompanhar_rotina()
+        self._ouvir_musica()
         for event in events:
             if event == "APP_CHANGED":
                 self.drives.stimulate("app")
@@ -474,7 +498,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.drives.touched("caress", dt)
             self.memory.on_interaction()
 
-        intensities = self.senses.update(self.activity, idle, self.drives.channels(), caressing, mouse_moving)
+        intensities = self.senses.update(self.activity, idle, self.drives.channels(), caressing, mouse_moving,
+                                         st.ouvindo)
+        st.curtindo = self._pode_curtir()
         # condicionamento: o cursor vindo rápido para ele, ou o botão apertado em cima, antecipam
         dist = math.hypot(cursor[0] - body.x, cursor[1] - body.y)
         approaching = (self.prev_pet_dist is not None and dist < 220
@@ -504,6 +530,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self._entender_frase()
         if caressing and not self.asleep:
             self.palavras.aconteceu("carinho")
+            self.gosto_musical.carinho()
             self.notas.carinho(now)
         sonho = self.sonhos.tick(dt, self.asleep, self.prof["sonho_espera"], self.prof["sonho_cena"])
         if sonho:
@@ -579,7 +606,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.timeline.note_interaction(dt)
 
         dormia = self.asleep
-        na_caixa = self.brincadeiras.na_caixa         # lá dentro ele pode dormir, e cochila mais fácil
+        na_caixa = self._aconchegado                  # lá ele pode dormir, e cochila mais fácil
         self.sleep.tick(now, body, self.in_flight, self.protest.stage, None if na_caixa else self.behavior.mission,
                         sozinho=self.longe_de_costume or (na_caixa and not self.asleep))
         if dormia and not self.asleep:
@@ -603,12 +630,70 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.memory.tick(now, self.prof["episode_ok"], self.prof["episode_window"])
         st.emotion = emotion
         self._atualizar_humor(dt, caressing)
+        self._desejar(now, dt, caressing)
         st.affect = (self.emotion.valence + ROSTO_HUMOR * self.humor.valor, self.emotion.arousal)
         st.forced = self.emotion.override is not None
         antes, no_chao = self.behavior.emotion, body.grounded and not body.held
         self.behavior.on_emotion(emotion, time.monotonic())
         if emotion == "assustado" != antes and no_chao:
             self._soltar_tinta(now)
+
+    def _ouvir_musica(self):
+        """Só com "Fone de ouvido com música": vê se toca música e põe ou tira o fone."""
+        st = self.pet_state
+        if self.perms["fone"] and plataforma.TEM_SOM:
+            ouvindo = self.musica.ver(som.tocando(self.perms["fone_navegador"]), time.monotonic())
+        else:
+            self.musica.parar()
+            ouvindo = False
+        self._sentir_musica(ouvindo)
+        if ouvindo != st.ouvindo:
+            st.ouvindo = ouvindo
+            self.agiu("Pôs o fone de ouvido" if ouvindo else "Tirou o fone de ouvido",
+                      causa="está tocando música" if ouvindo else "a música parou" if self.perms["fone"] else "você desligou")
+
+    def _sentir_musica(self, ouvindo):
+        """Só com "Aprender meu gosto musical": aprende com o que toca e se anima com o que ele gosta."""
+        now, gosto = time.monotonic(), self.gosto_musical
+        querida = None
+        if ouvindo and self.perms["gosto_musical"]:
+            querida = gosto.tick(now, self.perms["fone_navegador"], pode_ia=(
+                self.idle_seconds >= self.prof["falas_ocioso"] and not self.fullscreen and not self.falas.na_bateria()))
+        else:
+            gosto.parar()
+        self.pet_state.animo_musica = gosto.animo
+        self._escolher_jeito(now, gosto.estilo_agora)
+        if gosto.animo >= GOSTA_DA_MUSICA and not self.asleep and now - self._humor_musica >= INTERVALO_HUMOR_MUSICA_S:
+            self._humor_musica = now
+            self.humor.aconteceu("musica")
+        if querida is not None and self._pode_curtir() and now - self._festa_musica >= INTERVALO_FESTA_MUSICA_S:
+            self._festa_musica = now
+            self._festejar(now, "tocou uma música de que vocês gostam")
+
+    def _escolher_jeito(self, now, estilo):
+        """O estilo decide se ele dança, bate cabeça ou relaxa. Ocupado ou sentado, só balança."""
+        st = self.pet_state
+        st.jeito_pedido = ("curtir" if self.behavior.mission or st.at_desk
+                           else jeito_de_ouvir(estilo, st.animo_musica, self.drives.energy, now))
+        if not st.ouvindo:
+            self._jeito_contado = None
+        elif st.jeito_pedido in OUVINDO and st.jeito_pedido != self._jeito_contado and self._pode_curtir():
+            self._jeito_contado = st.jeito_pedido
+            self.agiu(OUVINDO[st.jeito_pedido], causa="está cansado" if self.drives.energy < CANSADO
+                      else f"está tocando {ESTILOS[estilo]}")
+
+    def esquecer_gosto_musical(self):
+        """Apaga o seu gosto e o de todos os personagens."""
+        self.gosto_musical.esquecer()
+        for arquivo in self.paths.memoria_dos_pets.glob("*/musica.json"):
+            apagar_arquivo(arquivo)
+
+    def _pode_curtir(self):
+        """Balançar e soltar notinhas distrai: só com você folgado e ele parado, acordado e de bem."""
+        st, body = self.pet_state, self.pet.body
+        return not (self.asleep or self.activity in ("PROGRAMMING", "DESIGNING") or self.senses.typing > 0.3
+                    or self.lembretes.focando(time.time()) or st.protest_stage or self.castigo.dentro or body.held
+                    or not body.grounded or st.emotion in ("bravo", "triste", "assustado"))
 
     def _acompanhar_rotina(self):
         """Só com "Conhecer meus horários": vê se há alguém, aprende a hora e festeja quem chegou."""
@@ -680,7 +765,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                 or self.castigo.fuga is not None or self.pet_state.protest_stage == 3)
         ocupado = not fixo and bool(body.held or not body.grounded or not body.upright()
                                        or (self.behavior.mission and not (self.convite.ativo or self.brincadeiras.ativo
-                                                                      or self.habilidades.ativo)))   # o aviso passa na frente
+                                                                      or self.habilidades.ativo or self.sossego.ativo)))   # o aviso passa na frente
         antes = self.behavior.mission
         cobrou = self.notas.tick(time.time(), pode=(
             self.pet.isVisible() and not self.paused and not self.asleep and not self.fullscreen
@@ -753,6 +838,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self._atualizar_convite(now, dt, bounds, cursor)
         self._atualizar_brincadeira(now, dt, bounds, cursor, areas, monitores)
         self._atualizar_habilidade(now, dt, bounds, cursor, areas, motores)
+        self._atualizar_sossego(now, dt, bounds, cursor)
         self.behavior.toy = (self.ball.body.x, self.ball.body.y) if self.ball.isVisible() else None
         self.mischief.tick(dt, bounds[3])
         self.pet.animate(now)
@@ -790,6 +876,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             if self.convite.rodadas == 1:            # um convite, um resultado: as rodadas seguintes não contam
                 self.costumes.aprender("convite", self.convite.situacao, 1.0)
                 self.preferencias.aprender("bola", TOPOU)
+                self._realizou("bola")
             self._brincou(now)
         elif resposta in BRINCADEIRAS:
             self.brincadeiras.comecar(resposta, now, self._cena(bounds, cursor), self.activity)
@@ -841,7 +928,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                 self.costumes.aprender("convite", situacao, 1.0)
                 self.convite.contar(situacao, True)
             self._brincou(now)
+            self._realizou(jogo.nome)
         elif resultado == "sozinho":                 # você só não entrou: diz pouco sobre o jogo e nada sobre a hora
+            self._realizou(jogo.nome)
             self.preferencias.aprender(jogo.nome, SOZINHO)
         elif resultado == "recusou":
             self.agiu("Parou de chamar para brincar", causa="o convite ficou sem resposta")
@@ -858,6 +947,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.behavior.drop_carried()
         self.habilidades.comecar(nome, now, bounds, cursor, self.pet.aparencia.moldura, pedido)
         self.agiu(HABILIDADES[nome], **motivo)
+        self._realizou(nome)
 
     def _atualizar_habilidade(self, now, dt, bounds, cursor, areas, motores):
         """Nadar, tinta, camuflagem e borda da tela: começa a pedida ou a que a rede quis, e conduz a que está em curso."""
@@ -876,6 +966,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         elif hab.atual is None and no_chao and self._sossego(now) and not self.pet_state.at_desk \
                 and not self.behavior.mission and not self.impedido_de_brincar(now):
             nome = hab.sortear(dt, now, motores, teste)
+            if nome and self.desejos.nome == "nadar" and "nadar" in hab.tem:
+                nome = "nadar"
             if nome:
                 self._usar_habilidade(nome, now, bounds, cursor, alvo=hab.motivo(nome, motores))
         hab.tick(dt, now, areas, cursor, digitando=self.keyboard_active, teste=teste,
@@ -883,6 +975,94 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         if hab.emocao:
             self.emotion.force(hab.emocao, 1.5, now, PRIORITY["brincadeira"])
             hab.emocao = None
+
+    @property
+    def _aconchegado(self):
+        """Está na caixa ou na poltrona, onde pode dormir."""
+        return self.brincadeiras.na_caixa or self.sossego.pode_dormir
+
+    def _opcoes_de_desejo(self):
+        """{desejo: (peso, por quê)} do que faz sentido querer agora, com o que você ligou e este personagem sabe."""
+        canais = self.drives.channels()
+        trabalhando = self.activity in ("PROGRAMMING", "DESIGNING")
+        opcoes = necessidades(
+            energia=self.drives.energy, tedio=canais["BOREDOM"], carencia=canais["LONELY"], fome=self.desejos.fome,
+            humor=self.humor.valor, rates=self.brain.pool_rates(), trabalhando=trabalhando, presente=self.activity != "AWAY")
+        perms = self.perms
+        vale = {"carinho": perms["carinho"], "nadar": perms["habilidades"] and "nadar" in self.habilidades.tem,
+                "musica": perms["gosto_musical"] and bool(self.gosto_musical.pet.preferidos()),
+                "bola": perms["convite"] and perms["bolinha"] and not self.ball_stored,
+                **{nome: perms["brincadeiras"] and (perms["cutucar"] or not jogo.convida)
+                   for nome, jogo in self.brincadeiras.jogos.items()}}
+        return {nome: opcao for nome, opcao in opcoes.items() if vale.get(nome, True)}
+
+    def _desejar(self, now, dt, caressing):
+        """O desejo nasce, cresce, aparece na nuvem de pensamento e se satisfaz com carinho ou música."""
+        if not self.perms["desejos"]:
+            return
+        desejos, st = self.desejos, self.pet_state
+        desejos.tick(dt, not self.asleep, self.perms["modo_teste"])
+        if self.asleep:
+            return
+        if self.sossego.pode_dormir:
+            self.drives.energy = min(1.0, self.drives.energy + dt / DESCANSO_POLTRONA_S)
+        if caressing:
+            self._realizou("carinho")
+        if self.gosto_musical.animo >= GOSTA_DA_MUSICA:
+            self._realizou("musica")
+        impedido = self.impedido_de_brincar(now)
+        if desejos.pode_nascer and not impedido:
+            combinam = combina(self.brain.pool_rates(), self.drives.energy)
+            gostos = {nome: self.behavior.play.w.get(nome, 1.0) * self.preferencias.peso(nome) * combinam.get(nome, 1.0)
+                      for nome in ("bola", *BRINCADEIRAS)}
+            if desejos.nascer(self._opcoes_de_desejo(), gostos):
+                self._mostrar_desejo = now
+        if desejos.nome is not None and now >= self._mostrar_desejo and not impedido and not self.sossego.ativo \
+                and now >= st.balao_until:
+            self._mostrar_desejo = now + DESEJO_MOSTRA_S
+            st.pensamento, st.pensamento_ate = desejos.nome, now + PENSAMENTO_DESEJO_S
+
+    def _realizou(self, nome):
+        """Isto aconteceu. Se era o que ele queria, fica feliz e o humor melhora."""
+        if not self.perms["desejos"] or nome not in NOMES_DESEJOS or not self.desejos.realizar(nome):
+            return
+        self.pet_state.pensamento_ate = 0.0
+        self.humor.aconteceu("desejo")
+        self.emotion.force("feliz", 3.0, time.monotonic(), PRIORITY["brincadeira"])
+
+    def _atualizar_sossego(self, now, dt, bounds, cursor):
+        """Poltrona, café, biscoito, observar e refletir: começa o que você ofereceu ou o que ele quer, e conduz."""
+        sossego, body = self.sossego, self.pet.body
+        impedido = not self.perms["desejos"] or self.impedido_de_brincar(now)
+        livre = body.grounded and body.upright() and not body.held and not self.asleep and not impedido
+        nome, causa, pedido = None, self.desejos.porque, False
+        if self.sossego_pedido is not None:
+            if now >= self.sossego_pedido[1] or self.asleep or impedido:
+                self.sossego_pedido = None
+            elif livre:
+                nome, causa, pedido = self.sossego_pedido[0], "você ofereceu", True
+                self.sossego_pedido = None
+        elif (livre and self.desejos.nome in TIPOS_SOSSEGO and not self.behavior.mission and not self.pet_state.at_desk
+              and not self.pet_state.caressing(now) and self.desejos.resolveu(dt)):
+            nome = self.desejos.nome
+        if nome is not None:
+            self.convite.cancelar(now, self.perms["modo_teste"])
+            self.brincadeiras.encerrar(now)
+            self.behavior.drop_carried()
+            sossego.temas = [lembranca["tipo"] for lembranca in self.sonhos.dia]
+            sossego.comecar(nome, now, self._cena(bounds, cursor), self.activity, pedido)
+            self.agiu(SOSSEGO[nome], causa=causa)
+        sossego.tick(dt, now, self._cena(bounds, cursor), pode=not impedido)
+        if sossego.emocao:
+            self.emotion.force(sossego.emocao, 1.5, now, PRIORITY["brincadeira"])
+            sossego.emocao = None
+        if sossego.realizou is not None:
+            feito, sossego.realizou = sossego.realizou, None
+            if feito == "cafe":
+                self.drives.energy = min(1.0, self.drives.energy + ENERGIA_CAFE)
+            elif feito == "observar":
+                self.drives.contact *= 0.8                   # ver você também é companhia
+            self._realizou(feito)
 
     def _sossego(self, now):
         """As habilidades estão ligadas e você não está digitando nem trabalhando."""
@@ -911,7 +1091,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             return "não está com vontade"
         if not susto and (st.emotion == "assustado" or st.dizzy(now)):
             return "está se recuperando de um susto"
-        if self.asleep and not self.brincadeiras.na_caixa:
+        if self.asleep and not self._aconchegado:
             return "está dormindo"
         return None
 
@@ -938,7 +1118,10 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
 
     def _escolher_brincadeira(self, now, bounds, cursor):
         """De qual ele chama agora: o gosto dele, vezes o que aprendeu do seu, vezes o que combina com o estado dele."""
-        return self.preferencias.escolher(self._brincadeiras_possiveis(now, bounds, cursor),
+        possiveis = self._brincadeiras_possiveis(now, bounds, cursor)
+        if self.desejos.nome in possiveis and self.perms["desejos"]:
+            return self.desejos.nome
+        return self.preferencias.escolher(possiveis,
                                           combina(self.brain.pool_rates(), self.drives.energy)) or "bola"
 
     def _aprender_travessura(self, contexto, acao, valencia):

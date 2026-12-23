@@ -34,6 +34,11 @@ TYPING_DEGREES = 1.2            # balanço de quem digita, sentado no notebook
 TYPING_HZ = 2.4
 
 
+def _rumo(valor, ligado, passo):
+    """Um passo de animação na direção de 1 (ligado) ou de 0."""
+    return min(1.0, valor + passo) if ligado else max(0.0, valor - passo)
+
+
 def digitacao_graus(sentado, now):
     """Balanço pequeno e rítmico enquanto ele está sentado digitando; zero quando não está."""
     if not sentado:
@@ -41,6 +46,9 @@ def digitacao_graus(sentado, now):
     return TYPING_DEGREES * math.sin(now * math.tau * TYPING_HZ)
 
 from .desenho_la import desenhar_enrolado
+from .danca import ANIMADOS, aplicar, olhos_fechados, passo
+from .desenho_desejos import desenhar_lanche
+from .desenho_fone import ANIMADO, desenhar_fone, desenhar_notinhas
 from .desenho_polvo import POSES, draw_polvo
 from .desenho_rosto import BODY_H, BODY_W, PADRAO, desenhar_balao, desenhar_sonho, draw_face, draw_zzz, lerp_shape
 
@@ -144,8 +152,13 @@ class PetWindow(QWidget):
             target["inner"] = min(0.8, target["inner"] + droop)
             target["outer"] = min(0.8, target["outer"] + droop)
         st.shape = lerp_shape(st.shape, target, 0.22)
-        alvo = POSES.get(st.emotion, POSES["observando"])
+        dancando = st.embalo > 0 and st.jeito in ANIMADOS
+        alvo = POSES["feliz"] if dancando else POSES.get(st.emotion, POSES["observando"])
         st.pose = tuple(atual + (fim - atual) * 0.12 for atual, fim in zip(st.pose, alvo))
+        st.fone = _rumo(st.fone, st.ouvindo, 0.07)
+        if st.embalo == 0:
+            st.jeito = st.jeito_pedido              # só troca de jeito parado, para o desenho não saltar
+        st.embalo = _rumo(st.embalo, st.ouvindo and st.curtindo and st.jeito == st.jeito_pedido, 0.03)
         if now >= self.next_blink:
             st.blink_until = now + 0.13
             self.next_blink = now + random.uniform(2.5, 6.0)
@@ -186,20 +199,28 @@ class PetWindow(QWidget):
         p.save()
         p.translate(CX + jitter_x, CY + jitter_y)
         p.rotate(self.body.angle + sway + st.lean + digitacao_graus(st.at_desk, time.monotonic()))
+        aplicar(p, passo(st.jeito, st.embalo, time.monotonic(), st.animo_musica))
+        fechados = st.feliz_fechado() or olhos_fechados(st.jeito, st.embalo, time.monotonic())
         blink = 0.08 if time.monotonic() < st.blink_until else 1.0
         if self.aparencia.corpo == "polvo":
-            draw_polvo(p, st.shape, st.gaze, blink, st.emotion, st.feliz_fechado(), self.aparencia, st.pose,
+            draw_polvo(p, st.shape, st.gaze, blink, st.emotion, fechados, self.aparencia, st.pose,
                        time.monotonic(), st.nado)
         else:
-            draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=st.feliz_fechado(), aparencia=self.aparencia)
+            draw_face(p, st.shape, st.gaze, blink, st.emotion, carinho=fechados, aparencia=self.aparencia)
+        desenhar_fone(p, self.aparencia.corpo, st.fone)
+        desenhar_lanche(p, self.aparencia.corpo, st.lanche, time.monotonic())
         if st.enrolado > 0:
             desenhar_enrolado(p, BODY_W, BODY_H, st.enrolado)
         p.restore()
 
         if st.emotion == "dormindo":
             draw_zzz(p, CX + jitter_x, CY + jitter_y, time.monotonic(), self.aparencia.aviso)
+        desenhar_notinhas(p, CX, CY - BODY_H / 2, st.embalo, time.monotonic(),
+                           st.animo_musica >= ANIMADO)
         if st.sonho and st.emotion == "dormindo":
             desenhar_sonho(p, CX - BODY_W * 0.42, CY - BODY_H / 2, st.sonho, time.monotonic())
+        elif st.balao_until <= time.monotonic() < st.pensamento_ate:
+            desenhar_sonho(p, CX - BODY_W * 0.42, CY - BODY_H / 2, st.pensamento, time.monotonic())
         if time.monotonic() < st.exclamacao_until:         # quer sentar e o notebook está longe: um "!" só
             p.setPen(self.aparencia.aviso)
             p.setFont(QFont("Consolas", 16, QFont.Bold))

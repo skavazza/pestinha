@@ -41,11 +41,13 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_conteudo.py` | Etapa 2 do multipet: conteúdo por pet (frases, cartazes, memes, imagens). |
 | `test_convite.py` | Convite para brincar: entediado, ele traz a bolinha, espera, e aceitar ou ignorar tem o efeito certo. |
 | `test_costumes.py` | Costumes: ele aprende em que situação vale a pena chamar, aprontar ou sentar, devagar e sem nunca desistir de vez. |
+| `test_desejos.py` | Desejos: nascem do que ele precisa, duram, se realizam sozinhos ou com você, e somem sem frustrar. |
 | `test_digitacao.py` | Balanço de digitação: só enquanto ele está sentado no notebook, pequeno e rítmico. |
 | `test_escolha_pet.py` | Etapa 3 do multipet: escolha do personagem nas configurações e o nome certo em cada texto. |
 | `test_expressao_continua.py` | Rosto contínuo: a forma dos olhos segue (valência, ativação) do cérebro, misturando as predefinidas. |
 | `test_falas_ia.py` | Falas com IA local: o filtro, o estoque por situação, o controlador e a conversa com o Ollama. |
 | `test_festa.py` | Fogos de artifício ligados à rede e brincadeira mais animada quando feliz. |
+| `test_fone.py` | Fone de ouvido: quando há música, quando não há, o que ele mostra e o que nunca faz sem permissão. |
 | `test_frases.py` | Frases: regras de negação, intensidade e pedidos, e a IA local que só devolve o sentimento. |
 | `test_giro_antecipacao.py` | Antecipação do giro: antes de pular girando, ele se inclina para o lado oposto e só então pula. |
 | `test_habilidades.py` | Habilidades do personagem: nadar, tinta, camuflagem e borda da tela. |
@@ -63,6 +65,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_migracao.py` | Etapa 1 do multipet: memória por pet (memory/pets/<pet>/) e a migração da versão antiga. |
 | `test_monitor.py` | Monitor neural e painel de sentimentos: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado. |
 | `test_motivos.py` | O porquê de cada ação: o motivo vem das ligações da rede, e o monitor mostra a última ação com ele. |
+| `test_musica.py` | Gosto musical: o que conta como gostar, o estilo, a privacidade do navegador e o que o pet aprende. |
 | `test_notas.py` | Anotações que o pet pode ler: só as liberadas, comentário, cobrança, esquecimento e a oferta de lembrete. |
 | `test_nucleo.py` | Testes dos módulos puros: nada de Qt, nada de Windows. |
 | `test_paineis.py` | Painéis do menu (monitor neural e painel de sentimentos): abrir à mão deve manter o painel na tela. |

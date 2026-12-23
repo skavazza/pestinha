@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import config
+from ..core.musica import GostoDaPessoa, GostoDoPet, resumo_musical
 from ..core.rotina import Rotina
 from ..sense import timeline
 from ..store import apagar_arquivo
@@ -162,6 +163,11 @@ class SettingsDialog(QDialog):
                 desc.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 10)
                 self.descricoes[key] = desc
                 layout.addWidget(desc)
+                if key == "gosto_musical":
+                    self.musica_resumo = QLabel()
+                    self.musica_resumo.setWordWrap(True)
+                    self.musica_resumo.setContentsMargins(0, 0, Interruptor.CHAVE_W + 16, 12)
+                    layout.addWidget(self.musica_resumo)
                 if key == "horarios":
                     self.horarios_resumo = QLabel()
                     self.horarios_resumo.setWordWrap(True)
@@ -197,6 +203,7 @@ class SettingsDialog(QDialog):
                 layout.addWidget(pasta)
                 self._update_history_label()
                 self._mostrar_horarios()
+                self._mostrar_musica()
             root.addWidget(group)
 
         if not first_run:
@@ -381,6 +388,16 @@ class SettingsDialog(QDialog):
         if ligado:
             self.horarios_resumo.setText(Rotina(self.paths.rotina, True).resumo())
 
+    def _mostrar_musica(self):
+        """Mostra o que ele sabe do seu gosto musical, e do que o personagem escolhido está gostando."""
+        ligado = self.perms["gosto_musical"]
+        self.musica_resumo.setVisible(ligado)
+        if ligado:
+            pet = config.load_pet(self.paths, self.perms["pet"])
+            self.musica_resumo.setText(resumo_musical(
+                GostoDaPessoa(self.paths.musica, True), GostoDoPet(self.paths.pet(pet["id"]).musica, pet["musica"], True),
+                pet["nome"]))
+
     def _update_history_label(self):
         """Mostra quantos minutos de rotina estão gravados."""
         minutes = timeline.count_rows(self.paths.timeline)
@@ -437,6 +454,8 @@ class SettingsDialog(QDialog):
         self.changed.emit({key: value})          # só o campo mudado: o resto é do app
         if key == "horarios":
             self._mostrar_horarios()
+        if key == "gosto_musical":
+            self._mostrar_musica()
 
     def _sync_enabled(self):
         """Liga ou desliga os itens que dependem de 'Travessuras' (memes, fotos, bilhetes)."""
@@ -446,6 +465,9 @@ class SettingsDialog(QDialog):
         self.boxes["falas_ia"].setEnabled(master and self.perms["bilhetes"])
         self.boxes["mostrar_emocao"].setEnabled(self.perms["modo_teste"])
         self.boxes["segurar_cursor"].setEnabled(self.perms["brincadeiras"] and plataforma.TEM_SEGURAR_CURSOR)
+        self.boxes["fone"].setEnabled(plataforma.TEM_SOM)
+        self.boxes["fone_navegador"].setEnabled(plataforma.TEM_SOM and self.perms["fone"])
+        self.boxes["gosto_musical"].setEnabled(plataforma.TEM_SOM and self.perms["fone"])
         for key, desc in self.descricoes.items():
             desc.setEnabled(self.boxes[key].isEnabled())        # a explicação apaga junto com a opção
 

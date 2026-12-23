@@ -13,7 +13,8 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções). O que ficou para d
 - Nunca clica nem move o cursor, nunca rouba o foco, nunca culpa ou pressiona a pessoa. Duas exceções, pedidas pelo dono do
   projeto: cobrar tarefas de notas que a pessoa liberou (`mind/notas_ctl.py`) e segurar o cursor no pega-pega, com a permissão
   `segurar_cursor`, desligada (`mind/jogos_juntos.py`; um teste recusa `setPos` em outro lugar).
-- Só lê nome do programa, ocioso, posição do cursor, geometria das janelas e bateria. Nunca título nem conteúdo.
+- Só lê nome do programa, ocioso, posição do cursor, geometria das janelas e bateria. Nunca título nem conteúdo. Exceção pedida
+  pelo dono, desligada: que programas têm som (`fone`) e artista e título do que toca (`gosto_musical`). Nunca o áudio.
 - Nada vai para a internet sozinho (só a busca de memes, com clique). Programas só abrem com clique da pessoa.
 - Camadas: `core < sense < body < world < mind < ui < controle < app`. `core/` é puro, sem Qt.
 - Números de comportamento em `ajustes.py`, com faixa em `_LIMITES` (um teste recusa constante sem uso).
@@ -39,6 +40,11 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções). O que ficou para d
 | Brincadeiras (bolhas, novelo, caixa, esconde, pega) | `mind/brincadeiras_ctl.py`, `mind/jogo.py`, `mind/jogos_*.py`, desenhos em `world/` | `test_brincadeiras` |
 | De qual brincadeira a pessoa gosta | `core/brincadeiras.py`, `app._escolher_brincadeira`, pesos em `pets/*.json` | `test_brincadeiras` |
 | Habilidades do personagem (nadar, tinta, camuflar, grudar) | `core/habilidades.py`, `mind/habilidades_ctl.py`, `world/tinta.py`, lista em `pets/<id>.json` | `test_habilidades` |
+| Desejos (quais, pesos, fome) | `core/desejos.py`, `app._desejar`, `app._opcoes_de_desejo`, `desejos` em `pets/*.json` | `test_desejos` |
+| Poltrona, café, biscoito, observar, refletir | `mind/sossego.py`, `world/poltrona.py`, `body/desenho_desejos.py`, `app._atualizar_sossego` | `test_desejos` |
+| Fone de ouvido, notinhas | `sense/som.py`, `body/desenho_fone.py`, `app._ouvir_musica`, `app._pode_curtir` | `test_fone` |
+| Dançar, bater cabeça, relaxar | jeito por estilo em `core/musica.py` (`JEITOS`, `jeito_de_ouvir`), movimento em `body/danca.py` | `test_fone` |
+| Gosto musical (seu e do pet) | `core/musica.py`, `mind/musica_ctl.py`, `ui/gosto_musical.py`, `assets/comum/estilos.json`, `musica` em `pets/*.json` | `test_musica` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
 | Painel de sentimentos | `ui/sentimentos.py` (chave `greve`, por causa da posição salva), contas em `core/sentimentos.py` | `test_sentimentos` |
@@ -123,6 +129,36 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Medido no Kraken: `WANDER` 6 a 8 Hz navegando ou com tédio, 13 com novidade; `SETTLE` 7 com música, 12 com carinho; `WATCH` até 3.
 - A tinta é reflexo do susto (`app._soltar_tinta`), não entra no sorteio.
 - O nado desenha os tentáculos até 30 px abaixo do corpo (`ALCANCE_NADO`): a imagem guardada cresce só enquanto ele nada.
+
+### Desejos (`core/desejos.py`, `mind/sossego.py`)
+
+- Um por vez: `necessidades` dá peso e motivo pelo estado, vezes o gosto do personagem, o aprendido e a saciedade. Desejo novo:
+  `NOMES`, `necessidades` e um tema em `desenho_desejos.TEMAS`; se tem cena, também `SOSSEGO` (core e motivos) e uma classe.
+- `SossegoController` herda de `BrincadeirasController`, com a missão `("desejo", controlador)`. Para pelos mesmos motivos
+  (`impedido_de_brincar`), mas digitar não para: são cenas quietas. `realizou` só é marcado quando a cena vai até o fim.
+- Só os de sossego ele começa por desejo. Os outros não criam interrupção nova: o desejo escolhe **qual** brincadeira ou nado,
+  quando o convite ou a rede já decidiram a hora; carinho e música só esperam acontecer.
+- Sentado no notebook ele não começa (sairia do trabalho). Não realizar nunca frustra, e ele nunca pede: seria pressão.
+- Observar é seguir o cursor com os olhos. **Não ler a tela.** A fome só pesa no sorteio.
+- A poltrona fica atrás dele e deixa passar cliques; "sentar" é `PetState.desvio`. Em `app._aconchegado` (caixa ou poltrona) dorme.
+- Simulado, fora do notebook: 1 cena de sossego por hora navegando e 2 a 2,6 com você trabalhando.
+
+### Música (`sense/som.py`, `mind/musica_ctl.py`)
+
+- `plataforma.programas_com_som` lê o medidor de volume por programa (3 a 6 ms, na thread do Qt); `midia_tocando` lê o que toca
+  (uns 40 ms, **sempre em outra thread**). As duas falam com o Windows só por ctypes, pela posição do método na tabela.
+- O fone entra com 4 s de som e sai com 10 s de silêncio. `PetState.fone` e `embalo` são só animação (0 a 1).
+- Tocando, o sentido `SOUND` fica em 1 com qualquer programa na frente. Medido: `CALM` passa de 2 para 8 Hz trabalhando, e
+  `SENTAR` não muda (11 para 10,7 no Kraken).
+- A dança é só desenho (`danca.passo`): o corpo não sai do lugar, e o compasso é fixo, porque ele não ouve o áudio. O jeito só
+  troca com `embalo` em 0, senão o desenho saltaria. Ocupado ou sentado, só balança (`app._escolher_jeito`).
+- Seu gosto: 60 s da mesma faixa valem +1, trocar antes de 20 s, -0,5. O do pet sobe 2 a 4% por música e 12% com carinho, e
+  nunca desce. Ele nunca reclama de música.
+- **A IA não escolhe o estilo de propósito.** Medido com qwen2.5:3b, fora da lista: 12 de 20 certos, e perguntar de dois
+  jeitos e exigir a mesma resposta ainda deu 6 errados em 15. Ela só diz se um vídeo do navegador é música: os 6 vídeos
+  comuns foram barrados, e música de artista pouco conhecido às vezes também (melhor assim).
+- Do navegador, nada é gravado antes de se saber que é música. **Nome de música ou canal nunca vai para o log.**
+- No Windows, o Firefox aparece como um número (`senses.FIREFOX`). Spotify e YouTube não informam o gênero.
 
 ### Sonhos (`core/sonhos.py`)
 

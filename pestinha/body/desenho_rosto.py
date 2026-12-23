@@ -15,6 +15,8 @@ from PySide6.QtGui import QColor, QFont, QPainterPath, QPen, QPolygonF
 
 from ..ajustes import ZZZ_PERIODO as ZZZ_PERIOD, ZZZ_QUANTIDADE as ZZZ_COUNT
 
+from .desenho_desejos import TEMAS
+
 BODY_W, BODY_H = 120, 90
 FRAME = QColor("#63e56f")
 SHELL = QColor("#101512")
@@ -221,7 +223,7 @@ def draw_zzz(p, cx, cy, now, cor=EYE):
 
 
 def desenhar_sonho(p, x, y, tipo, now):
-    """Nuvem de pensamento com o tema do sonho: coração, bolinha, papel com um X ou a placa do castigo."""
+    """Nuvem de pensamento com o tema: coração, bolinha, papel com um X, a placa do castigo ou um desejo."""
     p.save()
     p.translate(x, y + 1.5 * math.sin(now * 1.3))
     p.setPen(QPen(QColor("#2a2740"), 1.2))
@@ -235,14 +237,16 @@ def desenhar_sonho(p, x, y, tipo, now):
         nuvem = nuvem.united(bola)
     p.drawPath(nuvem)
     p.translate(0, -20)
-    if tipo == "carinho":
+    if tipo in TEMAS:
+        TEMAS[tipo](p)
+    elif tipo == "carinho":
         coracao = QPainterPath(QPointF(0, 7))
         coracao.cubicTo(-13, -2, -6, -10, 0, -4)
         coracao.cubicTo(6, -10, 13, -2, 0, 7)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor("#e8476a"))
         p.drawPath(coracao)
-    elif tipo == "brincadeira":
+    elif tipo in ("brincadeira", "bola"):
         p.setPen(QPen(QColor("#6f8f1e"), 1.2))
         p.setBrush(QColor("#c9e265"))
         p.drawEllipse(QPointF(0, 0), 7, 7)

@@ -11,6 +11,9 @@ O corpo do pet: a janela com o rosto, o estado que ele mostra, o comportamento (
 | `behavior.py` | Como a rede e a emoção viram movimento. |
 | `bolinha.py` | A janela da bolinha: desenho e mouse. |
 | `brincadeira.py` | Como o pet brinca: chuta a bolinha, arremessa no cursor, cola post-its. |
+| `danca.py` | O movimento de cada jeito de ouvir música: curtir, dançar, gingar, bater cabeça ou relaxar. |
+| `desenho_desejos.py` | O tema de cada desejo na nuvem de pensamento, e o café e o biscoito que ele segura. |
+| `desenho_fone.py` | O fone de ouvido de quando toca música e as notinhas que sobem. |
 | `desenho_la.py` | O fio de lã: as cores do novelo e as voltas em torno do pet enrolado. |
 | `desenho_polvo.py` | O corpo de polvo: cabeça redonda e seis tentáculos que balançam. |
 | `desenho_rosto.py` | Só o que se desenha do pet: moldura, olhos, brilho, acessórios e os Zzz. |

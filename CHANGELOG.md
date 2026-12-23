@@ -1,5 +1,30 @@
 # Histórico de versões
 
+## Desejos
+
+- Ele agora **quer coisas**: um desejo por vez, que nasce do que ele precisa e do jeito dele, dura até umas duas horas e aparece
+  numa nuvem de pensamento, no menu e no monitor neural.
+- Cinco são novos, em **Sossego**, no menu do botão direito: descansar na poltrona (com sono, ele cochila ali), cafezinho,
+  biscoito, sentar e ver o que você faz, e refletir. Os outros são carinho, música, as brincadeiras e nadar.
+- Na boa hora ele realiza sozinho; você também pode oferecer. Conseguindo, fica feliz e passa a gostar mais daquilo.
+- **Fome**, bem leve: só dá vontade de biscoito. Ele se serve sozinho, nunca passa mal e nunca cobra.
+- Se não der, ele esquece, sem frustração. Desliga em **Desejos**, nas configurações, no grupo Brincadeira.
+
+## Música
+
+- **Fone de ouvido com música** (desligado): quando toca música, mesmo atrás de outras janelas, ele põe um fone, balança e
+  solta notinhas. Com você trabalhando ou digitando, fica só o fone. A rede dele também sente e fica mais calma. Só no Windows.
+- **Contar o som do navegador** (desligado): para quem ouve música por lá. Vídeo e reunião também contam para o fone.
+- **Aprender meu gosto musical** (desligado): ele lê o artista e o título, aprende do que você gosta (ouvir conta a favor,
+  pular conta contra) e passa a gostar também. Com o que ele gosta, balança mais, solta mais notinhas e fica de humor melhor.
+- O estilo muda o jeito de ouvir, com **Aprender meu gosto musical** ligado: dança com eletrônica, funk e pop; ginga com samba,
+  forró, sertanejo e reggae; bate cabeça com rock, metal e rap; relaxa de olhos fechados com clássica, jazz, MPB, trilhas e gospel.
+  Dança uns 30 segundos e descansa uns 20. Cansado, só relaxa; do que não gosta, só balança.
+- Janela **Gosto musical...**, no menu dele: mostra o que ele aprendeu, deixa dizer o estilo de um artista e esquecer um ou todos.
+- Cada personagem nasce com um gosto: Kraken, eletrônica e trilhas; Bryan, rock; Jorge, clássica e MPB.
+- `assets/comum/estilos.json` tem uns 350 artistas por estilo, e você pode acrescentar os seus.
+- Mais programas de música reconhecidos: Apple Music, iTunes, Deezer, Tidal, Amazon Music, Winamp e outros.
+
 ## O Kraken nada
 
 - Habilidades só do Kraken, no menu do botão direito, em **Habilidades**. Ele também usa todas sozinho:

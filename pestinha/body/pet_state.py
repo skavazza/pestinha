@@ -34,12 +34,19 @@ class PetState:
         self.gaze = (0.0, 0.0)
         self.exclamacao_until = 0.0     # "!" de quem quer sentar e o notebook está fora do alcance
         self.sonho = None               # com o que está sonhando ("carinho", "brincadeira"...), ou None
+        self.pensamento, self.pensamento_ate = None, 0.0     # tema da nuvem (body/desenho_desejos.py) e até quando
+        self.lanche = None              # ("cafe" ou "biscoito", quanto já foi, de 0 a 1) que ele segura
         self.balao_until = 0.0          # até quando mostra o balãozinho (convites e brincadeiras)
         self.balao_texto = "Brinca?"
         self.desvio = (0.0, 0.0)        # px entre o corpo e o desenho dele: dentro da caixa ou escondido
         self.visivel = None             # (l, t, r, b) da tela em que ele aparece; None = inteiro
         self.opacidade = 1.0
         self.enrolado = 0.0             # 0 a 1: voltas de lã em volta dele
+        self.ouvindo = False            # toca música: ele põe o fone (fone, de 0 a 1, é a animação de pôr e tirar)
+        self.curtindo = False           # e pode balançar e soltar notinhas (embalo, de 0 a 1, é a animação disso)
+        self.fone = self.embalo = 0.0
+        self.jeito = self.jeito_pedido = "curtir"     # um de core/musica.JEITOS: o de agora e o que a música pede
+        self.animo_musica = 0.0         # -1 a 1: o quanto gosta do que está tocando; muda o balanço e as notinhas
         self.para_frente = False        # pede que a janela dele volte para a frente das outras do pet
         self.segurando_cursor = False   # é ele que move o cursor agora: isso não é carinho seu
         self.lean = 0.0                # graus de inclinação de preparo (antes de girar) e o alvo dela

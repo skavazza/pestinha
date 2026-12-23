@@ -14,6 +14,7 @@ from .. import config, plataforma
 from ..body.pet import cursor_pos
 from ..core.atalhos import Atalhos
 from ..core.brincadeiras import NOMES
+from ..core.desejos import NOMES as NOMES_DESEJOS, SOSSEGO
 from ..core.habilidades import NOMES as NOMES_HABILIDADES
 from ..core.frases import analisar
 from ..mind.motivos import entendeu, ouviu
@@ -141,6 +142,9 @@ class InteracaoMixin:
             act.setEnabled(enabled)
             act.triggered.connect(fn)
 
+        if perms["desejos"] and self.desejos.nome is not None and not self.asleep:
+            item(f"{self.nome} quer {NOMES_DESEJOS[self.desejos.nome]}", lambda: None, False)
+            menu.addSeparator()
         item("Cutucar", self.menu_poke, perms["cutucar"])
         item("Dar carinho", self.menu_caress, perms["carinho"])
         item("Falar com ele...", self.open_conversa)
@@ -149,6 +153,7 @@ class InteracaoMixin:
         item("Guardar a bolinha", self.menu_store_ball, perms["bolinha"] and not self.ball_stored)
         self._menu_de_brincadeiras(menu)
         self._menu_de_habilidades(menu)
+        self._menu_de_sossego(menu)
         menu.addSeparator()
         item("Pedir para dormir", self.menu_sleep, not self.asleep)
         item("Pedir para trabalhar", self.menu_pedir_trabalho)
@@ -163,6 +168,8 @@ class InteracaoMixin:
         else:
             item(f"Foco de {FOCO_DO_MENU_MIN} minutos", self.menu_foco)
         item("Anotações...", self.open_anotacoes)
+        if perms["gosto_musical"]:
+            item("Gosto musical...", self.open_gosto_musical)
         self._menu_de_programas(menu)
         menu.addSeparator()
         item("Cantinho do castigo", lambda: self.castigo.toggle(self.bounds()))
@@ -256,6 +263,27 @@ class InteracaoMixin:
             acao.setEnabled(not motivo)
             acao.triggered.connect(lambda _=False, n=nome: self.menu_habilidade(n))
 
+    def _menu_de_sossego(self, menu):
+        """Submenu Sossego: oferecer a poltrona, um café, um biscoito..."""
+        sossego = menu.addMenu("Sossego")
+        motivo = "ligue \"Desejos\" nas configurações" if not self.perms["desejos"] else self._por_que_nao()
+        if motivo:
+            sossego.addAction(f"Agora não: {motivo}").setEnabled(False)
+        elif self.sossego.ativo:
+            sossego.addAction("Parar").triggered.connect(lambda: self.sossego.encerrar(time.monotonic()))
+        for nome, texto in SOSSEGO.items():
+            acao = sossego.addAction(texto)
+            acao.setEnabled(not motivo)
+            acao.triggered.connect(lambda _=False, n=nome: self.menu_sossego(n))
+
+    def menu_sossego(self, nome):
+        """Menu: 'Sossego' (levanta do notebook; no ar ou tombado, espera uns segundos)."""
+        if self._congelado():
+            return
+        now = time.monotonic()
+        self._largar_tudo(now)
+        self.sossego_pedido = (nome, now + PEDIDO_ESPERA_S)
+
     def menu_habilidade(self, nome):
         """Menu: 'Habilidades' (levanta do notebook; no ar ou tombado, espera uns segundos)."""
         if self._congelado():
@@ -274,8 +302,9 @@ class InteracaoMixin:
 
     def _largar_tudo(self, now):
         """Você pediu outra coisa: vale o último pedido, ele desce se estiver nadando e sai do notebook."""
-        self.brincadeira_pedida = self.habilidade_pedida = None
+        self.brincadeira_pedida = self.habilidade_pedida = self.sossego_pedido = None
         self.habilidades.parar(now)
+        self.sossego.encerrar(now)
         if self.mesa.sentado:
             self.mesa.levantar_arrancado(now)
             self.sentou_em = None
@@ -332,8 +361,10 @@ class InteracaoMixin:
         if self._congelado():
             return
         now = time.monotonic()
-        self.brincadeira_pedida = self.habilidade_pedida = None
+        self.brincadeira_pedida = self.habilidade_pedida = self.sossego_pedido = None
         self.habilidades.parar(now)
+        if self.sossego.ativo and self.sossego.atual.nome != "poltrona":     # na poltrona também
+            self.sossego.encerrar(now)
         if self.brincadeiras.ativo and self.brincadeiras.atual.nome != "caixa":      # na caixa ele pode dormir
             self.brincadeiras.encerrar(now)
         self.drives.energy = min(self.drives.energy, 0.1)
@@ -347,6 +378,7 @@ class InteracaoMixin:
         self.convite.cancelar(time.monotonic())
         self.brincadeiras.encerrar(time.monotonic())
         self.habilidades.parar(time.monotonic())
+        self.sossego.encerrar(time.monotonic())
         self.mischief_ctl.pedir(time.monotonic())
 
     def menu_alternar_notebook(self):
@@ -365,4 +397,5 @@ class InteracaoMixin:
             self.costumes.aprender("notebook", self.activity, 0.6)
         self.brincadeiras.encerrar(time.monotonic())
         self.habilidades.parar(time.monotonic())
+        self.sossego.encerrar(time.monotonic())
         self.mesa.pedir(time.monotonic())

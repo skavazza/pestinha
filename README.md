@@ -53,6 +53,8 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Tem humor** | Um dia bom o deixa mais animado por horas; um dia ruim, mais quieto. Passa sozinho, e dormir ajuda. |
 | **Conhece os seus horários** | Opcional: aprende quando você costuma estar por perto, cochila na sua ausência e festeja a chegada. |
 | **Aprende palavras** | Fale com ele e mostre o que cada palavra quer dizer, com carinho, brincadeira ou botões. |
+| **Tem desejos** | Quer uma coisa de cada vez: poltrona, cafezinho, biscoito, ver o que você faz, refletir, brincar ou carinho. Realiza sozinho na boa hora, ou você oferece no menu. |
+| **Ouve música com você** | Opcional, no Windows: põe um fone quando toca música e, se você deixar, aprende seus artistas e estilos, passa a gostar também e dança, bate cabeça ou relaxa conforme o estilo. |
 | **Personalidade** | Curiosidade, vontade de brincar e paciência, ajustáveis nas configurações para cada personagem. |
 | **Painel de sentimentos** | Quanto de raiva e de tristeza ele acumulou, o que está pesando, o que acalma e como foi a última hora. |
 | **Monitor neural** | Mostra o cérebro dele ao vivo e, em uma linha, a última coisa que ele fez e por quê. O cérebro gira sozinho; clique numa área ou num neurônio para explorar, ou em "O que aprendeu" para ver as ligações que nasceram depois. |
@@ -178,6 +180,7 @@ acima) e ligue **Entender frases com IA local** nas Configurações, em Interaç
 - **Bolinhas, notebook e suas fotos:** `assets/comum/`, valem para qualquer personagem
   ([assets/LEIA-ME.txt](assets/LEIA-ME.txt)).
 - **Programas que ele reconhece:** `assets/comum/programas.json` soma programas à lista de trabalho, jogo, música etc.
+- **Estilos de música:** `assets/comum/estilos.json` diz o estilo de cada artista; acrescente os seus.
 - **Personalidade:** `pets/bryan.json` (semente da rede, temperamento, pesos de brincadeira, reação ao notebook).
 - **Números do comportamento:** `pestinha/ajustes.py`, todos validados ao abrir.
 

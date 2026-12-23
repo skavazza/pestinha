@@ -27,6 +27,8 @@
     "esconde": 1.0,
     "pega": 1.6
   },
+  "desejos": {"cafe": 1.6, "poltrona": 1.4, "refletir": 1.4},
+  "musica": {"classica": 0.4, "mpb": 0.3, "funk": -0.3},
   "reacao_notebook": "bravo",
   "aparencia": {
     "moldura": "#e2b13c",

@@ -5,6 +5,7 @@ O motivo sai da rede (core/porque.py) quando foi ela que decidiu, ou é um fato 
 Se nada na rede explica a ação, a frase diz isso. Fica só na memória do programa: não é gravado.
 """
 
+from ..core.desejos import NOMES as DESEJOS
 from ..core.porque import caminho
 from ..core.sonhos import situacao_de
 
@@ -28,7 +29,7 @@ CAUSAS = {
     "SILENCE": "você estava sem mexer no computador",
     "WORK": "você estava trabalhando",
     "PLAY": "você estava jogando",
-    "SOUND": "você estava no programa de música",
+    "SOUND": "tocava música",
     "SOCIAL": "você estava conversando",
     "WEB": "você estava navegando",
     "FATIGUE": "a energia dele estava baixa",
@@ -86,9 +87,13 @@ BRINCADEIRAS = {"bolhas": "Soprou bolhas de sabão", "novelo": "Foi atrás do no
                 "pega": "Chamou você para o pega-pega"}
 HABILIDADES = {"nadar": "Foi nadar pela tela", "tinta": "Soltou tinta e fugiu", "camuflar": "Ficou camuflado",
                "grudar": "Subiu pela borda da tela"}
+SOSSEGO = {"poltrona": "Foi descansar na poltrona", "cafe": "Foi tomar um cafezinho", "biscoito": "Foi comer um biscoito",
+           "observar": "Sentou para ver o que você faz", "refletir": "Sentou para refletir"}
+OUVINDO = {"dancar": "Começou a dançar", "gingar": "Entrou no gingado", "agitar": "Começou a bater cabeça",
+           "relaxar": "Relaxou ouvindo música"}
 SONHOS = {"carinho": "o seu carinho", "brincadeira": "a brincadeira com você", "dispensa": "algo que você dispensou",
           "castigo": "o cantinho do castigo"}
-ENQUANTO = {"WORK": "enquanto você trabalhava", "PLAY": "enquanto você jogava", "SOUND": "com o programa de música aberto",
+ENQUANTO = {"WORK": "enquanto você trabalhava", "PLAY": "enquanto você jogava", "SOUND": "enquanto tocava música",
             "SOCIAL": "enquanto você conversava", "WEB": "enquanto você navegava"}
 
 
@@ -136,6 +141,13 @@ def aprendido(costumes, quantos=3, preferida=None):
     if preferida:
         partes.insert(0, f"a sua brincadeira preferida é {preferida}")
     return "Aprendeu com você: " + " · ".join(partes) if partes else None
+
+
+def querendo(desejos):
+    """'Quer um cafezinho: você está trabalhando.', ou None."""
+    if desejos.nome is None:
+        return None
+    return f"Quer {'muito ' if desejos.forca >= 0.9 else ''}{DESEJOS[desejos.nome]}: {desejos.porque}."
 
 
 def frase(acao, trilha):

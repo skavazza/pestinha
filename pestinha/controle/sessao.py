@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 from .. import config, store
 from ..ui.anotacoes import JanelaAnotacoes
 from ..ui.conversa import JanelaConversa
+from ..ui.gosto_musical import JanelaGostoMusical
 from ..ui.lembretes import JanelaLembretes
 from ..ui.ui import SettingsDialog
 
@@ -26,12 +27,16 @@ class SessaoMixin:
 
     def apply_perms(self, new):
         """Chamado pela tela de configurações: aplica e grava na hora."""
-        was_routine, conhecia = self.perms["rotina"], self.perms["horarios"]
+        was_routine, conhecia, aprendia = (self.perms[k] for k in ("rotina", "horarios", "gosto_musical"))
         self.store.update(new)
         if was_routine and not self.perms["rotina"]:
             self.timeline.close()      # grava o minuto em andamento e para
         if conhecia and not self.perms["horarios"]:
             self.rotina.esquecer()     # a tela avisa: desligar apaga
+        if aprendia and not self.perms["gosto_musical"]:
+            self.esquecer_gosto_musical()
+            if self.janela_gosto:
+                self.janela_gosto.close()
         if not self.perms["entender_frases"]:
             self.ouvido.cancelar()
         self.prof = config.profile(self.perms)
@@ -100,6 +105,8 @@ class SessaoMixin:
         self.ball.setVisible(bola_visivel)
         if not visible or not self.perms["brincadeiras"]:
             self.brincadeiras.recolher(time.monotonic())
+        if not visible or not self.perms["desejos"]:
+            self.sossego.recolher(time.monotonic())
         if not visible:
             self.habilidades.recolher()
         if not visible or not self.perms["fogos"]:
@@ -147,6 +154,14 @@ class SessaoMixin:
         self.janela_anotacoes.raise_()
         self.janela_anotacoes.activateWindow()
 
+    def open_gosto_musical(self):
+        """Abre (ou traz para a frente) a janela com o seu gosto musical."""
+        if not (self.janela_gosto and self.janela_gosto.isVisible()):
+            self.janela_gosto = JanelaGostoMusical(self)
+            self.janela_gosto.show()
+        self.janela_gosto.raise_()
+        self.janela_gosto.activateWindow()
+
     def open_conversa(self):
         """Abre a janela para falar com o pet (ou traz para frente se já estiver aberta)."""
         if not (self.janela_conversa and self.janela_conversa.isVisible()):
@@ -162,7 +177,8 @@ class SessaoMixin:
         parado_agora = self.paused or not self.perms["ativo"]
         if parado_agora:
             self.brincadeiras.recolher(now)
-            self.brincadeira_pedida = self.habilidade_pedida = None
+            self.sossego.recolher(now)
+            self.brincadeira_pedida = self.habilidade_pedida = self.sossego_pedido = None
             self.habilidades.limpar()                        # ele fica onde está, até você retomar
             self.ouvido.cancelar()
             self.falas.cancelar()                            # nada de IA trabalhando com o pet parado
@@ -240,9 +256,11 @@ class SessaoMixin:
             ("o cantinho", self.castigo.salvar),
             ("os costumes", self.costumes.salvar),
             ("as brincadeiras", self.preferencias.salvar),
+            ("os desejos", self.desejos.salvar),
             ("os sonhos", self.sonhos.salvar),
             ("as palavras", self.palavras.salvar),
             ("o humor", self.humor.salvar),
+            ("o gosto musical", lambda: self.perms["gosto_musical"] and self.gosto_musical.salvar()),
             ("os horários", lambda: self.perms["horarios"] and self.rotina.salvar()),
             ("o condicionamento", self.conditioning.save),
             ("o protesto", self.protest_ctl.save),
@@ -270,6 +288,7 @@ class SessaoMixin:
             self.festa.fechar()
             self.revolucao.fechar()
             self.brincadeiras.recolher(time.monotonic())
+            self.sossego.recolher(time.monotonic())
             self.habilidades.recolher()
             if not self.wiping:
                 self.protest_ctl.drop_sign()

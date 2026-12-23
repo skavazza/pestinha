@@ -17,4 +17,5 @@ Objetos que aparecem na tela: post-its, memes, cartazes, notebook, fogos e a jan
 | `notebook.py` | O notebook do pet (só o desenho e o arrastar). |
 | `novelo.py` | O novelo de lã: rola como a bolinha e vai deixando um fio pelo chão. |
 | `objetos.py` | Os post-its, memes e fotos que o pet traz, como janelas na tela. |
+| `poltrona.py` | A poltrona em que o pet senta para descansar, tomar café, observar e refletir: só o desenho. |
 | `tinta.py` | A nuvem que o polvo solta quando leva um susto: cresce, clareia e some em poucos segundos. |

@@ -87,9 +87,45 @@ INTERVALO_CONVITE_TESTE_S = 30.0    # o mesmo, no modo teste
 TAXA_PREFERENCIA = 0.2          # quanto cada resultado muda o gosto por uma brincadeira (core/brincadeiras.py)
 FORCA_PREFERENCIA = 0.9         # gosto de -1 a 1 vira peso de 0,4 a 2,5 no sorteio da brincadeira
 FORCA_ESTADO = 2.0              # sono, animação ou curiosidade no máximo: a brincadeira que combina pesa 1 + isto
+DESEJO_PRIMEIRO_S = 120.0       # s depois de abrir o programa até o primeiro desejo (core/desejos.py)
+DESEJO_INTERVALO_S = 900.0      # s sem querer nada, depois de realizar ou esquecer
+DESEJO_INTERVALO_TESTE_S = 15.0     # o mesmo, no modo teste
+DESEJO_CRESCE_S = 900.0         # s até o desejo ficar o mais forte possível
+DESEJO_DURA_S = 7200.0          # s acordado até ele esquecer o que queria
+DESEJO_MOSTRA_S = 240.0         # s entre uma nuvem de pensamento e outra
+PENSAMENTO_DESEJO_S = 5.0       # e quanto cada uma fica
+GANHO_DESEJO = 0.01             # por segundo: chance de resolver realizar, com o desejo no máximo
+TAXA_DESEJO = 0.1               # quanto realizar um desejo o faz gostar mais daquilo
+FORCA_DESEJO = 0.7              # gosto aprendido no máximo dobra o peso no sorteio
+SACIEDADE_S = 5400.0            # s até poder querer a mesma coisa como antes
+FOME_S = 10800.0                # s acordado de sem fome nenhuma a fome total
+POLTRONA_S = 90.0               # s descansando na poltrona
+CAFE_S = 60.0                   # s tomando café
+BISCOITO_S = 12.0               # s comendo um biscoito
+OBSERVAR_S = 120.0              # s vendo o que você faz
+REFLETIR_S = 60.0               # s refletindo
+DESCANSO_POLTRONA_S = 1200.0    # s de poltrona que encheriam a energia, acordado
+ENERGIA_CAFE = 0.06             # energia que um cafezinho dá
 GANHO_HABILIDADE = 0.002        # habilidades por segundo, por Hz de WANDER mais SETTLE (core/habilidades.py)
 INTERVALO_HABILIDADE_S = 600.0  # s entre uma habilidade e outra, por vontade dele
 INTERVALO_HABILIDADE_TESTE_S = 30.0     # o mesmo, no modo teste
+MUSICA_VOLUME = 0.002           # de 0 a 1: abaixo disto, o programa está em silêncio (sense/som.py)
+MUSICA_LIGA_S = 4.0             # s de som seguido até ele pôr o fone
+MUSICA_FALHA_S = 2.0            # silêncio maior que este recomeça a conta de cima
+MUSICA_DESLIGA_S = 10.0         # s de silêncio até tirar o fone: a pausa entre duas faixas não conta
+LER_MUSICA_S = 3.0              # s entre uma leitura e outra do que está tocando (mind/musica_ctl.py)
+MUSICA_OUVIDA_S = 60.0          # s da mesma música para contar que você ouviu
+MUSICA_PULADA_S = 20.0          # trocar antes disto é não querer
+TAXA_MUSICA = 0.2               # quanto cada música muda o que ele sabe do seu gosto (core/musica.py)
+CONVIVIO_MUSICA = 0.02          # quanto ele passa a gostar de um estilo a cada música ouvida com você
+INTERVALO_FESTA_MUSICA_S = 1800.0   # s entre um pulinho e outro ao reconhecer uma música querida
+INTERVALO_HUMOR_MUSICA_S = 300.0    # e entre uma melhora de humor e outra por causa de música
+DANCA_S = 30.0                  # s dançando, gingando ou batendo cabeça (core/musica.py)
+DESCANSO_DANCA_S = 20.0         # e s só balançando, antes de dançar de novo
+BATIDA_HZ = 0.8                 # balanços por segundo com o fone
+BATIDA_GRAUS = 3.0              # e quanto ele inclina
+NOTINHA_CADA_S = 7.0            # s entre uma notinha e outra
+NOTINHA_DURA_S = 2.6            # s até ela sumir
 NADO_S = 16.0                   # s nadando antes de descer
 CAMUFLADO_S = 30.0              # s camuflado antes de voltar à cor sozinho
 OPACIDADE_CAMUFLADO = 0.14      # quanto dele ainda se vê
@@ -254,6 +290,42 @@ _LIMITES = {
     "TAXA_PREFERENCIA": (float, 0.0, 1.0),
     "FORCA_PREFERENCIA": (float, 0.0, 3.0),
     "FORCA_ESTADO": (float, 0.0, 10.0),
+    "MUSICA_VOLUME": (float, 0.0, 1.0),
+    "MUSICA_LIGA_S": (float, 0.0, 60.0),
+    "MUSICA_FALHA_S": (float, 0.5, 60.0),
+    "MUSICA_DESLIGA_S": (float, 0.5, 300.0),
+    "LER_MUSICA_S": (float, 0.5, 60.0),
+    "MUSICA_OUVIDA_S": (float, 5.0, 600.0),
+    "MUSICA_PULADA_S": (float, 0.0, 60.0),
+    "TAXA_MUSICA": (float, 0.0, 1.0),
+    "CONVIVIO_MUSICA": (float, 0.0, 1.0),
+    "INTERVALO_FESTA_MUSICA_S": (float, 0.0, 86400.0),
+    "INTERVALO_HUMOR_MUSICA_S": (float, 0.0, 86400.0),
+    "DANCA_S": (float, 1.0, 3600.0),
+    "DESCANSO_DANCA_S": (float, 0.0, 3600.0),
+    "BATIDA_HZ": (float, 0.1, 3.0),
+    "BATIDA_GRAUS": (float, 0.0, 15.0),
+    "NOTINHA_CADA_S": (float, 1.0, 600.0),
+    "NOTINHA_DURA_S": (float, 0.5, 10.0),
+    "DESEJO_PRIMEIRO_S": (float, 0.0, 86400.0),
+    "DESEJO_INTERVALO_S": (float, 0.0, 86400.0),
+    "DESEJO_INTERVALO_TESTE_S": (float, 0.0, 3600.0),
+    "DESEJO_CRESCE_S": (float, 1.0, 86400.0),
+    "DESEJO_DURA_S": (float, 60.0, 604800.0),
+    "DESEJO_MOSTRA_S": (float, 5.0, 86400.0),
+    "PENSAMENTO_DESEJO_S": (float, 0.5, 60.0),
+    "GANHO_DESEJO": (float, 0.0, 10.0),
+    "TAXA_DESEJO": (float, 0.0, 1.0),
+    "FORCA_DESEJO": (float, 0.0, 3.0),
+    "SACIEDADE_S": (float, 1.0, 604800.0),
+    "FOME_S": (float, 60.0, 604800.0),
+    "POLTRONA_S": (float, 5.0, 3600.0),
+    "CAFE_S": (float, 5.0, 3600.0),
+    "BISCOITO_S": (float, 2.0, 600.0),
+    "OBSERVAR_S": (float, 5.0, 3600.0),
+    "REFLETIR_S": (float, 5.0, 3600.0),
+    "DESCANSO_POLTRONA_S": (float, 60.0, 86400.0),
+    "ENERGIA_CAFE": (float, 0.0, 0.5),
     "GANHO_HABILIDADE": (float, 0.0, 1.0),
     "INTERVALO_HABILIDADE_S": (float, 0.0, 86400.0),
     "INTERVALO_HABILIDADE_TESTE_S": (float, 0.0, 3600.0),

@@ -8,7 +8,10 @@ e é gravado a CADA mudança (se o programa cair, a escolha não se perde).
 import random
 
 from .ajustes import BATERIA_FRACA
+from .core.desejos import NOMES as DESEJOS
 from .core.habilidades import validas
+from .core.musica import ESTILOS
+from .mathutil import clamp
 from .paths import pet_id_valido
 from .store import read_json, read_lines, write_json
 
@@ -58,8 +61,12 @@ DEFAULT_PERMISSIONS = {
     "bolinha": True,           # a bolinha para ele brincar
     "convite": True,           # entediado, traz a bolinha e chama você para brincar
     "brincadeiras": True,      # bolhas, novelo, caixa, esconde-esconde e pega-pega
+    "desejos": True,           # quer coisas: poltrona, cafezinho, biscoito, observar, refletir... (core/desejos.py)
     "habilidades": True,       # as do personagem: o Kraken nada, solta tinta, se camufla e sobe pela borda
     "segurar_cursor": False,   # no pega-pega, ele pode puxar e segurar o cursor por um instante
+    "fone": False,             # põe um fone de ouvido quando toca música: lê quais programas estão com som
+    "fone_navegador": False,   # o som do navegador também conta como música
+    "gosto_musical": False,    # lê o nome da música e aprende o seu gosto (core/musica.py)
     "fogos": True,             # fogo de artifício quando ele fica feliz de verdade (rede)
 }
 
@@ -92,6 +99,16 @@ PERMISSION_GROUPS = [
          "Por padrão ele some em jogos, vídeos e apresentações."),
         ("aviso_bateria", "Avisar de bateria fraca",
          f"Traz um post-it quando a bateria chega a {BATERIA_FRACA}% fora da tomada. Só em notebooks."),
+        ("fone", "Fone de ouvido com música",
+         "Quando toca música, mesmo atrás de outras janelas, ele põe um fone e balança. Lê só quais programas estão com "
+         "som e o volume: nunca o áudio, o microfone nem o nome da música. Nada é gravado. Por enquanto, só no Windows."),
+        ("fone_navegador", "Contar o som do navegador",
+         "Para quem ouve música pelo navegador. O Windows não diz o que está tocando: vídeo e reunião também contam."),
+        ("gosto_musical", "Aprender meu gosto musical",
+         "Ele lê o artista e o título do que está tocando, aprende do que você gosta e passa a gostar também. Guarda só "
+         "neste computador, sem datas. No menu dele, em \"Gosto musical...\", você vê tudo e diz o estilo de quem ele não "
+         "conhece. Do navegador, só guarda o que a lista de artistas ou a IA local (Ollama) reconhecer como música. "
+         "Desligar apaga tudo."),
     ]),
     ("Rotina", [
         ("horarios", "Conhecer meus horários",
@@ -112,6 +129,11 @@ PERMISSION_GROUPS = [
          "Bolhas de sabão, novelo de lã, caixa de papelão, esconde-esconde e pega-pega. Estão no menu do botão direito, "
          "em Brincar. Com \"Convidar para brincar\" ligado, entediado, ele também começa sozinho, e aprende de quais você "
          "gosta mais."),
+        ("desejos", "Desejos",
+         "De vez em quando ele quer uma coisa: descansar na poltrona, um cafezinho, um biscoito, ver o que você faz, "
+         "refletir, brincar ou carinho. Mostra numa nuvem de pensamento e, na boa hora, realiza sozinho; você também pode "
+         "oferecer, em Sossego, no menu do botão direito. Se não der, ele esquece, sem se frustrar. Para ver o que você "
+         "faz, ele só acompanha o cursor."),
         ("segurar_cursor", "Segurar o cursor no pega-pega",
          "Quando ele alcança o cursor, pode puxá-lo e segurá-lo por até um segundo e meio, no máximo três vezes por "
          "partida. Nunca clica. Puxar o mouse ou apertar um botão solta na hora. Por enquanto, só no Windows."),
@@ -308,6 +330,8 @@ DEFAULT_PET = {
     "seed": 7,
     "brincadeira": {"bola": 1.0, "arremesso": 0.6, "postit": 0.5},   # pesos: 0 desliga; as outras (core/brincadeiras.py) valem 1
     "temperamento": {},
+    "musica": {},                       # {estilo de core/musica.py: gosto de -1 a 1}: com o que ele já nasce
+    "desejos": {},                      # pesos dos desejos (core/desejos.py): os que faltam valem 1, e 0 desliga
     "habilidades": (),                  # ver core/habilidades.py
     "fala": "É brincalhão e gentil, com humor leve.",      # o jeito de escrever, contado para a IA local
     "reacao_notebook": "bravo",         # o que sente se arrancarem o notebook: "bravo" ou "triste"
@@ -353,6 +377,12 @@ def _pet_valido(saved):
         out["temperamento"] = dict(temp)
     if isinstance(saved.get("habilidades"), list):
         out["habilidades"] = validas(saved["habilidades"])
+    desejos = saved.get("desejos")
+    if isinstance(desejos, dict):
+        out["desejos"] = {k: float(v) for k, v in desejos.items() if k in DESEJOS and _numero_ok(v)}
+    gosto = saved.get("musica")
+    if isinstance(gosto, dict):
+        out["musica"] = {k: clamp(float(v), -1.0, 1.0) for k, v in gosto.items() if k in ESTILOS and _numero_ok(v)}
     if saved.get("reacao_notebook") in ("bravo", "triste"):
         out["reacao_notebook"] = saved["reacao_notebook"]
     if isinstance(saved.get("aparencia"), dict):

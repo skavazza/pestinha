@@ -24,5 +24,7 @@
     "esconde": 0.8,
     "pega": 1.2
   },
+  "desejos": {"biscoito": 1.6, "refletir": 0.6, "poltrona": 0.8},
+  "musica": {"rock": 0.4, "rap": 0.2},
   "reacao_notebook": "bravo"
 }

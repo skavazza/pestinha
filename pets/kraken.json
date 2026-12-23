@@ -31,6 +31,8 @@
     "pega": 0.7
   },
   "habilidades": ["nadar", "tinta", "camuflar", "grudar"],
+  "desejos": {"observar": 1.6, "cafe": 1.3, "nadar": 1.3},
+  "musica": {"eletronica": 0.4, "instrumental": 0.3},
   "reacao_notebook": "triste",
   "aparencia": {
     "corpo": "polvo",

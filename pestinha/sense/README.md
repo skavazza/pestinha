@@ -9,4 +9,5 @@ Sentidos: o que as leituras da plataforma significam (atividade, tela cheia, jan
 | Arquivo | O que faz |
 |---|---|
 | `senses.py` | O computador como mundo sensorial. |
+| `som.py` | Decide se há música tocando, a partir de quais programas estão com som. |
 | `timeline.py` | Uma linha por minuto da sua rotina, para o futuro LSTM. |

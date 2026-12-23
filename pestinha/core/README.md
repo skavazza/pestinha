@@ -14,6 +14,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `conditioning.py` | Ele aprende a reagir ANTES do que costuma acontecer com ele. |
 | `costumes.py` | Em que situações vale a pena chamar você, aprontar ou sentar para trabalhar. |
 | `datas.py` | Acha dia e hora num texto em português: "dentista amanhã às 15h" vira ("dentista", quando). |
+| `desejos.py` | A coisa que o pet quer agora: nasce de uma necessidade e do gosto dele, dura horas e se satisfaz. |
 | `emotion.py` | Da atividade dos neurônios motores para UMA emoção. |
 | `episodic.py` | O que aconteceu de verdade, e o que fazer da próxima vez. |
 | `falas.py` | As frases escritas pela IA local: que situação é esta, o que se pede, o que se aceita e onde ficam. |
@@ -25,6 +26,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `humor.py` | O estado de fundo do pet: um dia bom o deixa mais animado por horas, um dia ruim mais quieto. |
 | `lembretes.py` | A agenda da pessoa: lembretes com hora marcada, a sessão de foco e o intervalo dos avisos de pausa. |
 | `motor.py` | A atividade dos neurônios motores controla o corpo DIRETAMENTE. |
+| `musica.py` | De que artistas, músicas e estilos a pessoa gosta, e de quais o pet aprende a gostar. |
 | `nervous_system.py` | A rede neural pulsada do pet (neurônios de integração e disparo com vazamento). |
 | `palavras.py` | A área da rede que aprende o que cada palavra faz o pet sentir. |
 | `pendencia.py` | Quanto pesam, para o pet, as tarefas em aberto das anotações que a pessoa liberou. |

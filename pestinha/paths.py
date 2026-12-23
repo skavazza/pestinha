@@ -105,6 +105,11 @@ class PetPaths:
         return self.base / "brincadeiras.json"
 
     @property
+    def musica(self):
+        """De que estilos de música ele gosta (só com 'Aprender meu gosto musical' ligado)."""
+        return self.base / "musica.json"
+
+    @property
     def humor(self):
         """Humor que dura horas (não existia na versão antiga)."""
         return self.base / "humor.json"
@@ -113,6 +118,11 @@ class PetPaths:
     def palavras(self):
         """As palavras que ele ouviu de você e o que cada uma o faz sentir (não existia na versão antiga)."""
         return self.base / "palavras.json"
+
+    @property
+    def desejos(self):
+        """O que ele quer agora, a fome e o que aprendeu a gostar de fazer (não existia na versão antiga)."""
+        return self.base / "desejos.json"
 
     @property
     def sonhos(self):
@@ -228,6 +238,11 @@ class Paths:
         return self.comum / "programas.json"
 
     @property
+    def estilos(self):
+        """Artistas conhecidos de cada estilo de música (lista que você edita)."""
+        return self.comum / "estilos.json"
+
+    @property
     def pets(self):
         """`<pet>.json` (quem ele é) e a pasta `<pet>/` (as frases, cartazes e memes dele)."""
         return self.root / "pets"
@@ -286,6 +301,11 @@ class Paths:
     def rotina(self):
         """Em que horas você costuma estar por perto (só com 'Conhecer meus horários' ligado)."""
         return self.memory / "rotina.json"
+
+    @property
+    def musica(self):
+        """De que artistas, músicas e estilos você gosta (só com 'Aprender meu gosto musical' ligado)."""
+        return self.memory / "musica.json"
 
     @property
     def panels(self):

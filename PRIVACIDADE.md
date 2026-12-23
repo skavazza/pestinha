@@ -66,8 +66,24 @@ Cada anotação tem a caixa **O pet pode ler**, que nasce desligada. Sem ela mar
 - A carga da bateria e se ela está na tomada, uma vez por minuto. Só com "Avisar de bateria fraca" ligado.
 - No KDE Plasma com Wayland, essas leituras vêm de um script do KWin (`pestinha/plataforma/kwin_ponte.js`)
   que só existe enquanto o pet está aberto e manda geometria, pid e estado das janelas, nunca títulos.
+- Quais programas estão com som e o volume de cada um, a cada meio segundo. Só com "Fone de ouvido com música" ligado, que
+  vem desligado. Nada disso é gravado.
+- O **artista, o título e o gênero** do que está tocando, os mesmos que o Windows mostra no painel de volume. Só com "Aprender
+  meu gosto musical" ligado, que vem desligado. Do navegador, só com "Contar o som do navegador" também ligado: aí ele lê
+  o canal e o título do vídeo que estiver tocando, seja música ou não.
 
-Ele **não** lê o conteúdo nem o título de nenhuma janela, página, documento ou conversa.
+Ele **nunca** abre o áudio nem o microfone, e **não** lê o conteúdo nem o título de nenhuma janela, página, documento ou
+conversa. A única exceção é o título do que está tocando, acima.
+
+## Gosto musical (desligado por padrão)
+
+- Fica só neste computador. Ele guarda artistas, músicas, estilos e quantas vezes ouviu, sem datas nem horários.
+- **Do navegador**, só é gravado o que ele reconhecer como música, pela lista de artistas ou pela IA local. O que não for
+  música, ou ficar em dúvida, espera só na memória RAM e é esquecido.
+- Para isso, o canal e o título vão para a IA **deste computador** (Ollama, em `127.0.0.1`), se ele estiver aberto, com você
+  longe do teclado. Sem o Ollama, vale só a lista de artistas.
+- Os nomes nunca vão para o log. Em **Gosto musical...**, no menu dele, você vê tudo e apaga um artista ou todos.
+- Desligar a opção apaga o seu gosto e o de todos os personagens.
 
 ## O que ele grava
 
@@ -85,6 +101,7 @@ Do app e seu, direto em `memory/`:
 | `atalhos.json` | Nome e caminho dos programas que você escolheu para o menu |
 | `timeline.csv` | Uma linha por minuto: hora, categoria de programa, trocas de janela, ocioso. Só com "Registrar minha rotina" ligado, que vem desligado. O pet ainda não usa esse histórico |
 | `rotina.json` | Para cada hora do dia, em dias úteis e fins de semana, a fração do tempo em que houve alguém no computador e em quantos dias isso foi visto. Sem datas nem programas. Só com "Conhecer meus horários" ligado, que vem desligado; desligar apaga o arquivo |
+| `musica.json` | Até 200 artistas e 200 músicas que você ouviu, o quanto parece gostar de cada um, quantas vezes e o estilo. Só com "Aprender meu gosto musical" ligado; desligar apaga o arquivo |
 | `memes/<pet>/` | Os memes da internet que você guardou para cada personagem |
 | `panels.json` | Posição dos painéis, do notebook e da placa |
 | `logs/pestinha.log` | Mensagens do programa e erros inesperados (sem conteúdo de janelas) |
@@ -98,6 +115,8 @@ De cada personagem, em `memory/pets/<pet>/` (um personagem não lê a memória d
 | `conditioning.json` | O que ele aprendeu a antecipar |
 | `costumes.json` | Por tipo de programa (navegador, jogo, música...), se costuma dar certo ele chamar, aprontar ou sentar. Sem nomes de programas nem horários |
 | `brincadeiras.json` | Um número por brincadeira: o quanto você costuma topar cada uma, e quantas vezes ele viu isso |
+| `musica.json` | Um número por estilo de música: o quanto o personagem gosta. Só com "Aprender meu gosto musical" ligado |
+| `desejos.json` | O que o personagem quer agora e por quê, a fome dele e o quanto gosta de cada coisa. Nada sobre você além de frases prontas, como "você está trabalhando" |
 | `sonhos.json` | Até 40 lembranças para o próximo sonho: o que houve (carinho, brincadeira, dispensa, castigo) e o que os sentidos dele captavam, como o tipo de programa. Sem nomes nem horários. Apagadas depois do sonho |
 | `humor.json` | Um número com o humor do pet e quando foi gravado |
 | `palavras.json` | As palavras que você disse a ele em "Falar com ele..." (até 300), quantas vezes, e o que cada uma o faz sentir. Nunca a frase, nem nada que tenha número. A janela mostra todas e apaga uma ou todas |
