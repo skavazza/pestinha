@@ -16,7 +16,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from pestinha import config  # noqa: E402
-from pestinha.core.grafo import (GIRO, INCLINA, REGIOES, aprendidas, conversa_com, grupo_de, ligacoes,  # noqa: E402
+from pestinha.core.grafo import (GIRO, INCLINA, REGIOES, aprendidas, conversa_com, grupo_de, ligacoes, nascidas,  # noqa: E402
                                   projetar)
 from pestinha.core.grafo_posicoes import CASCA, POSICOES  # noqa: E402
 from pestinha.core.nervous_system import LIFBrain  # noqa: E402
@@ -92,6 +92,45 @@ def test_teia_tem_todo_neuronio_e_so_ligacoes_de_verdade():
     work, calm = brain.pool("WORK"), brain.pool("CALM")
     assert len(novas) and set(novas[:, 0]) <= set(range(work["start"], work["start"] + work["n"]))
     assert set(novas[:, 1]) <= set(range(calm["start"], calm["start"] + calm["n"]))
+
+
+def ensinar(brain, canal, alvo, peso):
+    brain.learned[brain.sensory_names.index(canal), brain.plastic_posts.index(alvo)] = peso
+    brain._apply_learning()
+
+
+def test_so_conta_como_nascida_a_ligacao_que_valia_zero():
+    brain = LIFBrain()
+    antes = brain.W != 0
+    assert nascidas(brain)[:2] == (0, 0)
+    ensinar(brain, "SOUND", "CALM", 0.0001)                                 # fraco demais para contar
+    assert nascidas(brain)[0] == 0
+    ensinar(brain, "SOUND", "CALM", 0.05)                                   # música já acalma: há ligações dos dois tipos
+    ensinar(brain, "SOUND", "GLOOM", -0.03)
+    nasceram, mudaram, pares, puxa = nascidas(brain)
+    assert nasceram == int(((brain.W != 0) & ~antes).sum()) and mudaram > 0
+    assert not antes[pares[:, 0], pares[:, 1]].any()
+    assert (np.sign(brain.W[pares[:, 0], pares[:, 1]]) == np.where(puxa, 1, -1)).all() and set(puxa) == {True, False}
+
+
+def test_botao_mostra_so_o_que_ele_aprendeu(monitor, monkeypatch):
+    grafo, brain, textos = monitor.grafo, monitor.app.brain, []
+    original = type(monitor)._texto
+    monkeypatch.setattr(type(monitor), "_texto", lambda self, p, a, t, *r, **k: (textos.append(t), original(self, p, a, t, *r, **k)))
+    monitor.grab()
+    clicar(monitor, monitor._botoes["aprendeu"].center())
+    assert grafo.so_aprendido and not grafo.aceso.any() and "Nenhuma ligação nova ainda" in textos
+    ensinar(brain, "SOUND", "CALM", 0.05)
+    ensinar(brain, "SOUND", "GLOOM", -0.03)
+    textos.clear()
+    monitor.grab()
+    assert "música: mais calma, menos desânimo" in textos and any("ligações nasceram" in t for t in textos)
+    assert set(np.nonzero(grafo.aceso)[0]) == set(grafo.aprendizado()[1][2].ravel())
+    clicar(monitor, monitor._botoes["frente"].center())                     # nada do que aprendeu passa pela frente
+    assert not grafo.aceso.any()
+    clicar(monitor, monitor._botoes["frente"].center())
+    clicar(monitor, monitor._botoes["aprendeu"].center())
+    assert not grafo.so_aprendido and grafo.aceso.all()
 
 
 def test_teia_acende_quem_disparou_e_apaga_sozinha(monitor):

@@ -8,9 +8,10 @@ em grafo_posicoes.py, calculadas por ferramentas/gerar_cerebro.py.
 
 import numpy as np
 
-from .nervous_system import CONNECTIONS, INTER_SPEC
+from .nervous_system import CONNECTIONS, INTER_SPEC, LEARN_MAX
 
 GIRO, INCLINA = -1.05, -0.28    # vista inicial, em radianos: meio de lado, um pouco de cima
+NASCEU = 0.05 * LEARN_MAX       # peso aprendido a partir do qual uma ligação zerada conta como nascida
 CAMERA = 4.0                    # distância da câmera, em raios do cérebro: menor = mais perspectiva
 
 # As áreas do desenho: título, o que há nela e as populações. É uma ilustração: a rede do pet não tem anatomia de verdade.
@@ -71,6 +72,29 @@ def aprendidas(brain, quantas=6):
             if mascara[i, j] > 0:
                 pares.append((a["start"] + i, b["start"] + j))
     return np.array(pares, dtype=int).reshape(-1, 2)
+
+
+def nascidas(brain, quantas=8):
+    """
+    O que o aprendizado fez na rede: (nasceram, mudaram, pares, puxa). Nasceu a sinapse que valia zero e passou a
+    funcionar; mudou a que já existia. `pares` é uma amostra das nascidas para desenhar, nas associações mais
+    fortes, e `puxa` diz, de cada par, se ele anima (True) ou freia o neurônio de destino.
+    """
+    nasceram, mudaram, pares, puxa = 0, 0, [], []
+    fortes = [a for a in brain.learned_summary(brain.learned.size) if abs(a[2]) >= NASCEU]
+    for k, (canal, alvo, peso) in enumerate(fortes):
+        a, b = brain.pool(canal), brain.pool(alvo)
+        mascara = brain.plastic_masks[(canal, alvo)]
+        existia = brain.W_base[a["start"]:a["start"] + a["n"], b["start"]:b["start"] + b["n"]] != 0
+        nova = np.where(existia, 0.0, mascara)
+        nasceram += int(np.count_nonzero(nova))
+        mudaram += int(np.count_nonzero(mascara) - np.count_nonzero(nova))
+        for j in range(b["n"]) if k < quantas else ():
+            i = int(nova[:, j].argmax())
+            if nova[i, j] > 0:
+                pares.append((a["start"] + i, b["start"] + j))
+                puxa.append(peso > 0)
+    return nasceram, mudaram, np.array(pares, dtype=int).reshape(-1, 2), np.array(puxa, dtype=bool)
 
 
 def regiao_do_grupo(nome):

@@ -3,7 +3,7 @@ GRAFO VIVO - o cérebro em 3D, no monitor neural: gira sozinho, e dá para girar
 
 Cada ponto é um neurônio e acende quando dispara de verdade; os riscos coloridos são sinais correndo
 pelas ligações. O nome de uma população aparece enquanto ela está ativa. As linhas claras são o que
-este pet aprendeu com você. A rede anda aos saltos (cada atualização do app); aqui os
+este pet aprendeu com você; em "O que aprendeu", só as ligações que nasceram disso. A rede anda aos saltos (cada atualização do app); aqui os
 disparos gravados são reproduzidos aos poucos, para o movimento ficar contínuo.
 
 As regiões são ilustrativas (a rede do pet não tem anatomia). Ideia inspirada no Brain Atlas
@@ -14,7 +14,7 @@ import numpy as np
 from PySide6.QtCore import QLineF, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 
-from ..core.grafo import GIRO, INCLINA, REGIOES, aprendidas, ligacoes, projetar
+from ..core.grafo import GIRO, INCLINA, REGIOES, aprendidas, ligacoes, nascidas, projetar
 from ..core.grafo_posicoes import CASCA, POSICOES
 from ..core.nervous_system import RASTER_BIN_MS
 from .estilo import CARTAO, TEXTO
@@ -62,6 +62,8 @@ class GrafoVivo:
         self.sozinho = True                                 # gira sozinho enquanto ninguém mexe nem lê um neurônio
         self.areas = set()                                  # áreas em destaque; vazio = o cérebro inteiro
         self.escolhido = None                               # neurônio clicado
+        self.so_aprendido = False                           # mostra só as ligações nascidas do aprendizado
+        self._aprendizado = (None, None)
         self.da_area = {chave: np.zeros(brain.N, dtype=bool) for chave in REGIOES}
         for chave, (_titulo, _sobre, pops) in REGIOES.items():
             for pool in map(brain.pool, pops):
@@ -107,12 +109,27 @@ class GrafoVivo:
         if distancia.min() <= PERTO_PX:
             self.escolhido = int(distancia.argmin())
 
+    def aprendizado(self):
+        """(ligações aprendidas, resultado de `nascidas`), recalculado só quando ele aprende algo."""
+        chave = self.brain.learned.tobytes()
+        if chave != self._aprendizado[0]:
+            self._aprendizado = chave, (aprendidas(self.brain), nascidas(self.brain))
+        return self._aprendizado[1]
+
     def acesos(self):
-        """Quais neurônios estão em destaque: o escolhido e os vizinhos dele, ou as áreas."""
+        """Quais neurônios estão em destaque: o escolhido e os vizinhos dele, o que aprendeu, ou as áreas."""
         if self.escolhido is not None:
             do_escolhido = (self.linhas == self.escolhido).any(1)
             aceso = np.zeros(self.brain.N, dtype=bool)
             aceso[self.linhas[do_escolhido].ravel()] = True
+            return aceso
+        if self.so_aprendido:
+            pares = self.aprendizado()[1][2]
+            if self.areas:                                  # as nascidas que entram ou saem das áreas
+                area = np.logical_or.reduce([self.da_area[chave] for chave in self.areas])
+                pares = pares[area[pares].any(1)]
+            aceso = np.zeros(self.brain.N, dtype=bool)
+            aceso[pares.ravel()] = True
             return aceso
         if self.areas:
             return np.logical_or.reduce([self.da_area[chave] for chave in self.areas])
@@ -165,8 +182,9 @@ class GrafoVivo:
 
     def _preparar(self, area, densidade):
         """Projeta os neurônios e pinta o fundo (contorno, linhas e neurônios em repouso), só se algo mudou."""
-        novas = aprendidas(self.brain)
-        chave = (area.x(), area.y(), area.width(), area.height(), densidade, novas.tobytes(),
+        novas, (_nasceram, _mudaram, nasceu, puxa) = self.aprendizado()
+        chave = (area.x(), area.y(), area.width(), area.height(), densidade, novas.tobytes(), nasceu.tobytes(),
+                 puxa.tobytes(), self.so_aprendido,
                  self.giro, self.inclina, self.zoom, *self.desvio, self.girando, tuple(sorted(self.areas)), self.escolhido)
         if chave == self._chave:
             return
@@ -203,6 +221,9 @@ class GrafoVivo:
             destaque = self.aceso[self.linhas].any(1)       # as linhas que entram ou saem das áreas
         else:
             destaque = (self.linhas == self.escolhido).any(1)
+        nascimentos = self.so_aprendido and self.escolhido is None
+        if nascimentos:
+            destaque[:] = False
         if leve and self.escolhido is None:
             destaque &= np.arange(len(self.linhas)) % LINHAS_LEVES == 0     # sempre as mesmas, para não piscar
         p.setRenderHint(QPainter.Antialiasing, not leve)
@@ -214,7 +235,13 @@ class GrafoVivo:
             p.drawLines([QLineF(*pontas[k]) for k in quais])
         p.setRenderHint(QPainter.Antialiasing, not self.girando)
         p.setPen(QPen(tinta(110), 1.0))
-        if self.escolhido is None:
+        if nascimentos:
+            pontas_novas = np.concatenate([self.xy[nasceu[:, 0]], self.xy[nasceu[:, 1]]], 1)
+            visivel = self.aceso[nasceu].all(1)
+            for quais, tipo in ((puxa, 1), (~puxa, 2)):     # as cores de quem excita e de quem inibe
+                p.setPen(QPen(_mistura(CARTAO, self.cores[tipo], 0.7), 1.0))
+                p.drawLines([QLineF(*linha) for linha in pontas_novas[quais & visivel].tolist()])
+        elif self.escolhido is None:
             p.drawLines([QLineF(*self.xy[i], *self.xy[j]) for i, j in novas if self.aceso[i] or self.aceso[j]])
         else:
             p.drawLines([QLineF(*pontas[k]) for k in np.nonzero(destaque)[0]])
@@ -238,7 +265,7 @@ class GrafoVivo:
         p.drawPixmap(area.topLeft(), self._fundo)
         kind = self.brain.kind
         if self.escolhido is None:
-            vale = self.aceso[self.sinais].any(1)
+            vale = self.aceso[self.sinais].any(1) & (not self.so_aprendido)     # os sinais correm pelas linhas de sempre
         else:
             vale = (self.sinais == self.escolhido).any(1)
         if vale.any():

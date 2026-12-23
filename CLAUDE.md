@@ -6,7 +6,7 @@ no fim, **atualize este guia** se algo daqui mudou. Fale com a pessoa em portugu
 
 Detalhes: [docs/ARQUITETURA.md](docs/ARQUITETURA.md) (camadas, ciclos, persistência),
 [docs/REDE_NEURAL.md](docs/REDE_NEURAL.md) (gerado), o README de cada pasta de `pestinha/` (gerado, uma linha por
-arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
+arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções). O que ficou para depois: [docs/IDEIAS.md](docs/IDEIAS.md).
 
 ## Regras que não mudam
 
@@ -52,6 +52,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | Configurações, bandeja / visual | `ui/ui.py` / `ui/estilo.py` | `test_configuracoes` |
 | Menu do botão direito | `controle/interacao.py` (`show_pet_menu`) | `test_acoes_uteis` |
 | Áreas do cérebro (monitor e página) | `core/grafo.py` (`REGIOES`), `ui/grafo.py`, `ferramentas/cerebro_modelo.html` | `test_monitor` |
+| Ligações nascidas do aprendizado | `core/grafo.py` (`nascidas`, `NASCEU`), `ui/grafo.py` (`so_aprendido`), `ui/monitor.py` (`o_que_mudou`) | `test_monitor` |
 | Monitor neural | `ui/monitor.py`, `ui/grafo.py`; frases em `mind/motivos.py`, causa em `core/porque.py` | `test_monitor`, `test_motivos` |
 | Janelas e programas do sistema | `plataforma/<sistema>.py`, mesmas funções em todos | `test_plataforma` |
 

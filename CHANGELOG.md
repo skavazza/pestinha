@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Ligações que nasceram do aprendizado
+
+- No monitor neural, o botão **O que aprendeu** mostra só as ligações que não existiam quando ele nasceu e passaram a
+  funcionar com carinho, dispensas e castigos. Verde anima, roxo freia.
+- Um cartão conta quantas nasceram, quantas só mudaram e o que isso fez: "música: mais calma, menos frustração".
+
 ## Painel de sentimentos
 
 - O antigo **Painel de protesto** mudou de nome e mostra mais: raiva e **tristeza** lado a lado, cada uma com o seu estágio.

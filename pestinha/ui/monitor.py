@@ -5,7 +5,8 @@ NEURAL MONITOR - o que a rede está fazendo agora, sincronizado com o corpo.
     esquerda   duas vistas, trocadas no título do cartão:
                cérebro    os neurônios em 3D, acendendo ao vivo (ui/grafo.py);
                           gira sozinho; arrastar gira, a roda aproxima, duplo clique volta;
-                          os botões destacam áreas e um clique conta sobre o neurônio
+                          os botões destacam áreas e um clique conta sobre o neurônio;
+                          "O que aprendeu" mostra só as ligações que nasceram depois
                disparos   raster dos últimos 3 s, uma faixa por população;
                           faixa quieta fica apagada
     direita    agora      emoção, no plano valência x ativação, necessidades e protesto
@@ -24,7 +25,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
-from ..core.grafo import REGIOES, conversa_com, grupo_de, regiao_do_grupo
+from ..core.grafo import NASCEU, REGIOES, conversa_com, grupo_de, regiao_do_grupo
 from ..core.humor import NOMES as NOMES_HUMOR
 from ..mind.motivos import aprendido, ouviu, sonhando
 from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
@@ -65,6 +66,18 @@ def efeito_no_corpo(motor, tom):
     }[motor]()
 
 
+def o_que_mudou(brain, quantas=3):
+    """O efeito do aprendizado nos sentidos que mais mudaram: ['música: mais calma, menos frustração']."""
+    por_sentido = {}
+    for canal, alvo, peso in brain.learned_summary(brain.learned.size):
+        if abs(peso) >= NASCEU:
+            por_sentido.setdefault(canal, ([], []))[peso < 0].append(nome_canal(alvo))
+    def frase(mais, menos):
+        """'mais a e b, menos c'."""
+        return ", ".join(f"{quanto} {' e '.join(nomes)}" for quanto, nomes in (("mais", mais), ("menos", menos)) if nomes)
+    return [f"{nome_canal(canal)}: {frase(*efeitos)}" for canal, efeitos in list(por_sentido.items())[:quantas]]
+
+
 def ha_quanto_tempo(segundos):
     """'agora', 'há 12 s', 'há 3 min' ou 'há 2 h'."""
     if segundos < 2:
@@ -100,7 +113,7 @@ class NeuralMonitor(PainelFlutuante):
         self._caixa = None              # área do cérebro 3D, onde arrastar gira em vez de mover o painel
         self._giro_de = None            # último ponto do mouse enquanto gira
         self._apertou_em = None         # onde o botão desceu: soltar sem arrastar é um clique
-        self._botoes = {}               # área do cérebro ou "girar" -> área clicável
+        self._botoes = {}               # área do cérebro, "aprendeu" ou "girar" -> área clicável
         self._conversa = (None, None)   # neurônio escolhido e com quem ele conversa
         self._abas = {}                 # vista -> área clicável, preenchida ao desenhar
         self._quadros = 0
@@ -148,6 +161,9 @@ class NeuralMonitor(PainelFlutuante):
                 if onde.contains(event.position()):
                     if botao == "girar":
                         self.grafo.sozinho = not self.grafo.sozinho
+                    elif botao == "aprendeu":
+                        self.grafo.so_aprendido = not self.grafo.so_aprendido
+                        self.grafo.escolhido = None
                     else:
                         self.grafo.alternar_area(botao)
                     self.update()
@@ -282,17 +298,20 @@ class NeuralMonitor(PainelFlutuante):
         altura = self._areas_do_cerebro(p, dentro)
         self._caixa = dentro.adjusted(0, altura, 0, -20)
         self.grafo.desenhar(self, p, self._caixa)
-        if self.app.brain.learned_summary(1):
+        if self.app.brain.learned_summary(1) and not self.grafo.so_aprendido:
             self._texto(p, QRectF(dentro.left(), dentro.bottom() - 14, dentro.width(), 14),
                         "linhas claras: o que ele aprendeu com você", SUAVE, 11)
         if self.grafo.escolhido is not None:
             self._neuronio(p, self._caixa, self.grafo.escolhido)
+        elif self.grafo.so_aprendido:
+            self._aprendizado(p, self._caixa)
 
     def _areas_do_cerebro(self, p, dentro):
-        """Os botões das áreas, em quantas linhas couberem, e o de girar sozinho. Devolve a altura que ocuparam."""
+        """Os botões das áreas, em quantas linhas couberem, o do aprendizado e o de girar sozinho. Devolve a altura que ocuparam."""
         x, y = dentro.left(), dentro.top()
-        for botao, nome in (*((chave, r[0]) for chave, r in REGIOES.items()), ("girar", "Girar sozinho")):
-            ligado = self.grafo.sozinho if botao == "girar" else botao in self.grafo.areas
+        for botao, nome in (*((chave, r[0]) for chave, r in REGIOES.items()), ("aprendeu", "O que aprendeu"),
+                            ("girar", "Girar sozinho")):
+            ligado = {"girar": self.grafo.sozinho, "aprendeu": self.grafo.so_aprendido}.get(botao, botao in self.grafo.areas)
             largura = self._fonte(11)[1].horizontalAdvance(nome) + 16
             if x + largura > dentro.right() + 1:
                 x, y = dentro.left(), y + 26
@@ -322,14 +341,27 @@ class NeuralMonitor(PainelFlutuante):
                   f" · grupo a {brain.pool_rates()[grupo['name']]:.0f} Hz",
                   "Recebe de: " + lista(recebe, "o mundo, pelos sentidos"),
                   "Manda para: " + lista(manda, "o corpo dele"))
+        self._ficha(p, caixa, f"{nome_canal(grupo['name']).capitalize()} · neurônio {i - grupo['start'] + 1} de {grupo['n']}",
+                    linhas)
+
+    def _aprendizado(self, p, caixa):
+        """O cartão de "O que aprendeu": quantas ligações nasceram e o que elas mudaram nele."""
+        nasceram, mudaram, _pares, _puxa = self.grafo.aprendizado()[1]
+        if not nasceram:
+            self._ficha(p, caixa, "Nenhuma ligação nova ainda",
+                        ("Elas nascem com carinho, dispensas e castigos: o que acontecia", "na hora passa a mexer com o que ele sente."))
+            return
+        self._ficha(p, caixa, f"{nasceram} ligações nasceram · {mudaram} já existiam e mudaram",
+                    (*o_que_mudou(self.app.brain), "verde: anima · roxo: freia · só as mais fortes no desenho"))
+
+    def _ficha(self, p, caixa, titulo, linhas):
+        """Um cartão sobre a parte de baixo do cérebro, com um título e até quatro linhas."""
         cartao = QRectF(caixa.left(), caixa.bottom() - 102, caixa.width(), 102)
         p.setPen(QPen(BORDA, 1))
         p.setBrush(FUNDO)
         p.drawRoundedRect(cartao, 8, 8)
         dentro = cartao.adjusted(12, 8, -12, -8)
-        self._texto(p, QRectF(dentro.left(), dentro.top(), dentro.width(), 18),
-                    f"{nome_canal(grupo['name']).capitalize()} · neurônio {i - grupo['start'] + 1} de {grupo['n']}",
-                    TEXTO, 13, forte=True)
+        self._texto(p, QRectF(dentro.left(), dentro.top(), dentro.width(), 18), titulo, TEXTO, 13, forte=True)
         for k, linha in enumerate(linhas):
             self._texto(p, QRectF(dentro.left(), dentro.top() + 20 + 17 * k, dentro.width(), 16), linha, SUAVE, 11)
 
