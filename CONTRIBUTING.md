@@ -62,7 +62,8 @@ a seção "Como acrescentar um comportamento" tem o passo a passo.
 - Fechar, dispensar, pausar e o pânico (`Ctrl + Alt + Shift + B`) sempre funcionam.
 - Nada de ler conteúdo ou título de janela; só nome de programa, tempo ocioso e geometria.
 - Nada de culpar, pressionar ou bloquear a pessoa para ela usar mais o app.
-- Nada vai para a internet.
+- Nada vai para a internet sozinho. A única saída é a busca de memes (`pestinha/mind/memes_web.py`): só com um clique da
+  pessoa, só para os endereços fixos de lá e sem nenhum dado dela.
 
 ## Antes do pull request
 

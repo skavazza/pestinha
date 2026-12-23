@@ -16,7 +16,7 @@ from PySide6.QtCore import QObject, Signal
 
 from .. import config
 from .objetos import ImageThing, NoteThing
-from ..ajustes import TAMANHO_MEME as MEME_MAX, TAMANHO_MEME_CANTO as CORNER_MAX
+from ..ajustes import TAMANHO_MEME as MEME_MAX, TAMANHO_MEME_BAIXADO as MEME_BAIXADO_MAX, TAMANHO_MEME_CANTO as CORNER_MAX
 
 CORNER_MARGIN = 18
 
@@ -57,12 +57,12 @@ class MischiefEngine(QObject):
         if emotion == "triste":                         # triste só cola bilhetes tristes
             return ["bilhete_triste", "nada"] if perms["bilhetes"] and self.notes_sad.has_lines() else []
         if working:                                     # programando sem estar sentado: meme de trabalho
-            trabalho = perms["memes"] and bool(config.list_images(self.paths.memes_trabalho))
+            trabalho = perms["memes"] and bool(config.list_memes(self.paths, "trabalhando"))
             opcoes = ["meme_trabalho"] if trabalho else []
             if perms["bilhetes"] and self.tem_fala_de_trabalho():
                 opcoes.append("bilhete")
             return opcoes + ["nada"] if opcoes else []
-        memes = perms["memes"] and config.meme_for(self.paths.memes, emotion) is not None
+        memes = perms["memes"] and config.meme_for(self.paths, emotion) is not None
         notes = perms["bilhetes"] and bool(self.notes.lines or self.notes.pick())
         if emotion == "bravo":
             options = ((["meme_canto", "meme"] if memes else []) + (["bilhete_canto"] if notes else []))
@@ -89,14 +89,20 @@ class MischiefEngine(QObject):
             return ("cross", None)
         return None
 
+    def _tamanho(self, path):
+        """Lado maior na tela: os da internet costumam ter texto miúdo e saem maiores."""
+        baixado = self.paths.baixados is not None and self.paths.baixados in path.parents
+        return MEME_BAIXADO_MAX if baixado else MEME_MAX
+
     def _make(self, kind, emotion, small):
         """Monta o objeto da travessura: imagem, bilhete ou foto, conforme o tipo e a emoção."""
         if kind == "meme":
-            path = config.meme_for(self.paths.memes, emotion)
-            thing = ImageThing(path, CORNER_MAX if small else MEME_MAX) if path else None
+            path = config.meme_for(self.paths, emotion)
+            thing = ImageThing(path, CORNER_MAX if small else self._tamanho(path)) if path else None
         elif kind == "meme_trabalho":
-            options = config.list_images(self.paths.memes_trabalho)
-            thing = ImageThing(random.choice(options), MEME_MAX) if options else None
+            options = config.list_memes(self.paths, "trabalhando")
+            path = random.choice(options) if options else None
+            thing = ImageThing(path, self._tamanho(path)) if path else None
         elif kind == "foto":
             path = config.random_photo(self.paths.fotos)
             thing = ImageThing(path, MEME_MAX) if path else None

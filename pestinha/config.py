@@ -57,7 +57,7 @@ DEFAULT_PERMISSIONS = {
 PERMISSION_GROUPS = [
     ("Travessuras", [
         ("travessuras", "Travessuras", "Interruptor geral: sem ele, nada de memes, fotos ou bilhetes."),
-        ("memes", "Trazer memes", "Imagens de pets/<pet>/memes/<emoção>/."),
+        ("memes", "Trazer memes", "Imagens de pets/<pet>/memes/<emoção>/ e as da internet que você guardar."),
         ("fotos", "Trazer fotos", "Imagens de assets/comum/fotos/."),
         ("bilhetes", "Deixar bilhetes", "Post-its com frases de pets/<pet>/recadinhos.txt."),
         ("falas_ia", "Falas com IA local",
@@ -199,10 +199,9 @@ def check_assets(conteudo):
     """Lista o que falta no conteúdo do pet (pets/<pet>/ ou assets/comum/), para avisar em vez de quebrar."""
     warnings = []
     pasta = _relativo(conteudo.proprio)
-    if not conteudo.memes.exists():
-        warnings.append(f"sem pasta memes/ em {pasta} nem em assets/comum/: sem memes")
-    elif not any(list_images(conteudo.memes / e) for e in EMOTIONS):
-        warnings.append(f"a pasta {_relativo(conteudo.memes)} está vazia: sem memes")
+    if not any(list_memes(conteudo, e) for e in EMOTIONS):
+        warnings.append(f"a pasta {_relativo(conteudo.memes)} está vazia: sem memes" if conteudo.memes.exists()
+                        else f"sem pasta memes/ em {pasta} nem em assets/comum/: sem memes")
     if not conteudo.notes.exists():
         warnings.append(f"sem recadinhos.txt em {pasta}: sem post-its")
     if not conteudo.signs.exists():
@@ -306,12 +305,18 @@ def list_images(folder):
     return [p for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXT]
 
 
-def meme_for(memes_dir, emotion):
-    """Meme da pasta da emoção; se vazia, de qualquer emoção da mesma pasta (do mesmo pet); se nada, None."""
-    own = list_images(memes_dir / emotion)
+def list_memes(conteudo, pasta):
+    """Memes de uma pasta (uma emoção ou 'trabalhando'): os do pet e os da internet que você guardou para ele."""
+    baixados = list_images(conteudo.baixados / pasta) if conteudo.baixados else []
+    return list_images(conteudo.memes / pasta) + baixados
+
+
+def meme_for(conteudo, emotion):
+    """Meme da pasta da emoção; se vazia, de qualquer emoção do mesmo pet; se nada, None."""
+    own = list_memes(conteudo, emotion)
     if own:
         return random.choice(own)
-    every = [img for e in EMOTIONS for img in list_images(memes_dir / e)]
+    every = [img for e in EMOTIONS for img in list_memes(conteudo, e)]
     return random.choice(every) if every else None
 
 

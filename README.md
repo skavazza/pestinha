@@ -108,11 +108,19 @@ terminal mostra as decisões.
 
 ## Privacidade
 
-Ele roda só no seu computador e não envia nada para a internet. Lê o **nome** do programa em primeiro
+Ele roda só no seu computador e não acessa a internet sozinho: a única exceção é a busca de memes, que só
+acontece quando você clica em Buscar e não leva nada sobre você. Lê o **nome** do programa em primeiro
 plano, o tempo sem usar teclado e mouse, a posição do cursor e a geometria das janelas. **Nunca** lê
 conteúdo nem título de janela. Tudo o que ele grava fica na pasta de dados e pode ser apagado pela tela de
 configurações: `memory/`, rodando pelo código, ou `%LOCALAPPDATA%\Pestinha`, no executável do Windows.
 Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
+
+## Memes da internet (opcional)
+
+Em **Configurações**, no cartão Travessuras, clique em **Buscar memes na internet...**, escolha o assunto (em português
+ou de programação, em inglês) e clique em **Buscar**. Ele mostra um meme por vez: **Guardar** ou **Descartar**. O pet
+só traz os guardados, na emoção que você escolher, com **Travessuras** e **Trazer memes** ligados. Para apagar um,
+clique em **Abrir pasta** e apague o arquivo.
 
 ## Falas com IA local (opcional)
 

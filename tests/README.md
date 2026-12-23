@@ -49,6 +49,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_kraken.py` | O Kraken, terceiro personagem: o primeiro com outro corpo (polvo) em vez da telinha. |
 | `test_macos_real.py` | Janelas, atalho e leituras do sistema num Mac real, sem imitar o AppKit. |
 | `test_melhorias_windows.py` | Melhorias para o Windows: tela cheia, vários monitores, pasta de dados, uma cópia só, início automático e fechamento seguro. |
+| `test_memes_web.py` | Memes da internet: o que a busca aceita, para onde ela pode ir, e nada gravado sem você clicar em Guardar. |
 | `test_mesa.py` | Notebook: sentar e levantar pelo disparo do neurônio SENTAR. |
 | `test_migracao.py` | Etapa 1 do multipet: memória por pet (memory/pets/<pet>/) e a migração da versão antiga. |
 | `test_monitor.py` | Monitor neural e painel de protesto: o resumo do raster não perde disparo e os dois desenham em qualquer tamanho e estado. |

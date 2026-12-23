@@ -27,7 +27,7 @@ Pode editar com ele aberto: ele relê os textos e procura imagens novas sozinho.
 | Arquivo ou pasta | O que é |
 |---|---|
 | `memes/<emoção>/` | Imagens (.png .jpg .gif .webp .bmp) que ele traz com aquela emoção: `feliz`, `contente`, `observando`, `curioso` (arrastadas pela tela), `bravo` (pequenas, num cantinho), `triste`, `assustado`, `dramatico`. Se a pasta da emoção estiver vazia, usa um meme de outra emoção **do mesmo pet**. |
-| `memes/trabalhando/` | Memes de quando você programa e ele não está sentado no notebook. |
+| `memes/trabalhando/` | Memes de quando você programa e ele não está sentado no notebook. Os da internet que você guardar ficam fora daqui, em `memory/memes/<pet>/`. |
 | `recadinhos.txt` | Uma frase por linha, sorteada para os post-its. `#` é comentário. |
 | `recadinhos_tristes.txt` | Bilhetes que ele cola quando está triste. |
 | `cartazes.txt` | Cartazes por seção: `[reclamacao]`, `[manifestacao]`, `[greve]`, `[revolucao]`, `[acordo]`, `[desistiu]`, `[saudade]`, `[chorando]`, `[abandonado]`, `[volto]`, e no cantinho do castigo `[castigo]` e `[xingamento]`. |

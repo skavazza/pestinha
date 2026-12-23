@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Memes da internet
+
+- Novo botão em Configurações: busca memes públicos do Reddit (em português ou de programação) e mostra um por vez para
+  você guardar ou descartar. Nada é buscado sem o seu clique, e o pet só traz os guardados.
+- É a primeira parte do programa que acessa a internet. Para onde vai e o que é enviado está em PRIVACIDADE.md.
+
 ## Monitor neural redesenhado
 
 - Visual novo, em cartões: disparos, estado, sentidos e motores. O que está parado fica apagado e o que dispara acende.

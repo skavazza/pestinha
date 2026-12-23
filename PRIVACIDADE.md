@@ -1,6 +1,22 @@
 # Privacidade do Pestinha
 
-O Pestinha roda só no seu computador. Ele não envia nada para a internet.
+O Pestinha roda só no seu computador. Ele não acessa a internet sozinho, com uma única exceção que só acontece
+quando você pede: a busca de memes.
+
+## Buscar memes na internet (só quando você clica)
+
+Em **Configurações**, **Buscar memes na internet...** abre uma janela. Nada sai do computador até você clicar em
+**Buscar** nela.
+
+- **Para onde vai:** `meme-api.com`, um serviço de terceiros que lista posts públicos do Reddit, e `i.redd.it`, onde
+  ficam as imagens. Nenhum outro endereço, sempre por HTTPS.
+- **O que vai:** só o nome do assunto escolhido na lista e o pedido de cada imagem. Nada sobre você, o pet, seus
+  programas ou sua rotina. Como em qualquer página, esses sites veem o endereço da sua conexão (IP).
+- **O que fica:** as imagens esperam na memória RAM. Só as que você guardar são gravadas, em `memory/memes/<pet>/`,
+  convertidas e sem metadados. Apagar todos os dados também as apaga.
+- **Conteúdo:** o que o Reddit marca como adulto ou spoiler fica de fora, mas a marcação é feita por pessoas e pode
+  falhar. Por isso nenhum meme aparece na tela pelo pet sem você ter visto antes.
+- Os memes são de quem os fez. Eles ficam no seu computador; não os inclua ao distribuir o projeto.
 
 ## Falas com IA local (desligado por padrão)
 
@@ -37,6 +53,7 @@ Do app e seu, direto em `memory/`:
 |---|---|
 | `permissions.json` | As opções que você escolheu |
 | `timeline.csv` | Uma linha por minuto: hora, categoria de programa, trocas de janela, ocioso. Só com "Registrar minha rotina" ligado, que vem desligado. O pet ainda não usa esse histórico |
+| `memes/<pet>/` | Os memes da internet que você guardou para cada personagem |
 | `panels.json` | Posição dos painéis, do notebook e da placa |
 | `logs/pestinha.log` | Mensagens do programa e erros inesperados (sem conteúdo de janelas) |
 

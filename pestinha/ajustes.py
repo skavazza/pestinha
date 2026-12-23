@@ -88,6 +88,7 @@ TEMPO_CARTAZ_FIM = 3.5          # s que o cartaz de fim (acordo ou volto) fica
 # Travessuras
 # ---------------------------------------------------------------------------
 TAMANHO_MEME = 230              # px, lado maior de um meme entregue
+TAMANHO_MEME_BAIXADO = 380      # px, lado maior de um meme da internet (o texto deles é miúdo)
 TAMANHO_MEME_CANTO = 120        # px, meme pequeno de revolta no cantinho
 CHANCE_FALA_IA = 0.33           # parte dos post-its que vem da IA local, quando ligada e com fala pronta
 VOLTA_RECENTE_S = 180.0         # s depois de você voltar em que a situação ainda é "voltou"
@@ -190,6 +191,7 @@ _LIMITES = {
     "ESCALA_MAXIMA": (float, 1.0, 10.0),
     "TEMPO_CARTAZ_FIM": (float, 0.0, 60.0),
     "TAMANHO_MEME": (int, 16, 2000),
+    "TAMANHO_MEME_BAIXADO": (int, 16, 2000),
     "TAMANHO_MEME_CANTO": (int, 16, 2000),
     "CHANCE_FALA_IA": (float, 0.0, 1.0),
     "VOLTA_RECENTE_S": (float, 0.0, 3600.0),

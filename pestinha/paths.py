@@ -119,6 +119,7 @@ class ConteudoPaths:
     """
     proprio: Path
     comum: Path
+    baixados: Path = None           # memes da internet que você guardou para este pet (na pasta de dados)
 
     def resolver(self, nome):
         """Caminho do item `nome`: primeiro no pet, depois no comum; se nenhum tiver, o do pet (inexistente)."""
@@ -216,7 +217,13 @@ class Paths:
         """Conteúdo de um pet (ConteudoPaths): pasta do pet, com fallback para assets/comum/."""
         if not pet_id_valido(pet_id):
             raise ValueError(f"id de pet inválido: {pet_id!r}")
-        return ConteudoPaths(self.pets / pet_id, self.comum)
+        return ConteudoPaths(self.pets / pet_id, self.comum, self.memes_baixados(pet_id))
+
+    def memes_baixados(self, pet_id):
+        """memory/memes/<pet>/: os memes da internet que você guardou, nas mesmas pastas de memes/ (feliz/, bravo/...)."""
+        if not pet_id_valido(pet_id):
+            raise ValueError(f"id de pet inválido: {pet_id!r}")
+        return self.memory / "memes" / pet_id
 
     # ----- estado do app e seu (global) -----
 

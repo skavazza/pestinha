@@ -25,6 +25,7 @@ from .. import config
 from ..sense import timeline
 from ..core.emotion import EYE_SHAPES
 from ..body.pet import draw_face
+from .busca_memes import BuscaDeMemes
 from .estilo import FOLHA, Interruptor, Lista
 
 def face_icon(emotion="observando"):
@@ -147,6 +148,10 @@ class SettingsDialog(QDialog):
             if group_title == "Travessuras":
                 self.resumo = self._asset_summary()
                 layout.addWidget(self.resumo)
+                buscar = QPushButton("Buscar memes na internet...")
+                buscar.clicked.connect(self._buscar_memes)
+                layout.addSpacing(8)
+                layout.addWidget(buscar)
             if group_title == "Rotina":
                 row = QHBoxLayout()
                 self.history_label = QLabel()
@@ -208,8 +213,8 @@ class SettingsDialog(QDialog):
             return
         pet = config.escolher_pet(self.paths, self.perms["pet"])
         conteudo = self.paths.conteudo(pet)
-        memes = sum(len(config.list_images(conteudo.memes / e)) for e in config.EMOTIONS)
-        trabalho = len(config.list_images(conteudo.memes_trabalho))
+        memes = sum(len(config.list_memes(conteudo, e)) for e in config.EMOTIONS)
+        trabalho = len(config.list_memes(conteudo, "trabalhando"))
         photos = len(config.list_images(conteudo.fotos))
         notes = config.Notes(conteudo.notes)
         notes._reload()
@@ -218,6 +223,13 @@ class SettingsDialog(QDialog):
         nome = config.load_pet(self.paths, pet)["nome"]
         self.resumo.setText(f"Conteúdo de {nome}: {memes} memes de emoção, {trabalho} de trabalho, {photos} fotos, "
                             f"{len(notes.lines)} recadinhos e {len(tristes.lines)} bilhetes tristes.")
+
+    def _buscar_memes(self):
+        """Abre a janela de busca para o personagem escolhido; ao fechar, refaz a conta do conteúdo."""
+        pet = config.escolher_pet(self.paths, self.perms["pet"])
+        self.busca_memes = BuscaDeMemes(self.paths, pet, self)
+        self.busca_memes.finished.connect(lambda _r: self._atualizar_resumo())
+        self.busca_memes.open()
 
     def _update_history_label(self):
         """Mostra quantos minutos de rotina estão gravados."""
