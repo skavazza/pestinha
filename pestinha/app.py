@@ -66,6 +66,7 @@ from .core.nervous_system import LIFBrain
 from .core.protesto import Protesto
 from .log import log
 from .mind.castigo_ctl import CastigoController
+from .mind.convite import ConviteController
 from .mind.falas_ctl import FalasController
 from .mind.festa import FestaController
 from .mind.lembretes_ctl import LembretesController
@@ -80,6 +81,8 @@ from .sense.timeline import TimelineRecorder
 from .ui.float_manager import FloatManager
 from .ui.ui import PanicHotkey, Tray
 from .world.mischief import MischiefEngine
+
+SEM_CONVITE = ("bravo", "triste", "assustado", "dramatico", "dormindo")     # assim ele não chama para brincar
 
 MAX_DT = 2.0          # s: um atraso maior que isso (suspensão) não vira tempo de rede
 
@@ -177,6 +180,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.play_weights = pet_def.get("brincadeira", None)
         self.behavior.ball = self.ball
         self.behavior.play = Play(self.play_weights)
+        self.convite = ConviteController(self.behavior, self.ball, self.debugging)
         self.toy_tracker = ToyTracker()
         self.cursor_vel = (0.0, 0.0)
         self._prev_cursor = None
@@ -420,7 +424,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         # bolinha: perto dele brinca; se você levou para longe, ele sente
         ball_xy = (self.ball.body.x, self.ball.body.y)
         taken, near = self.toy_tracker.update(ball_xy, (body.x, body.y), self.ball.handled_by_user(now))
-        if taken and self.perms["bolinha"] and not self.ball_stored:
+        if taken and self.perms["bolinha"] and not self.ball_stored and not self.convite.brincando(now):
             self.senses.kick("TOY_TAKEN", 0.9)
         intensities["TOY_NEAR"] = near if self.perms["bolinha"] and not self.ball_stored else 0.0
         # sinais de estado: o pedido seu, o cantinho, a memória de fugas e a recusa
@@ -506,7 +510,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         body = self.pet.body
         fixo = (self.paused or self.asleep or self.mesa.sentado or self.castigo.dentro
                 or self.castigo.fuga is not None or self.pet_state.protest_stage == 3)
-        ocupado = not fixo and bool(body.held or not body.grounded or not body.upright() or self.behavior.mission)
+        ocupado = not fixo and bool(body.held or not body.grounded or not body.upright()
+                                       or (self.behavior.mission and not self.convite.ativo))   # o aviso passa na frente
         self.lembretes.tick(
             time.time(), visivel=self.pet.isVisible(), tela_cheia=self.fullscreen,
             pode_levar=not fixo and not ocupado, ocupado=ocupado, ocioso=self.idle_seconds,
@@ -560,13 +565,45 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             k = now - self._prev_cursor_t
             self.cursor_vel = ((cursor[0] - self._prev_cursor[0]) / k, (cursor[1] - self._prev_cursor[1]) / k)
         self._prev_cursor, self._prev_cursor_t = cursor, now
-        self.last_cursor_push = push_from_cursor(self.ball, cursor, self.cursor_vel, now, self.last_cursor_push)
-        bounce_off(self.ball, [(g.x(), g.y(), g.width(), g.height())
-                               for g in (t.geometry() for t in self.mischief.things if not t.carried)])
+        if not self.convite.carregando:              # com ele, a bolinha passa pelo cursor e pelos post-its
+            self.last_cursor_push = push_from_cursor(self.ball, cursor, self.cursor_vel, now, self.last_cursor_push)
+            bounce_off(self.ball, [(g.x(), g.y(), g.width(), g.height())
+                                   for g in (t.geometry() for t in self.mischief.things if not t.carried)])
+        self._atualizar_convite(now, dt, bounds, cursor)
         self.behavior.toy = (self.ball.body.x, self.ball.body.y) if self.ball.isVisible() else None
         self.mischief.tick(dt, bounds[3])
         self.pet.animate(now)
         self.maybe_mischief(now, dt, bounds, cursor, motores)
+
+    def _atualizar_convite(self, now, dt, bounds, cursor):
+        """O convite para brincar: decide se pode agora e trata a sua resposta."""
+        resposta = self.convite.tick(
+            dt, now, pode=self._pode_convidar(now, bounds, cursor), tedio=self.drives.channels()["BOREDOM"],
+            rates=self.brain.pool_rates(), empurrou=self.last_cursor_push == now, teste=self.perms["modo_teste"])
+        if resposta == "jogou":
+            self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
+            self.drives.stimulate("play")
+            self.drives.touched("play")
+            self.memory.on_interaction()
+            self.timeline.note_interaction()
+
+    def _pode_convidar(self, now, bounds, cursor):
+        """Só chama quando você está no computador sem trabalhar nem digitar, e ele e a bolinha estão livres."""
+        body, bola, st = self.pet.body, self.ball.body, self.pet_state
+        if not (self.perms["convite"] and self.ball.isVisible() and self.behavior.play.weight("bola") > 0):
+            return False
+        if (self.fullscreen or self.keyboard_active or self.lembretes.focando(time.time())
+                or self.activity in ("PROGRAMMING", "DESIGNING", "AWAY")):
+            return False
+        if (self.asleep or self.castigo.dentro or self.castigo.fuga is not None or st.protest_stage or st.at_desk
+                or self.behavior.canto or st.dizzy(now) or st.emotion in SEM_CONVITE):
+            return False
+        if self.convite.ativo:
+            return True
+        return (body.grounded and body.platform is None and body.upright() and not self.behavior.mission
+                and not self.ball.handled_by_user(now) and bola.grounded
+                and all(bounds[0] <= x < bounds[2] for x in (bola.x, cursor[0]))
+                and bounds[1] <= cursor[1] < bounds[3] + 200)
 
     def _notebook_perto(self):
         """Diz se o notebook está ao alcance dele: a distância do corpo até o centro do notebook."""

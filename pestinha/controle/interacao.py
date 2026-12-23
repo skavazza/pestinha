@@ -190,6 +190,7 @@ class InteracaoMixin:
 
     def menu_mischief(self):
         """Menu: 'Aprontar' (pede uma travessura agora)."""
+        self.convite.cancelar(time.monotonic())
         self.mischief_ctl.pedir(time.monotonic())
 
     def menu_alternar_notebook(self):

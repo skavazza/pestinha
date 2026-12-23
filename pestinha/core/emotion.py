@@ -84,6 +84,7 @@ PRIORITY = {
     "dramatico": 35,    # três dispensas seguidas
     "voo": 30,          # reflexo no ar depois de um arremesso
     "protesto": 20,     # manifestação, greve, revolução
+    "brincadeira": 10,  # você respondeu ao convite para brincar
     "carinho": 15,      # carinho fecha os olhinhos em contente
 }
 DEFAULT_PRIORITY = 20

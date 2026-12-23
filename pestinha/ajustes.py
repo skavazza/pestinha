@@ -79,6 +79,11 @@ INTERVALO_CURSOR = 0.25         # s: o cursor não chuta a bolinha de novo logo 
 ALCANCE_BRINCADEIRA = 240       # px: a bolinha precisa estar perto dele
 TEMPO_VOO_ARREMESSO = 0.7       # s de voo do arremesso até o cursor
 INTERVALO_BRINCADEIRA = (2.5, 5.0)   # s entre tentativas de brincar
+GANHO_CONVITE = 0.003           # convites por segundo, por Hz de vontade de brincar mais curiosidade, com tédio
+ESPERA_CONVITE_S = 12.0         # s que ele espera ao lado da bolinha antes de desistir
+RODADAS_CONVITE = 5             # quantas vezes seguidas ele busca a bolinha que você joga
+INTERVALO_CONVITE_S = 900.0     # s entre convites; cada um ignorado aumenta mais um tanto destes
+INTERVALO_CONVITE_TESTE_S = 30.0    # o mesmo, no modo teste
 INTERVALO_PAPEL = 0.45          # s entre bolinhas de papel na revolução
 
 # ---------------------------------------------------------------------------
@@ -203,6 +208,11 @@ _LIMITES = {
     "INTERVALO_CURSOR": (float, 0.0, 10.0),
     "ALCANCE_BRINCADEIRA": (int, 1, 5000),
     "TEMPO_VOO_ARREMESSO": (float, 0.05, 10.0),
+    "GANHO_CONVITE": (float, 0.0, 1.0),
+    "ESPERA_CONVITE_S": (float, 1.0, 120.0),
+    "RODADAS_CONVITE": (int, 1, 100),
+    "INTERVALO_CONVITE_S": (float, 0.0, 86400.0),
+    "INTERVALO_CONVITE_TESTE_S": (float, 0.0, 86400.0),
     "INTERVALO_PAPEL": (float, 0.05, 60.0),
     "HISTERESE": (float, 0.0, 1.0),
     "INSATISFACAO_MAXIMA": (float, 0.1, 10.0),

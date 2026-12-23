@@ -9,6 +9,7 @@ Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protes
 | Arquivo | O que faz |
 |---|---|
 | `castigo_ctl.py` | Uma plaquinha de cartoon que você arrasta para onde quiser. |
+| `convite.py` | Entediado, o pet traz a bolinha até perto do cursor e espera para ver se você quer brincar. |
 | `falas_ctl.py` | Quando pedir falas novas à IA local e quando usar uma delas num post-it. |
 | `festa.py` | O fogo de artifício do pet feliz: a alegria da rede enche a euforia. |
 | `ia_local.py` | Conversa com o Ollama deste computador para escrever falas, e com mais ninguém. |

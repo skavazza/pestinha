@@ -116,6 +116,7 @@ class SessaoMixin:
     def _atualizar_parada(self):
         """Marca quando o pet parou (pausa ou pânico) e, ao voltar, empurra os prazos pelo tempo parado."""
         now = time.monotonic()
+        self.convite.cancelar(now)                           # a espera não vence com o pet parado
         parado_agora = self.paused or not self.perms["ativo"]
         if parado_agora:
             self.falas.cancelar()                            # nada de IA trabalhando com o pet parado

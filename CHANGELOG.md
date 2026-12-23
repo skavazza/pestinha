@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## Ele chama para brincar
+
+- Entediado, o pet traz a bolinha até perto do cursor e pergunta "Brinca?". Jogue a bolinha e ele busca e traz de novo,
+  algumas vezes seguidas.
+- Se você não quiser, ele desiste em 12 segundos, sem se frustrar, e demora mais para chamar outra vez.
+- Não chama durante o foco, enquanto você digita ou trabalha, nem em tela cheia. Dá para desligar em Configurações,
+  na opção "Convidar para brincar".
+- O Kraken ficou mais curioso.
+
 ## O cérebro em animação
 
 - `docs/cerebro.html`: a rede de cada personagem funcionando ao vivo no navegador, sem internet. Escolha uma situação

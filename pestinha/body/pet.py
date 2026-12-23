@@ -41,7 +41,7 @@ def digitacao_graus(sentado, now):
     return TYPING_DEGREES * math.sin(now * math.tau * TYPING_HZ)
 
 from .desenho_polvo import POSES, draw_polvo
-from .desenho_rosto import BODY_H, BODY_W, PADRAO, draw_face, draw_zzz, lerp_shape
+from .desenho_rosto import BODY_H, BODY_W, PADRAO, desenhar_balao, draw_face, draw_zzz, lerp_shape
 
 CX, CY = WIN / 2, WIN / 2 - 6   # centro do corpo dentro da janela
 
@@ -188,6 +188,9 @@ class PetWindow(QWidget):
             p.setPen(self.aparencia.aviso)
             p.setFont(QFont("Consolas", 16, QFont.Bold))
             p.drawText(QRectF(CX - 20, CY - BODY_H / 2 - 30, 40, 26), Qt.AlignCenter, "!")
+
+        if time.monotonic() < st.balao_until:
+            desenhar_balao(p, CX, CY - BODY_H / 2, "Brinca?")
 
         if st.show_label:
             p.setPen(self.aparencia.aviso)

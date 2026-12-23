@@ -218,3 +218,22 @@ def draw_zzz(p, cx, cy, now, cor=EYE):
         p.setFont(QFont("Consolas", int(size), QFont.Bold))
         p.drawText(QRectF(-20, -20, 40, 40), Qt.AlignCenter, "Z")
         p.restore()
+
+
+def desenhar_balao(p, cx, base, texto):
+    """Balãozinho de fala com a ponta em (cx, base), logo acima da cabeça."""
+    p.save()
+    p.setFont(QFont("Segoe UI", 10, QFont.DemiBold))
+    largura = p.fontMetrics().horizontalAdvance(texto) + 20
+    caixa = QRectF(cx - largura / 2, base - 36, largura, 26)
+    forma = QPainterPath()
+    forma.addRoundedRect(caixa, 11, 11)
+    ponta = QPainterPath()
+    ponta.addPolygon(QPolygonF([QPointF(cx - 6, caixa.bottom() - 1), QPointF(cx + 6, caixa.bottom() - 1),
+                                QPointF(cx, base - 3)]))
+    p.setPen(QPen(QColor("#2a2740"), 1.2))
+    p.setBrush(QColor("#ffffff"))
+    p.drawPath(forma.united(ponta))
+    p.setPen(QColor("#2a2740"))
+    p.drawText(caixa, Qt.AlignCenter, texto)
+    p.restore()
