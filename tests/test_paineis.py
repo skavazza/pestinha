@@ -1,4 +1,4 @@
-"""Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela."""
+"""Painéis do menu (monitor neural e painel de sentimentos): abrir à mão deve manter o painel na tela."""
 import sys
 from pathlib import Path
 

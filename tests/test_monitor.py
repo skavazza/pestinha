@@ -1,4 +1,4 @@
-"""Monitor neural e painel de protesto: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado."""
+"""Monitor neural e painel de sentimentos: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado."""
 import shutil
 import sys
 from pathlib import Path

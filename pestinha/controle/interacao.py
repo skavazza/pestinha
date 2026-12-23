@@ -159,7 +159,7 @@ class InteracaoMixin:
         self._menu_de_programas(menu)
         menu.addSeparator()
         item("Cantinho do castigo", lambda: self.castigo.toggle(self.bounds()))
-        item("Painel de protesto", lambda: self.floats.toggle("greve"))
+        item("Painel de sentimentos", lambda: self.floats.toggle("greve"))
         item("Monitor neural", lambda: self.floats.toggle("neural"))
         item("Configurações...", self.open_settings)
         menu.addSeparator()

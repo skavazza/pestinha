@@ -113,11 +113,11 @@ def test_nome_do_pet_e_do_programa_nos_lugares_certos(tmp_path, monkeypatch):
     app = abrir(paths, monkeypatch)
     assert app.tray.icon.toolTip().startswith("Pestinha · Teste")
     from pestinha.ui.monitor import NeuralMonitor
-    from pestinha.ui.panel import StrikePanel
+    from pestinha.ui.sentimentos import PainelSentimentos
     from pestinha.world.notebook import Notebook
     assert Notebook(app).windowTitle() == "Notebook do Teste"
     assert NeuralMonitor(app, (0, 0)).windowTitle().startswith("Teste ·")
-    assert StrikePanel(app, (0, 0)).windowTitle().startswith("Teste ·")
+    assert PainelSentimentos(app, (0, 0)).windowTitle().startswith("Teste ·")
     d = dialogo(paths, app.perms)
     assert d.windowTitle() == "Pestinha" and d.active_box.text() == "Pestinha ligado"
 

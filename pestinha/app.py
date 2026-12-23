@@ -76,6 +76,7 @@ from .core.homeostasis import Drives
 from .core.lembretes import Agenda
 from .core.nervous_system import LIFBrain
 from .core.protesto import Protesto
+from .core.sentimentos import UltimaHora
 from .log import log
 from .mind.castigo_ctl import LIMIAR_PERDAO_HZ, CastigoController
 from .mind.convite import ConviteController
@@ -210,6 +211,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                                              self.senses, self.drives, self.pet_state, self.debugging)
         self.sad = Protesto(self.conteudo.signs, self.pet_paths.sad_protest, kind="tristeza")
         self.sad.load(self.prof)
+        self.ultima_hora = UltimaHora()
         self.sad_ctl = ProtestController(self.sad, self.pet.body, self.behavior,
                                          self.senses, self.drives, self.pet_state, self.debugging)
         self.ball = Ball(left + 400, self.bounds()[3] - 40, sprite=load_sprite(self.conteudo.bolinha_tenis))
@@ -522,6 +524,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             if sad_change[1] > sad_change[0]:
                 self.agiu("Ficou abatido", "SAD")
                 self.humor.aconteceu("tristeza")
+        if self.sonhos.cena is None:                 # num sonho, a rede sente a lembrança, não o agora
+            self.ultima_hora.tick(now, self.protest.grievance, self.sad.grievance, self.brain)
         if self.asleep:
             st.protest_stage = 0
         elif self.protest.stage:

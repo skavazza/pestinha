@@ -27,7 +27,7 @@ CAMADAS = [
     ("mind", "Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protesto, travessuras, "
              "festa, revolução, cantinho do castigo).", "core, sense, body, world"),
     ("ui", "Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neural e painel de "
-           "protesto.", "core, sense, body, world, mind"),
+           "sentimentos.", "core, sense, body, world, mind"),
     ("controle", "Mixins de `PestinhaApp`: sessão (permissões, visibilidade, pausa, pânico, salvar, sair, apagar) e "
                  "interação (cutucar, arrastar, menus, notebook).", "todas as anteriores"),
 ]

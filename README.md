@@ -52,6 +52,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Conhece os seus horários** | Opcional: aprende quando você costuma estar por perto, cochila na sua ausência e festeja a chegada. |
 | **Aprende palavras** | Fale com ele e mostre o que cada palavra quer dizer, com carinho, brincadeira ou botões. |
 | **Personalidade** | Curiosidade, vontade de brincar e paciência, ajustáveis nas configurações para cada personagem. |
+| **Painel de sentimentos** | Quanto de raiva e de tristeza ele acumulou, o que está pesando, o que acalma e como foi a última hora. |
 | **Monitor neural** | Mostra o cérebro dele ao vivo e, em uma linha, a última coisa que ele fez e por quê. O cérebro gira sozinho; clique numa área ou num neurônio para explorar. |
 | **Travessuras** | Traz memes, fotos e post-its para a tela. Com que frequência é decidido pela rede (tédio, curiosidade). |
 | **Protesto** | Bravo por muito tempo: reclamação, manifestação, greve e revolução contra o cursor, com cartazes e bolinhas de papel. |
@@ -117,7 +118,7 @@ Configurações.
 ### Modo teste
 
 Desligado por padrão. Ligado, os tempos ficam curtos (emoções, travessuras e protesto acontecem em
-segundos), os painéis de desenvolvimento ficam na tela (monitor neural e painel de protesto) e o
+segundos), os painéis de desenvolvimento ficam na tela (monitor neural e painel de sentimentos) e o
 terminal mostra as decisões.
 
 ## Privacidade

@@ -479,7 +479,7 @@ class Tray(QObject):
             ("anotacoes", "Anotações...", self.open_anotacoes),
             ("conversa", "Falar com ele...", self.open_conversa),
             ("monitor", "Monitor neural", self.open_monitor),
-            ("panel", "Painel de protesto", self.open_panel),
+            ("panel", "Painel de sentimentos", self.open_panel),
             ("floating", "Esconder painéis de teste", self.toggle_floating),
             ("pause", "Pausar", self.toggle_pause),
             ("hide", "Esconder", self.toggle_hidden),

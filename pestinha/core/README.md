@@ -30,4 +30,5 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `porque.py` | De onde veio uma ação: segue na rede, de trás para frente, a ligação que mais empurrou. |
 | `protesto.py` | A insatisfação do pet e o estágio em que ele está. |
 | `rotina.py` | Em que horas a pessoa costuma estar por perto (só com "Conhecer meus horários" ligado). |
+| `sentimentos.py` | As contas do painel de sentimentos: o que pesa agora, o que acalma e a última hora. |
 | `sonhos.py` | Dormindo, o pet revive o que aconteceu no dia e fixa na rede o que se repetiu. |

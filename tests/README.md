@@ -59,11 +59,11 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_memes_web.py` | Memes da internet: o que a busca aceita, para onde ela pode ir, e nada gravado sem você clicar em Guardar. |
 | `test_mesa.py` | Notebook: sentar e levantar pelo disparo do neurônio SENTAR. |
 | `test_migracao.py` | Etapa 1 do multipet: memória por pet (memory/pets/<pet>/) e a migração da versão antiga. |
-| `test_monitor.py` | Monitor neural e painel de protesto: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado. |
+| `test_monitor.py` | Monitor neural e painel de sentimentos: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado. |
 | `test_motivos.py` | O porquê de cada ação: o motivo vem das ligações da rede, e o monitor mostra a última ação com ele. |
 | `test_notas.py` | Anotações que o pet pode ler: só as liberadas, comentário, cobrança, esquecimento e a oferta de lembrete. |
 | `test_nucleo.py` | Testes dos módulos puros: nada de Qt, nada de Windows. |
-| `test_paineis.py` | Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela. |
+| `test_paineis.py` | Painéis do menu (monitor neural e painel de sentimentos): abrir à mão deve manter o painel na tela. |
 | `test_palavras.py` | Palavras: a rede associa o que ouviu ao que aconteceu, sem guardar frases nem números. |
 | `test_pedido.py` | Pedir para trabalhar: o neurônio SENTAR decide. |
 | `test_pendencia.py` | Pendência: o peso das tarefas em aberto, o que ele faz na rede de cada pet, a cobrança e o alívio. |
@@ -73,4 +73,5 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_robustez_v2.py` | Falhas do relatório técnico (docs/auditorias/ANALISE_TECNICA.md): cada caso tem um teste que reproduz o problema. |
 | `test_rodinha.py` | Rodinha do mouse: girar rápido deixa o pet tonto; girar devagar não. |
 | `test_rotina.py` | Rotina: só com permissão, guarda médias por hora, sem datas, e nunca vira cobrança. |
+| `test_sentimentos.py` | Painel de sentimentos: o que pesa agora, o que acalma, a última hora e o desenho em cada estado. |
 | `test_sonhos.py` | Sonhos: dormindo, ele revive o dia, fixa o que se repetiu e não mexe o corpo nem estraga o que já sabia. |

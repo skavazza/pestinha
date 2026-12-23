@@ -2,7 +2,7 @@
 
 > Gerado por `ferramentas/gerar_readmes.py` a partir das docstrings. Não edite à mão: rode o script.
 
-Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neural e painel de protesto.
+Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neural e painel de sentimentos.
 
 **Pode importar de:** core, sense, body, world, mind (e dos módulos compartilhados). A regra é verificada por `tests/test_arquitetura.py`.
 
@@ -12,11 +12,11 @@ Janelas de interface: tela de permissões, bandeja, passo a passo, monitor neura
 | `busca_memes.py` | A janela em que você busca memes na internet e escolhe quais o pet pode trazer. |
 | `conversa.py` | A janela para falar com o pet e ensinar palavras a ele. |
 | `estilo.py` | O visual comum das janelas: cores, peças de desenho dos painéis e folha de estilo das configurações. |
-| `float_manager.py` | Os painéis flutuantes (monitor neural e painel de protesto). |
+| `float_manager.py` | Os painéis flutuantes (monitor neural e painel de sentimentos). |
 | `grafo.py` | O cérebro em 3D, no monitor neural: gira sozinho, e dá para girar, aproximar, escolher áreas e neurônios. |
 | `lembretes.py` | A janela em que você cria lembretes, começa uma sessão de foco e liga os avisos de pausa. |
 | `monitor.py` | O que a rede está fazendo agora, sincronizado com o corpo. |
 | `onboarding.py` | Passo a passo da primeira vez, com aviso de projeto em desenvolvimento. |
-| `panel.py` | Medidor de protesto: quanto falta para ele entrar em greve. |
 | `rotulos.py` | Os nomes que aparecem na tela, em português. |
+| `sentimentos.py` | A raiva e a tristeza que ele acumulou, o que pesa agora, o que acalma e a última hora. |
 | `ui.py` | Tela inicial de permissões, ícone na bandeja e atalho de pânico. |

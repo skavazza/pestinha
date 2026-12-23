@@ -37,6 +37,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
+| Painel de sentimentos | `ui/sentimentos.py` (chave `greve`, por causa da posição salva), contas em `core/sentimentos.py` | `test_sentimentos` |
 | Castigo | `mind/castigo_ctl.py` | `test_castigo*` |
 | Andar, pular, girar | `body/behavior.py`, `core/physics.py` | `test_giro_antecipacao` |
 | Desenho | `body/pet.py`, `body/desenho_rosto.py`, `body/desenho_polvo.py` (Kraken) | `test_kraken` |

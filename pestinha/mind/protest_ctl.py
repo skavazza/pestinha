@@ -20,6 +20,7 @@ class ProtestController:
     """Liga o protesto à cena: mostra o cartaz preso no pet, a bandeja da revolução e as bolinhas de papel."""
     def __init__(self, protest, body, behavior, senses, drives, state, debug):
         """Guarda o estado do protesto e o que ele precisa mexer (corpo, comportamento, sentidos, necessidades)."""
+        self.forca = 0.0                # intensidade do sentimento agora, lida pelo painel
         self.protest = protest
         self.body = body
         self.behavior = behavior
@@ -43,12 +44,16 @@ class ProtestController:
     def tick(self, dt, tone, prof, caressing, now, lonely=0.0):
         """Integra a intensidade do sentimento. Devolve (antigo, novo) quando o estágio muda."""
         if self.protest.kind == "tristeza":
-            rate = tone.r["SAD"] + 0.5 * lonely          # triste + sozinho por muito tempo
-            prof = dict(prof, grievance_up=prof["sad_up"], grievance_down=prof["sad_down"],
-                        stage_up=prof["sad_stage_up"])
+            self.forca = tone.r["SAD"] + 0.5 * lonely          # triste + sozinho por muito tempo
         else:
-            rate = tone.r["ANGRY"] + 0.5 * tone.r["SAD"]  # raiva
-        return self.protest.update(dt, rate, prof, caressing, now)
+            self.forca = tone.r["ANGRY"] + 0.5 * tone.r["SAD"]  # raiva
+        return self.protest.update(dt, self.forca, self.regras(prof), caressing, now)
+
+    def regras(self, prof):
+        """Os limiares e os ritmos deste sentimento no perfil atual."""
+        if self.protest.kind != "tristeza":
+            return prof
+        return dict(prof, grievance_up=prof["sad_up"], grievance_down=prof["sad_down"], stage_up=prof["sad_stage_up"])
 
     def provoke(self, amount):
         """Algo que o deixa mais insatisfeito (ex.: arrancaram o notebook dele)."""

@@ -25,11 +25,16 @@ def caminho(brain, alvo, contra=False):
     return trilha
 
 
-def _maior_empurrao(brain, trilha, freio):
-    """A população que mais contribui para a última da trilha, sem voltar a uma que já está nela."""
-    pool = brain.pool(trilha[-1])
+def empurram(brain, alvo, freio=False):
+    """As populações que alimentam o alvo agora (com `freio`, as que o seguram): [(nome, contribuição)]."""
+    pool = brain.pool(alvo)
     pesos = brain.W[:, pool["start"]:pool["start"] + pool["n"]].sum(1) * brain.pre_gain
     contribuicao = (pesos @ brain.onehot) * brain.pool_rate * (-1.0 if freio else 1.0)
-    candidatas = [(valor, p["name"]) for valor, p, hz in zip(contribuicao, brain.pools, brain.pool_rate)
-                  if valor > 0 and hz >= DISPARANDO_HZ and p["group"] != "motor" and p["name"] not in trilha]
+    return [(p["name"], float(valor)) for valor, p, hz in zip(contribuicao, brain.pools, brain.pool_rate)
+            if valor > 0 and hz >= DISPARANDO_HZ and p["group"] != "motor"]
+
+
+def _maior_empurrao(brain, trilha, freio):
+    """A população que mais contribui para a última da trilha, sem voltar a uma que já está nela."""
+    candidatas = [(valor, nome) for nome, valor in empurram(brain, trilha[-1], freio) if nome not in trilha]
     return max(candidatas)[1] if candidatas else None

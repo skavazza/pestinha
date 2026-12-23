@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Painel de sentimentos
+
+- O antigo **Painel de protesto** mudou de nome e mostra mais: raiva e **tristeza** lado a lado, cada uma com o seu estágio.
+- **O que está pesando agora:** os motivos do momento, lidos da rede neural dele.
+- **O que acalma:** quanto carinho, ou quanto sossego, falta para ele voltar à paz.
+- **Última hora:** um gráfico das duas, com o horário e o motivo da maior subida. Some ao fechar o programa.
+
 ## Explorar o cérebro
 
 - No monitor neural, o cérebro **gira sozinho** (há um botão para parar). Ele espera enquanto você arrasta ou lê.
