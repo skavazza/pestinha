@@ -47,6 +47,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_festa.py` | Fogos de artifício ligados à rede e brincadeira mais animada quando feliz. |
 | `test_giro_antecipacao.py` | Antecipação do giro: antes de pular girando, ele se inclina para o lado oposto e só então pula. |
 | `test_homeostase.py` | Homeostase: trabalhar é estímulo, então o tédio não sobe enquanto ele programa. |
+| `test_humor.py` | Humor: dura horas, tem limite, muda de leve a rede e não apaga a personalidade nem o que ele aprendeu. |
 | `test_incomodo.py` | Incômodo: insistir (cutucar, segurar, arremessar, acordar) frustra; brincar não, e carinho acalma. |
 | `test_janela_na_frente.py` | No macOS o pet não some ao trocar de programa; as Configurações pedem o foco. |
 | `test_jorge.py` | Etapa 4 do multipet: o Jorge, segundo personagem, feito só de configuração e conteúdo. |

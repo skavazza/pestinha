@@ -100,6 +100,11 @@ class PetPaths:
         return self.base / "costumes.json"
 
     @property
+    def humor(self):
+        """Humor que dura horas (não existia na versão antiga)."""
+        return self.base / "humor.json"
+
+    @property
     def sonhos(self):
         """Lembranças do dia, à espera do próximo sonho (não existia na versão antiga)."""
         return self.base / "sonhos.json"

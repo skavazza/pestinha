@@ -47,6 +47,7 @@ Para criar um, veja [pets/README.md](pets/README.md).
 | **Ações úteis** | Anotações rápidas, atalhos para os seus programas e aviso opcional de bateria fraca. |
 | **Aprende a hora certa** | Descobre com o uso em que situações você gosta que ele chame, apronte ou trabalhe junto. |
 | **Sonha** | Dormindo, revive o que aconteceu e fixa o que se repetiu. O tema aparece numa nuvem de pensamento. |
+| **Tem humor** | Um dia bom o deixa mais animado por horas; um dia ruim, mais quieto. Passa sozinho, e dormir ajuda. |
 | **Personalidade** | Curiosidade, vontade de brincar e paciência, ajustáveis nas configurações para cada personagem. |
 | **Monitor neural** | Mostra o cérebro dele ao vivo e, em uma linha, a última coisa que ele fez e por quê. |
 | **Travessuras** | Traz memes, fotos e post-its para a tela. Com que frequência é decidido pela rede (tédio, curiosidade). |

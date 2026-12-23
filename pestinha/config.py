@@ -129,6 +129,13 @@ def ganhos_da_personalidade(niveis):
     return {alvo: GANHO_DO_NIVEL[sentido * niveis[chave]] for chave, _nome, _texto, alvo, sentido in TRACOS}
 
 
+def ganhos_da_rede(niveis, humor):
+    """Personalidade vezes humor, sem sair da faixa medida de GANHO_DO_NIVEL. `humor`: {interneurônio: ganho}."""
+    minimo, maximo = GANHO_DO_NIVEL[-NIVEL_MAXIMO], GANHO_DO_NIVEL[NIVEL_MAXIMO]
+    ganhos = ganhos_da_personalidade(niveis)
+    return {alvo: min(maximo, max(minimo, ganhos.get(alvo, 1.0) * humor.get(alvo, 1.0))) for alvo in {**ganhos, **humor}}
+
+
 def permissoes_validas(novo):
     """Mantém só as chaves conhecidas e com o mesmo tipo do padrão."""
     return {k: v for k, v in novo.items()
@@ -168,6 +175,7 @@ PROFILES = {
         "cond_rate": 0.12,           # condicionamento: ~10 repetições já criam a antecipação
         # homeostase (s): quanto dura cada reserva
         "energy_span": 300.0,        # acordado e parado, de cheio a vazio
+        "humor_dura": 600.0,         # humor: tempo para cair a um terço
         "sonho_espera": 4.0,         # dormindo há este tempo, começa a sonhar
         "sonho_cena": 3.0,           # quanto dura cada lembrança no sonho
         "sleep_recover": 60.0,       # dormindo, de vazio a cheio
@@ -203,6 +211,7 @@ PROFILES = {
         "learn_rate": 0.001,
         "cond_rate": 0.03,
         "energy_span": 3 * 3600.0,
+        "humor_dura": 4 * 3600.0,
         "sonho_espera": 60.0,
         "sonho_cena": 12.0,
         "sleep_recover": 20 * 60.0,

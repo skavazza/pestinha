@@ -70,6 +70,7 @@ De cada personagem, em `memory/pets/<pet>/` (um personagem não lê a memória d
 | `conditioning.json` | O que ele aprendeu a antecipar |
 | `costumes.json` | Por tipo de programa (navegador, jogo, música...), se costuma dar certo ele chamar, aprontar ou sentar. Sem nomes de programas nem horários |
 | `sonhos.json` | Até 40 lembranças para o próximo sonho: o que houve (carinho, brincadeira, dispensa, castigo) e o que os sentidos dele captavam, como o tipo de programa. Sem nomes nem horários. Apagadas depois do sonho |
+| `humor.json` | Um número com o humor do pet e quando foi gravado |
 | `drives.json` | Energia, estimulação e carência |
 | `protest.json`, `sad_protest.json` | Insatisfação e tristeza |
 | `falas_ia.txt` | Frases escritas pela IA local, prontas e já usadas. Só com "Falas com IA local" ligado |

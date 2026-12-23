@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## O humor dele dura
+
+- Um dia bom (brincadeira, carinho, uma boa soneca) deixa o pet mais animado por horas. Um dia ruim (castigo, travessuras
+  dispensadas, ser muito mexido, ficar sozinho) o deixa mais quieto e com menos paciência.
+- O efeito é leve e tem limite: o humor volta ao normal sozinho, dormir ajuda, e de um dia para o outro ele não guarda mágoa.
+- Aparece de leve no rosto e, no monitor neural, ao lado da emoção.
+
 ## Ele sonha
 
 - Dormindo, o pet revive o que aconteceu desde o último sonho (carinho, brincadeira, travessura dispensada, castigo). A rede

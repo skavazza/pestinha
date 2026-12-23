@@ -29,6 +29,7 @@ arquivo) e [CONTRIBUTING.md](CONTRIBUTING.md) (convenções).
 | **Quando** é boa hora (por situação) | `core/costumes.py`; ligado em `app.py` | `test_costumes` |
 | **Qual** travessura fazer | `core/episodic.py`, `mind/mischief_ctl.py` | `test_nucleo` |
 | Sono / sonhos | `mind/sleep.py` / `core/sonhos.py`, `app.think`, `app._motores` | `test_sonhos` |
+| Humor que dura | `core/humor.py`, `app._atualizar_humor`, `config.ganhos_da_rede` | `test_humor` |
 | Convite para brincar | `mind/convite.py`, `app._pode_convidar` | `test_convite` |
 | Notebook (sentar) | `mind/mesa.py`, `app._atualizar_mesa` | `test_mesa*` |
 | Raiva, protesto, tristeza | `core/protesto.py`, `mind/protest_ctl.py`, `mind/revolucao.py` | `test_nucleo`, `test_monitor` |
@@ -75,7 +76,7 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - Simulado (10 dias, 6 h/dia): navegando, com 10% de aceite, cai de 3 ou 4 convites por dia para 1; com música, 80% de
   aceite, sobe de uns 10 para 15.
 - O monitor mostra os Hz de `SENTAR` sem o ganho do costume.
-- Ideias ainda não feitas: humor que dura horas, conhecer os horários da pessoa.
+- Ideia ainda não feita: conhecer os horários da pessoa (guarda horários: tem de vir desligado).
 
 ### Sonhos (`core/sonhos.py`)
 
@@ -87,6 +88,16 @@ Um valor de -1 a 1 por (hábito, situação), com `V += 0,2 * (resultado - V)`. 
 - No fim, só a mudança desde o último sonho é revista: 2 ou mais lembranças, ou de acordo com o que já sabia, x1,2; senão x0,5.
 - Sonhar não gasta a habituação. `sonhos.json` só vale se a rede também foi restaurada, e inteiro (não item a item).
 - Simulado em 14 dias: o repetido fica uns 18% mais forte, e o que houve uma vez cai pela metade.
+
+### Humor (`core/humor.py`)
+
+- Um valor de -1 a 1 que cai a um terço em `humor_dura` (4 h), também com o app fechado. O que empurra está em
+  `ACONTECIMENTOS`; dormir até descansar tira 40% de um humor ruim.
+- Vira ganho de até 25% em CURIOUS, PLAYFUL, FRUSTRATION e GLOOM. **Quem chama `brain.ajustar` é só `_ajustar_rede`**, com
+  personalidade vezes humor, limitados a 0,55 a 1,6. A rede é reajustada a cada 0,1 de humor (custa uns 2 ms).
+- Medido nos extremos: alegria e passeio mudam uns 15 a 30%, e `SENTAR` com a bolinha perto fica entre 7 e 12 Hz (limiar 6).
+- Simulado: dia bom chega a +0,4; seis horas de provocação chegam a -0,8, e na manhã seguinte volta a 0.
+- O pet nunca comenta o humor com a pessoa (seria pressão): só o rosto, de leve, e o monitor.
 
 ## Comandos
 
@@ -120,6 +131,7 @@ ao lado e depois copie `Pestinha.exe`, `assets/` e `pets/` para `executáveis/wi
 - Teste da rede tem ruído: compare com folga, nunca com o limite colado no valor medido.
 - Janela sem tela (offscreen): use `grab()`, porque `repaint()` não desenha. Para ver texto, carregue as fontes com
   `QFontDatabase.addApplicationFont`.
+- Sem fontes, dois textos podem sair iguais em pixels: teste o texto passado a `_texto`, não a imagem.
 - Simular a rede custa caro: até uns 100 s simulados por processo, com vários processos em paralelo.
 - Permissão salva só é aceita com exatamente o mesmo tipo do padrão (`config.permissoes_validas`).
 - Os arquivos misturam finais de linha CRLF e LF: preserve o de cada um.

@@ -91,6 +91,9 @@ FORCA_SONHO = 0.8               # quanto da intensidade original uma lembrança 
 CENAS_SONHO = 5                 # cenas por sonho, no máximo
 REFORCO_SONHO = 1.2             # o que se repetiu no dia fica este tanto mais forte (core/sonhos.py)
 ESQUECE_SONHO = 0.5             # o que aconteceu uma vez só fica com este tanto
+FORCA_HUMOR = 0.25              # quanto o humor no extremo muda cada ganho da rede (core/humor.py)
+SONO_CURA_HUMOR = 0.4           # parte de um humor ruim que some quando ele dorme até descansar
+ROSTO_HUMOR = 0.15              # quanto o humor no extremo aparece no rosto em repouso (valência)
 INTERVALO_PAPEL = 0.45          # s entre bolinhas de papel na revolução
 
 # ---------------------------------------------------------------------------
@@ -229,6 +232,9 @@ _LIMITES = {
     "CENAS_SONHO": (int, 1, 20),
     "REFORCO_SONHO": (float, 1.0, 2.0),
     "ESQUECE_SONHO": (float, 0.0, 1.0),
+    "FORCA_HUMOR": (float, 0.0, 0.6),
+    "SONO_CURA_HUMOR": (float, 0.0, 1.0),
+    "ROSTO_HUMOR": (float, 0.0, 0.5),
     "INTERVALO_PAPEL": (float, 0.05, 60.0),
     "HISTERESE": (float, 0.0, 1.0),
     "INSATISFACAO_MAXIMA": (float, 0.1, 10.0),

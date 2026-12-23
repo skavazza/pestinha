@@ -40,7 +40,11 @@ class SessaoMixin:
         niveis = config.personalidade(self.perms, self.pet_id)
         if niveis != self.niveis:
             self.niveis = niveis
-            self.brain.ajustar(config.ganhos_da_personalidade(niveis))
+            self._ajustar_rede()
+
+    def _ajustar_rede(self):
+        """Junta a personalidade escolhida e o humor de agora nos ganhos da rede."""
+        self.brain.ajustar(config.ganhos_da_rede(self.niveis, self.humor.ganhos()))
 
     def _apply_settings(self):
         """Aplica as permissões atuais: o que mostrar, quais painéis e o estado do pet."""
@@ -210,6 +214,7 @@ class SessaoMixin:
             ("o cantinho", self.castigo.salvar),
             ("os costumes", self.costumes.salvar),
             ("os sonhos", self.sonhos.salvar),
+            ("o humor", self.humor.salvar),
             ("o condicionamento", self.conditioning.save),
             ("o protesto", self.protest_ctl.save),
             ("a tristeza", self.sad.save),

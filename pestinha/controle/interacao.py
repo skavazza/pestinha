@@ -104,6 +104,7 @@ class InteracaoMixin:
             return
         if self._congelado():
             return                                   # o objeto some, mas não vira aprendizado na pausa
+        self.humor.aconteceu("dispensa")
         self.mischief_ctl.on_dismissed(thing, elapsed, self.prof, time.monotonic())
 
     def arrancar_notebook(self, now):

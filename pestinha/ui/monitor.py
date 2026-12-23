@@ -23,6 +23,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
+from ..core.humor import NOMES as NOMES_HUMOR
 from ..mind.motivos import aprendido, sonhando
 from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
 from .grafo import GrafoVivo
@@ -317,6 +318,8 @@ class NeuralMonitor(PainelFlutuante):
         w = dentro.width() - lado * 1.5 - 20
 
         self._texto(p, QRectF(dentro.left(), dentro.top() - 4, w, 26), nome.capitalize(), TEXTO, 21, forte=True)
+        self._texto(p, QRectF(dentro.left() + w / 2, dentro.top() - 4, w / 2, 26),
+                    f"humor {NOMES_HUMOR[app.humor.faixa]} ({app.humor.valor:+.2f})", SUAVE, 11, lado=Qt.AlignRight)
         y = dentro.top() + 28
         passo = (dentro.bottom() - y) / 5
         d = app.drives

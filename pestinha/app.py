@@ -44,6 +44,7 @@ from .ajustes import (
     INTERVALO_BATIDA as IMPACT_COOLDOWN,
     LIMIAR_CANTO_HZ,
     PEDIDO_NO_FOCO,
+    ROSTO_HUMOR,
     SENTADO_EM_PAZ_S,
     PUNICAO_DISPENSA as DISMISS_PENALTY,
     RECOMPENSA_CARINHO as CARESS_REWARD,
@@ -62,6 +63,7 @@ from .controle.sessao import SessaoMixin
 from .core.conditioning import Conditioning
 from .core.anotacoes import Anotacoes
 from .core.costumes import Costumes
+from .core.humor import NOMES as NOMES_HUMOR, Humor
 from .core.sonhos import Sonhos
 from .core.emotion import PRIORITY, EmotionState
 from .core.episodic import EpisodicMemory
@@ -130,6 +132,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         restaurada = self.brain.load(str(self.state_file))
         self.sonhos = Sonhos(self.brain, self.pet_paths.sonhos, restaurada)
         self.pet_id = pet_id
+        self.humor = Humor(self.pet_paths.humor, self.prof["humor_dura"])
         self.niveis = None                            # personalidade que a rede está usando
         self._aplicar_personalidade()
         self.intensities = {}       # última entrada da rede (para o monitor)
@@ -478,6 +481,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.protest_ctl.on_stage(*change)
             if change[1] > change[0]:
                 self.agiu(ESTAGIOS[change[1]], "ANGRY")
+                self.humor.aconteceu("protesto")
             elif change[1] == 0:
                 self.agiu("Encerrou o protesto", causa="a raiva passou")
         sad_change = self.sad_ctl.tick(dt, st.tone, self.prof, caressing, now,
@@ -486,6 +490,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.sad_ctl.on_stage(*sad_change)
             if sad_change[1] > sad_change[0]:
                 self.agiu("Ficou abatido", "SAD")
+                self.humor.aconteceu("tristeza")
         if self.asleep:
             st.protest_stage = 0
         elif self.protest.stage:
@@ -527,6 +532,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
 
         dormia = self.asleep
         self.sleep.tick(now, body, self.in_flight, self.protest.stage, self.behavior.mission)
+        if dormia and not self.asleep:
+            self.humor.aconteceu("sono")
         if self.asleep != dormia:
             self.agiu(*(("Acordou", None, "já descansou") if dormia else
                         ("Dormiu", None, f"a energia caiu para {self.drives.energy:.0%}")))
@@ -544,7 +551,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self._atualizar_mesa(now)
         self.memory.tick(now, self.prof["episode_ok"], self.prof["episode_window"])
         st.emotion = emotion
-        st.affect = (self.emotion.valence, self.emotion.arousal)
+        self._atualizar_humor(dt, caressing)
+        st.affect = (self.emotion.valence + ROSTO_HUMOR * self.humor.valor, self.emotion.arousal)
         st.forced = self.emotion.override is not None
         self.behavior.on_emotion(emotion, time.monotonic())
 
@@ -552,6 +560,17 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         """Hz de cada motor. Sonhando, tudo zero: a rede revive a cena, mas o corpo não anda, não protesta nem foge."""
         hz = self.brain.motor_activity()
         return dict.fromkeys(hz, 0.0) if self.sonhos.cena is not None else hz
+
+    def _atualizar_humor(self, dt, caressing):
+        """O que dura (carinho, ser muito mexido) empurra o humor aos poucos; a rede acompanha em passos."""
+        if caressing:
+            self.humor.aconteceu("carinho", dt)
+        elif not self.asleep and self.intensities.get("INCOMODO", 0.0) > 0:
+            self.humor.aconteceu("incomodo", dt * self.intensities["INCOMODO"])
+        if self.humor.tick(dt, self.prof["humor_dura"]):
+            self.agiu(f"Ficou de humor {NOMES_HUMOR[self.humor.faixa]}", causa=self.humor.causa)
+        if self.humor.rede_atrasada():
+            self._ajustar_rede()
 
     def ver_lembretes(self):
         """De 1 em 1 s: entrega o que venceu. Pausado, os post-its aparecem direto; no pânico, esperam ele voltar."""
@@ -639,6 +658,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         """Entrou, fugiu ou saiu do canto neste quadro? (tirar ele de lá com a mão não é ação dele)"""
         if self.castigo.dentro and not estava:
             self.agiu("Ficou de castigo", causa="foi colocado no cantinho")
+            self.humor.aconteceu("castigo")
         elif estava and not self.castigo.dentro:
             if self.castigo.fuga is not None:
                 self.agiu("Tentou fugir do canto", "FUGIR")
@@ -659,6 +679,7 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.costumes.aprender("convite", self.convite.situacao, -0.6)
         elif resposta == "jogou":
             self.agiu("Foi buscar a bolinha", causa="você jogou com ele")
+            self.humor.aconteceu("brincadeira")
             if self.convite.rodadas == 1:            # um convite, um resultado: as rodadas seguintes não contam
                 self.costumes.aprender("convite", self.convite.situacao, 1.0)
             self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])

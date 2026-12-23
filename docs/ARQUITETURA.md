@@ -97,6 +97,7 @@ As decisões de comportamento saem dos motores de decisão da rede (tabela em
 | Memória episódica | `core/episodic.py` | Qual travessura dá certo em cada contexto; o castigo pune a última |
 | Costumes | `core/costumes.py` | Em que situação é boa hora para convidar, aprontar ou sentar no notebook |
 | Sonhos | `core/sonhos.py` | Dormindo, reforça na rede o que se repetiu e enfraquece o que houve uma vez só |
+| Humor | `core/humor.py` | Estado de fundo que dura horas e vira ganhos leves na rede, junto com a personalidade |
 | Cantinho | `mind/castigo_ctl.py` | Fugas que deram certo (memória de fuga) ou errado (receio) e rancor |
 
 ## Conteúdo de cada pet

@@ -18,6 +18,7 @@ Cérebro e regras puras: rede neural, emoção, homeostase, memória, condiciona
 | `grafo.py` | O desenho do cérebro em 3D: quais ligações viram linha e como girar os pontos. |
 | `grafo_posicoes.py` | Onde cada neurônio fica no desenho do cérebro e os pontos do contorno. |
 | `homeostasis.py` | Variáveis internas que o pet tenta manter em equilíbrio. |
+| `humor.py` | O estado de fundo do pet: um dia bom o deixa mais animado por horas, um dia ruim mais quieto. |
 | `lembretes.py` | A agenda da pessoa: lembretes com hora marcada, a sessão de foco e o intervalo dos avisos de pausa. |
 | `motor.py` | A atividade dos neurônios motores controla o corpo DIRETAMENTE. |
 | `nervous_system.py` | A rede neural pulsada do pet (neurônios de integração e disparo com vazamento). |
