@@ -95,6 +95,11 @@ class PetPaths:
         return self.base / "castigo.json"
 
     @property
+    def falas_ia(self):
+        """Falas escritas pela IA local, por situação (só com 'Falas com IA local' ligado)."""
+        return self.base / "falas_ia.txt"
+
+    @property
     def marcador(self):
         """Existe só depois que a migração deste pet foi validada e concluída."""
         return self.base / ".migrado"

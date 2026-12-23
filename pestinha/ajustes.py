@@ -89,6 +89,9 @@ TEMPO_CARTAZ_FIM = 3.5          # s que o cartaz de fim (acordo ou volto) fica
 # ---------------------------------------------------------------------------
 TAMANHO_MEME = 230              # px, lado maior de um meme entregue
 TAMANHO_MEME_CANTO = 120        # px, meme pequeno de revolta no cantinho
+CHANCE_FALA_IA = 0.33           # parte dos post-its que vem da IA local, quando ligada e com fala pronta
+VOLTA_RECENTE_S = 180.0         # s depois de você voltar em que a situação ainda é "voltou"
+MEMORIA_SOBRA_GB = 0.5          # GB que precisam sobrar livres com o modelo da IA local carregado
 
 # ---------------------------------------------------------------------------
 # Fogos de artifício
@@ -188,6 +191,9 @@ _LIMITES = {
     "TEMPO_CARTAZ_FIM": (float, 0.0, 60.0),
     "TAMANHO_MEME": (int, 16, 2000),
     "TAMANHO_MEME_CANTO": (int, 16, 2000),
+    "CHANCE_FALA_IA": (float, 0.0, 1.0),
+    "VOLTA_RECENTE_S": (float, 0.0, 3600.0),
+    "MEMORIA_SOBRA_GB": (float, 0.0, 64.0),
     "TAMANHO_JANELA_FOGOS": (int, 100, 2000),
     "TEMPO_FOGUETE": (float, 0.05, 10.0),
     "GRAVIDADE_FOGOS": (float, 0.0, 100000.0),

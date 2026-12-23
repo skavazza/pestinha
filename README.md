@@ -114,6 +114,20 @@ conteúdo nem título de janela. Tudo o que ele grava fica na pasta de dados e p
 configurações: `memory/`, rodando pelo código, ou `%LOCALAPPDATA%\Pestinha`, no executável do Windows.
 Detalhes em [PRIVACIDADE.md](PRIVACIDADE.md).
 
+## Falas com IA local (opcional)
+
+O pet pode ter parte dos post-its escrita por uma IA que roda no seu computador. Vem desligado.
+
+1. Instale o [Ollama](https://ollama.com), baixe um modelo de conversa (`ollama pull qwen2.5:3b`, cerca de 2 GB) e
+   deixe o Ollama aberto.
+2. Em **Configurações**, ligue **Travessuras**, **Deixar bilhetes** e **Falas com IA local**.
+
+Ele só gera falas com você longe do teclado, na tomada, sem tela cheia e com memória livre: um lote de 6 a cada
+30 minutos, no máximo. Se você volta, ele para. Cada frase passa por um filtro (tamanho, repetição, links, inglês e
+ofensas), mas o filtro não sabe se a piada é boa. Cerca de 1 em cada 3 post-its vem da IA, também enquanto você
+programa; os cartazes são sempre os escritos à mão. As frases ficam em `falas_ia.txt`, na memória do personagem,
+e você pode editar. Sem o Ollama, tudo funciona como antes.
+
 ## Personalizar
 
 - **Memes, recadinhos e cartazes do Bryan:** pasta `pets/bryan/`, explicada em [pets/README.md](pets/README.md).

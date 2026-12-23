@@ -34,6 +34,10 @@ class MischiefEngine(QObject):
         self.notes = config.Notes(conteudo.notes)
         self.notes_sad = config.Notes(conteudo.notes_sad)       # bilhetes de quando ele está triste
 
+        # falas da IA local, ligadas pelo app: None e False = só as escritas à mão
+        self.fala_da_ia = lambda tipo, emocao: None
+        self.tem_fala_de_trabalho = lambda: False
+
     # ---------------- agenda ----------------
 
     def allowed(self, perms, prof, fullscreen):
@@ -54,7 +58,10 @@ class MischiefEngine(QObject):
             return ["bilhete_triste", "nada"] if perms["bilhetes"] and self.notes_sad.has_lines() else []
         if working:                                     # programando sem estar sentado: meme de trabalho
             trabalho = perms["memes"] and bool(config.list_images(self.paths.memes_trabalho))
-            return ["meme_trabalho", "nada"] if trabalho else []
+            opcoes = ["meme_trabalho"] if trabalho else []
+            if perms["bilhetes"] and self.tem_fala_de_trabalho():
+                opcoes.append("bilhete")
+            return opcoes + ["nada"] if opcoes else []
         memes = perms["memes"] and config.meme_for(self.paths.memes, emotion) is not None
         notes = perms["bilhetes"] and bool(self.notes.lines or self.notes.pick())
         if emotion == "bravo":
@@ -95,7 +102,7 @@ class MischiefEngine(QObject):
             thing = ImageThing(path, MEME_MAX) if path else None
         else:
             notes = self.notes_sad if kind == "bilhete_triste" else self.notes
-            text = notes.pick()
+            text = self.fala_da_ia(kind, emotion) or notes.pick()
             thing = NoteThing(text, small=small) if text else None
         if thing is not None and not getattr(thing, "valida", True):
             thing.deleteLater()                      # imagem ilegível: nada de objeto invisível na tela

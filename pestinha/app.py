@@ -63,6 +63,7 @@ from .core.nervous_system import LIFBrain
 from .core.protesto import Protesto
 from .log import log
 from .mind.castigo_ctl import CastigoController
+from .mind.falas_ctl import FalasController
 from .mind.festa import FestaController
 from .mind.mesa import MesaController, pull
 from .mind.mischief_ctl import MischiefController
@@ -153,6 +154,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.ball_stored = False    # você guardou a bolinha pelo menu
         self.mischief = MischiefEngine(self.conteudo)
         self.mischief.dismissed.connect(self.on_dismissed)
+        self.falas = FalasController(self.nome, pet_def["fala"], self.conteudo, self.pet_paths.falas_ia)
+        self.mischief.fala_da_ia = lambda tipo, emocao: (
+            self.falas.falar(tipo, self.activity, emocao, self.falas.hora()) if self.perms["falas_ia"] else None)
+        self.mischief.tem_fala_de_trabalho = lambda: (
+            self.perms["falas_ia"] and self.activity == "PROGRAMMING" and self.falas.tem_de_trabalho())
         self.behavior = Behavior(self.pet.body, self.pet_state, self.mischief)
 
         # ----- controladores -----
@@ -335,6 +341,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                 self.drives.stimulate("app")
             elif event in ("ACTIVITY_CHANGED", "USER_RETURNED"):
                 self.drives.stimulate("novelty")
+            if event == "USER_RETURNED":
+                self.falas.voltou()
         if self.perms["rotina"]:
             self.timeline.observe(
                 self.activity, self.idle_seconds, events, self.tracker.session_seconds, self.keyboard_active
@@ -351,6 +359,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         if fullscreen != self.fullscreen:
             self.fullscreen = fullscreen
             self.update_visibility()
+        self.falas.tick(
+            time.monotonic(), ocioso=self.idle_seconds,
+            permitido=(self.perms["falas_ia"] and self.perms["travessuras"] and self.perms["bilhetes"]
+                       and not fullscreen),                    # tela cheia: pode ser um filme
+            espera=self.prof["falas_ocioso"], intervalo=self.prof["falas_intervalo"])
 
     def think(self):
         """Passo da rede (100 ms): recebe os sentidos, decide o motor vencedor e aplica no comportamento."""

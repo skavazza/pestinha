@@ -2,6 +2,16 @@
 
 O Pestinha roda só no seu computador. Ele não envia nada para a internet.
 
+## Falas com IA local (desligado por padrão)
+
+Com essa opção ligada, parte dos post-its é escrita por uma IA que roda **neste computador**, pelo
+[Ollama](https://ollama.com), um programa à parte que você instala e abre.
+
+- O Pestinha só fala com `127.0.0.1:11434` (o próprio computador) e **recusa modelos na nuvem** do Ollama.
+- O que a IA recebe: o nome e o jeito do personagem, frases dele como exemplo e uma situação genérica, como "a pessoa
+  está programando", "é de madrugada" ou "acabou de voltar". Nunca nomes de programas, janelas ou o que você digita.
+- Ele não abre o Ollama nem baixa modelos. O que o Ollama faz por conta própria segue as regras dele.
+
 ## O que ele lê
 
 - O **nome** do programa em primeiro plano (por exemplo `code.exe`). Nunca o título nem o conteúdo da janela.
@@ -39,6 +49,7 @@ De cada personagem, em `memory/pets/<pet>/` (um personagem não lê a memória d
 | `conditioning.json` | O que ele aprendeu a antecipar |
 | `drives.json` | Energia, estimulação e carência |
 | `protest.json`, `sad_protest.json` | Insatisfação e tristeza |
+| `falas_ia.txt` | Frases escritas pela IA local, prontas e já usadas. Só com "Falas com IA local" ligado |
 | `castigo.json` | Fugas do cantinho, rancor e receio |
 | `.migrado` | Só existe se a memória veio da versão antiga: quando migrou e o hash de cada arquivo |
 

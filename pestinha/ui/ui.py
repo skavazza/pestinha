@@ -287,6 +287,7 @@ class SettingsDialog(QDialog):
         master = self.perms["travessuras"]
         for key in ("memes", "fotos", "bilhetes"):
             self.boxes[key].setEnabled(master)
+        self.boxes["falas_ia"].setEnabled(master and self.perms["bilhetes"])
         self.boxes["mostrar_emocao"].setEnabled(self.perms["modo_teste"])
 
     def set_active(self, on):

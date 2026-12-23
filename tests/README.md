@@ -39,6 +39,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_digitacao.py` | Balanço de digitação: só enquanto ele está sentado no notebook, pequeno e rítmico. |
 | `test_escolha_pet.py` | Etapa 3 do multipet: escolha do personagem nas configurações e o nome certo em cada texto. |
 | `test_expressao_continua.py` | Rosto contínuo: a forma dos olhos segue (valência, ativação) do cérebro, misturando as predefinidas. |
+| `test_falas_ia.py` | Falas com IA local: o filtro, o estoque por situação, o controlador e a conversa com o Ollama. |
 | `test_festa.py` | Fogos de artifício ligados à rede e brincadeira mais animada quando feliz. |
 | `test_giro_antecipacao.py` | Antecipação do giro: antes de pular girando, ele se inclina para o lado oposto e só então pula. |
 | `test_homeostase.py` | Homeostase: trabalhar é estímulo, então o tédio não sobe enquanto ele programa. |

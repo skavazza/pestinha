@@ -1,6 +1,7 @@
 {
   "_ajuda": "brincadeira: pesos de cada jeito de brincar (0 desliga). temperamento: DISMISS->FRUSTRATION e IMPACT->FRUSTRATION altos = mais humor bravo. reacao_notebook: \"bravo\" ou \"triste\", o que ele sente se arrancarem o notebook dele.",
   "nome": "Bryan",
+  "fala": "É uma telinha com dois olhos, sarcástico e um pouco dramático, mas que gosta da pessoa. Provoca com carinho, reclama do cursor e cobra que a pessoa beba água e salve o arquivo.",
   "seed": 7,
   "temperamento": {
     "CURIOUS": 1.3,

@@ -109,6 +109,7 @@ class SessaoMixin:
         now = time.monotonic()
         parado_agora = self.paused or not self.perms["ativo"]
         if parado_agora:
+            self.falas.cancelar()                            # nada de IA trabalhando com o pet parado
             if self._pausado_em is None:
                 self._pausado_em = now
         elif self._pausado_em is not None:
@@ -153,6 +154,7 @@ class SessaoMixin:
     def wipe_all_data(self):
         """Apaga a pasta memory/ inteira e fecha. Nada é gravado depois disso, nem o log."""
         self.wiping = True
+        self.falas.cancelar()
         log_module.desligar_arquivo()
         falhas = store.apagar_pasta(self.paths.memory) if self.paths.memory.exists() else []
         if falhas or self.paths.memory.exists():
@@ -195,6 +197,7 @@ class SessaoMixin:
     def quit(self):
         """Salva tudo e fecha o programa; um erro no caminho nunca impede de fechar."""
         try:
+            self.falas.cancelar()
             self.save()
             self.mesa.fechar()
             self.festa.fechar()

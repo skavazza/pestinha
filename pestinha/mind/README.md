@@ -9,7 +9,9 @@ Controladores de decisão: ligam o que a rede decide à cena (sono, mesa, protes
 | Arquivo | O que faz |
 |---|---|
 | `castigo_ctl.py` | Uma plaquinha de cartoon que você arrasta para onde quiser. |
+| `falas_ctl.py` | Quando pedir falas novas à IA local e quando usar uma delas num post-it. |
 | `festa.py` | O fogo de artifício do pet feliz: a alegria da rede enche a euforia. |
+| `ia_local.py` | Conversa com o Ollama deste computador para escrever falas, e com mais ninguém. |
 | `mesa.py` | O computadorzinho do pet: sentar e levantar do notebook. |
 | `mischief_ctl.py` | Quando e como ele apronta, e o que a dispensa causa. |
 | `protest_ctl.py` | Liga o protesto (core/protesto.py) à cena: cartaz, estágio, repressão. |

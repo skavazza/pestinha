@@ -40,6 +40,7 @@ DEFAULT_PERMISSIONS = {
     "memes": True,
     "fotos": False,
     "bilhetes": True,
+    "falas_ia": False,         # parte dos bilhetes escrita por uma IA neste computador (Ollama)
     "cutucar": True,
     "carinho": True,           # esfregar o mouse nele = carinho, e ele aprende com isso
     "arrastar": True,
@@ -59,6 +60,10 @@ PERMISSION_GROUPS = [
         ("memes", "Trazer memes", "Imagens de pets/<pet>/memes/<emoção>/."),
         ("fotos", "Trazer fotos", "Imagens de assets/comum/fotos/."),
         ("bilhetes", "Deixar bilhetes", "Post-its com frases de pets/<pet>/recadinhos.txt."),
+        ("falas_ia", "Falas com IA local",
+         "Parte dos post-its é escrita por uma IA que roda neste computador, também enquanto você programa. "
+         "Precisa do Ollama aberto, com um modelo de conversa instalado (testado com qwen2.5:3b). Gera só com "
+         "você longe do teclado, usa cerca de 2 GB de memória por alguns segundos, e nada vai para a internet."),
     ]),
     ("Interação", [
         ("cutucar", "Cutucar", "Clicar nele é uma cutucada, e ele reage."),
@@ -143,6 +148,8 @@ PROFILES = {
         "sad_up": 30.0,              # tristeza: ~30 s de tristeza leva ao abandono (sozinho: ~5 min)
         "sad_down": 300.0,
         "sad_stage_up": [0.2, 0.5, 0.8, 1.0],
+        "falas_ocioso": 10.0,        # falas com IA: só gera com você parado há este tempo
+        "falas_intervalo": 60.0,     # e no máximo um lote a cada tanto
         "stage_hyst": 0.06,          # cartaz só some quando cai este tanto abaixo do limiar
     },
     "normal": {
@@ -172,6 +179,8 @@ PROFILES = {
         "sad_up": 2400.0,            # tristeza: ~40 min sozinho ou triste leva ao abandono
         "sad_down": 5400.0,
         "sad_stage_up": [0.25, 0.5, 0.75, 1.0],
+        "falas_ocioso": 90.0,
+        "falas_intervalo": 1800.0,
         "stage_hyst": 0.12,
     },
 }
@@ -217,12 +226,14 @@ def profile(perms):
 
 APP_NOME = "Pestinha"             # o programa; cada personagem tem o próprio nome (pets/<pet>.json)
 PET_PADRAO = "bryan"
+FALA_MAXIMA = 500                 # letras do campo "fala": mais que isso não cabe no pedido à IA local
 
 DEFAULT_PET = {
     "nome": None,                       # sem nome no .json: o id com inicial maiúscula
     "seed": 7,
     "brincadeira": {"bola": 1.0, "arremesso": 0.6, "postit": 0.5},   # pesos: 0 desliga
     "temperamento": {},
+    "fala": "É brincalhão e gentil, com humor leve.",      # o jeito de escrever, contado para a IA local
     "reacao_notebook": "bravo",         # o que sente se arrancarem o notebook: "bravo" ou "triste"
 }
 
@@ -254,6 +265,8 @@ def _pet_valido(saved):
     out = {}
     if isinstance(saved.get("nome"), str) and saved["nome"].strip():
         out["nome"] = saved["nome"]
+    if isinstance(saved.get("fala"), str) and saved["fala"].strip():
+        out["fala"] = saved["fala"].strip()[:FALA_MAXIMA]
     if type(saved.get("seed")) is int and saved["seed"] >= 0:
         out["seed"] = saved["seed"]
     brinc = saved.get("brincadeira")

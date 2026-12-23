@@ -1,6 +1,7 @@
 {
   "_ajuda": "Kraken: polvo mascote da Kraken Tech, o colega de TI simpático. Curioso, adora acompanhar o trabalho e gosta de carinho e de visita; demora a se irritar (dispensa, arraste e batida pesam menos). Quando perde algo, fica mais triste que bravo. aparencia: corpo \"polvo\" e cores da logo (moldura = contorno, casca = pele, tela = sombra, olho, brilho = reflexos).",
   "nome": "Kraken",
+  "fala": "É um polvo azul de oito braços, colega de TI simpático e curioso. Faz piada com backup, cache, deploy, logs, chamados e com os próprios tentáculos. Nunca fala de clientes, chefes ou empresas.",
   "seed": 8080,
   "temperamento": {
     "WORK->FOCUS": 1.3,

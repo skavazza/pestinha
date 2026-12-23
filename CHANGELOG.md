@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Falas com IA local
+
+- Nova opção, desligada por padrão: parte dos post-its é escrita por uma IA neste computador (Ollama), conforme a
+  situação (programando, jogando, madrugada, de volta, triste). Só fala com `127.0.0.1` e recusa modelos na nuvem.
+- Com ela ligada, ele também pode colar post-its enquanto você programa.
+- Campo `fala` em `pets/<pet>.json`: o jeito de escrever de cada personagem.
+
 ## Kraken, o terceiro personagem
 
 - Novo personagem: o Kraken, polvo mascote da Kraken Tech, com temperamento, recadinhos e cartazes próprios.
