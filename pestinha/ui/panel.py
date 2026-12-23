@@ -9,20 +9,15 @@ provocar, ela muda.
 
 import math
 
-from PySide6.QtCore import QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from ..world.arrastavel import FloatingWidget
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import QColor, QPainter, QPen
 
 from ..core.protesto import MAX_GRIEVANCE, STAGE_NAMES, STAGE_UP
+from .estilo import SUAVE, TEXTO, PainelFlutuante
 
-BG = QColor("#0d110f")
-PANEL = QColor("#141b16")
-TEXT = QColor("#dcebe0")
-MUTED = QColor("#7f9886")
-GRID = QColor("#24332a")
-GOOD = QColor("#5fe07a")
-WARN = QColor("#ffb347")
-RED = QColor("#e0474c")
+CALMO = QColor("#199e70")
+ATENCAO = QColor("#fab219")
+GREVE = QColor("#e5534b")
 
 
 def fmt_time(seconds):
@@ -48,7 +43,7 @@ def eta_to_strike(grievance, anger_rate, prof):
     return (strike_at - grievance) / rate
 
 
-class StrikePanel(FloatingWidget):
+class StrikePanel(PainelFlutuante):
     """Painel de protesto: mostra a insatisfação, o estágio e quanto tempo falta para a próxima subida."""
     def __init__(self, app, default_pos):
         """Cria o painel e um relógio para atualizar os números."""
@@ -58,78 +53,56 @@ class StrikePanel(FloatingWidget):
         self.timer.start(250)
 
     def paintEvent(self, _event):
-        """Desenha as barras e os números do protesto."""
+        """Desenha o estágio, a barra de insatisfação e o que falta para a greve."""
         app = self.app
         pr = app.protest
-        tone = app.behavior.tone
+        niveis = app.prof.get("stage_up", STAGE_UP)
+        greve_em = niveis[2]
+        em_greve = pr.stage >= 3
+        cor = CALMO if pr.grievance < greve_em else ATENCAO if pr.grievance < niveis[3] else GREVE
+        if em_greve:
+            cor = GREVE
+
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.fillRect(self.rect(), BG)
-        w = self.width()
-        x0, x1 = 28, w - 28
+        area = self._moldura(p)
+        self._texto(p, QRectF(area.left() + 4, area.top(), area.width() - 130, 26), self.windowTitle(),
+                    TEXTO, 15, forte=True)
+        self._texto(p, QRectF(area.right() - 124, area.top(), 120, 26), f"revoluções: {pr.revolutions}",
+                    SUAVE, 11, lado=Qt.AlignRight)
+        area.setTop(area.top() + 34)
+        rodape_h = 82
+        dentro = self._cartao(p, area.adjusted(0, 0, 0, -rodape_h - 10), "Insatisfação", f"{pr.grievance:.2f}")
 
-        p.setPen(MUTED)
-        p.setFont(QFont("Consolas", 8, QFont.Bold))
-        p.drawText(int(x0), 26, "PAINEL DE PROTESTO")
-
-        # estágio atual, grande
-        p.setPen(GOOD if pr.stage < 3 else RED)
-        p.setFont(QFont("Consolas", 18, QFont.Bold))
-        p.drawText(QRectF(x0, 40, x1 - x0, 32), Qt.AlignLeft, STAGE_NAMES[pr.stage].upper())
-        p.setPen(MUTED)
-        p.setFont(QFont("Consolas", 9))
-        p.drawText(QRectF(x0, 40, x1 - x0, 32), Qt.AlignRight | Qt.AlignVCenter,
-                   f"revoluções: {pr.revolutions}")
-
-        # barra de insatisfação com as marcas dos estágios
-        bar = QRectF(x0, 110, x1 - x0, 28)
-        p.setPen(QPen(GRID, 1))
-        p.setBrush(PANEL)
-        p.drawRoundedRect(bar, 6, 6)
-        fill_w = bar.width() * min(1.0, pr.grievance / MAX_GRIEVANCE)
+        # estágio atual, com a cor numa bolinha ao lado do nome, e quanto do caminho até a greve já foi
+        linha = QRectF(dentro.left(), dentro.top(), dentro.width(), 32)
         p.setPen(Qt.NoPen)
-        up = app.prof.get("stage_up", STAGE_UP)
-        strike_at = up[2]
-        color = GOOD if pr.grievance < strike_at else WARN if pr.grievance < up[3] else RED
-        p.setBrush(color)
-        p.drawRoundedRect(QRectF(bar.left(), bar.top(), fill_w, bar.height()), 6, 6)
+        p.setBrush(cor)
+        p.drawEllipse(QPointF(linha.left() + 6, linha.center().y() + 1), 5, 5)
+        self._texto(p, linha.adjusted(20, 0, -190, 0), STAGE_NAMES[pr.stage].capitalize(), TEXTO, 21, forte=True)
+        falta = "greve ativa" if em_greve else f"{min(100.0, 100.0 * pr.grievance / greve_em):.0f}% do caminho até a greve"
+        self._texto(p, QRectF(linha.right() - 190, linha.top(), 190, 32), falta, TEXTO, 13, lado=Qt.AlignRight)
 
-        # marcas e nomes dos estágios
-        p.setFont(QFont("Consolas", 8))
-        names = ["reclamação", "manifestação", "greve", "revolução"]
-        for level, name in zip(up, names):
-            mx = bar.left() + bar.width() * level / MAX_GRIEVANCE
-            strong = level == strike_at
-            p.setPen(QPen(RED if strong else MUTED, 2 if strong else 1))
-            p.drawLine(int(mx), int(bar.top() - 6), int(mx), int(bar.bottom() + 6))
-            p.setPen(RED if strong else MUTED)
-            p.drawText(QRectF(mx - 60, bar.bottom() + 8, 120, 14), Qt.AlignCenter, f"{name} {level:.2f}")
-
-        # número grande e o que falta
-        strike_at = app.prof.get("stage_up", STAGE_UP)[2]
-        pct = min(100.0, 100.0 * pr.grievance / strike_at) if pr.stage < 3 else 100.0
-        p.setPen(TEXT)
-        p.setFont(QFont("Consolas", 22, QFont.Bold))
-        p.drawText(QRectF(x0, 175, 200, 40), Qt.AlignLeft | Qt.AlignVCenter,
-                   f"{pct:.0f}%" if pr.stage < 3 else "EM GREVE")
-        p.setFont(QFont("Consolas", 10))
-        p.setPen(MUTED)
-        p.drawText(QRectF(x0 + 150, 178, x1 - x0 - 150, 36), Qt.AlignLeft | Qt.AlignVCenter,
-                   "até a greve" if pr.stage < 3 else "")
+        # barra com a marca de cada estágio
+        y = (linha.bottom() + dentro.bottom() - 26) / 2
+        self._barra(p, dentro.left(), y - 5, dentro.width(), pr.grievance / MAX_GRIEVANCE, cor, 10.0)
+        for nivel, nome in zip(niveis, ("reclamação", "manifestação", "greve", "revolução")):
+            x = dentro.left() + dentro.width() * nivel / MAX_GRIEVANCE
+            principal = nivel == greve_em
+            p.setPen(QPen(TEXTO if principal else SUAVE, 2 if principal else 1))
+            p.drawLine(QPointF(x, y - 10), QPointF(x, y + 10))
+            rx = max(dentro.left(), min(dentro.right() - 90, x - 45))
+            lado = Qt.AlignRight if rx < x - 45 else Qt.AlignLeft if rx > x - 45 else Qt.AlignHCenter
+            tinta = TEXTO if principal else SUAVE
+            self._texto(p, QRectF(rx, y + 13, 90, 14), nome, tinta, 11, forte=principal, lado=lado)
+            self._texto(p, QRectF(rx, y + 27, 90, 14), f"{nivel:.2f}", tinta, 11, lado=lado)
 
         # estimativa com a raiva atual
-        anger = tone.r["ANGRY"] + 0.5 * tone.r["SAD"]
-        eta = eta_to_strike(pr.grievance, anger, app.prof)
-        p.setPen(TEXT)
-        p.setFont(QFont("Consolas", 10))
-        if pr.stage >= 3:
-            line = "greve ativa"
-        else:
-            line = f"tempo estimado com a raiva atual: {fmt_time(eta)}"
-        p.drawText(QRectF(x0, 224, x1 - x0, 20), Qt.AlignLeft, line)
-        p.setPen(MUTED)
-        p.setFont(QFont("Consolas", 9))
-        p.drawText(QRectF(x0, 248, x1 - x0, 40), Qt.AlignLeft | Qt.AlignTop,
-                   f"raiva da rede {anger:.2f}  ·  insatisfação {pr.grievance:.2f}  ·  "
-                   f"sobe com dispensas, arremessos e batidas; cai com carinho e com o tempo.")
+        raiva = app.behavior.tone.r["ANGRY"] + 0.5 * app.behavior.tone.r["SAD"]
+        tempo = "em greve" if em_greve else fmt_time(eta_to_strike(pr.grievance, raiva, app.prof))
+        dentro = self._cartao(p, QRectF(area.left(), area.bottom() - rodape_h, area.width(), rodape_h),
+                              "Tempo até a greve", tempo)
+        self._texto(p, QRectF(dentro.left(), dentro.top() - 2, dentro.width(), 18),
+                    f"raiva da rede agora: {raiva:.2f}", SUAVE, 11)
+        self._texto(p, QRectF(dentro.left(), dentro.top() + 17, dentro.width(), 18),
+                    "sobe com dispensas, arremessos e batidas; cai com carinho e com o tempo", SUAVE, 11)
         p.end()

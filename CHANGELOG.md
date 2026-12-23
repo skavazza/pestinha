@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## Monitor neural redesenhado
+
+- Visual novo, em cartões: disparos, estado, sentidos e motores. O que está parado fica apagado e o que dispara acende.
+- A emoção aparece como um ponto no plano valência x ativação, e os motores de decisão (sentar no notebook, fugir do
+  canto, ir para o cantinho) mostram o limiar em que viram comportamento.
+- O painel de protesto segue o mesmo estilo (peças comuns em `pestinha/ui/estilo.py`).
+- Nomes não são mais cortados, e as cores se distinguem também com daltonismo.
+
 ## Falas com IA local
 
 - Nova opção, desligada por padrão: parte dos post-its é escrita por uma IA neste computador (Ollama), conforme a
