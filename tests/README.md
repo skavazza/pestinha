@@ -56,6 +56,7 @@ A exceção é `test_macos_real.py`: no macOS, abre janelinhas de verdade por al
 | `test_mesa.py` | Notebook: sentar e levantar pelo disparo do neurônio SENTAR. |
 | `test_migracao.py` | Etapa 1 do multipet: memória por pet (memory/pets/<pet>/) e a migração da versão antiga. |
 | `test_monitor.py` | Monitor neural e painel de protesto: o resumo do raster e a teia de neurônios não perdem disparo, e os dois desenham em qualquer tamanho e estado. |
+| `test_motivos.py` | O porquê de cada ação: o motivo vem das ligações da rede, e o monitor mostra a última ação com ele. |
 | `test_nucleo.py` | Testes dos módulos puros: nada de Qt, nada de Windows. |
 | `test_paineis.py` | Painéis do menu (monitor neural e painel de protesto): abrir à mão deve manter o painel na tela. |
 | `test_pedido.py` | Pedir para trabalhar: o neurônio SENTAR decide. |

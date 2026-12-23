@@ -1,0 +1,93 @@
+"""
+MOTIVOS - a última coisa que o pet fez e por quê, em uma frase para o monitor neural.
+
+O motivo sai da rede (core/porque.py) quando foi ela que decidiu, ou é um fato (acabou a energia, você pediu).
+Se nada na rede explica a ação, a frase diz isso. Fica só na memória do programa: não é gravado.
+"""
+
+from ..core.porque import caminho
+
+SENTIMENTOS = {
+    "ALERT": "ficou alerta",
+    "FOCUS": "queria trabalhar",
+    "CURIOUS": "estava curioso",
+    "PLAYFUL": "queria brincar",
+    "CALM": "estava calmo",
+    "TIRED": "estava cansado",
+    "QUIET": "estava quieto",
+    "INHIB": "se segurou",
+    "FRUSTRATION": "estava frustrado",
+    "GLOOM": "estava triste",
+}
+
+CAUSAS = {
+    "MOTION": "algo se mexeu",
+    "TYPING": "você estava digitando",
+    "NOVELTY": "apareceu uma novidade",
+    "SILENCE": "você estava sem mexer no computador",
+    "WORK": "você estava trabalhando",
+    "PLAY": "você estava jogando",
+    "SOUND": "você estava no programa de música",
+    "SOCIAL": "você estava conversando",
+    "WEB": "você estava navegando",
+    "FATIGUE": "a energia dele estava baixa",
+    "POKE": "você cutucou",
+    "DRAG": "você pegou ele",
+    "DISMISS": "você dispensou algo dele",
+    "LONELY": "ele sentia a sua falta",
+    "CARESS": "você fez carinho",
+    "THROW": "você arremessou ele",
+    "IMPACT": "ele bateu com força",
+    "ANTICIPATE": "ele esperava algo que costuma acontecer",
+    "TOY_NEAR": "a bolinha estava perto",
+    "TOY_TAKEN": "a bolinha foi levada",
+    "BOREDOM": "não tinha nada para fazer",
+    "PEDIDO": "você quis trabalhar junto",
+    "PRESO": "ele estava preso no canto",
+    "LEMBRA_FUGA": "ele lembrava de fugas que deram certo",
+    "RECUSA": "ele recusou um pedido",
+    "PLACA": "a placa do castigo estava por perto",
+    "ANTECIPA_PLACA": "ele achava que ia para o canto",
+    "VISITA": "você foi visitar ele no canto",
+    "RECEIO": "ele tinha receio de fugir",
+    "RANCOR": "ele ainda guardava rancor do castigo",
+    "INCOMODO": "você insistiu demais",
+}
+
+TRAVESSURAS = {
+    "meme": "Trouxe um meme",
+    "meme_trabalho": "Trouxe um meme de trabalho",
+    "meme_canto": "Deixou um meme num canto",
+    "foto": "Trouxe uma foto",
+    "bilhete": "Trouxe um bilhete",
+    "bilhete_canto": "Deixou um bilhete num canto",
+    "bilhete_triste": "Trouxe um bilhete triste",
+    "atravessar": "Atravessou a tela",
+}
+ESTAGIOS = {1: "Começou a reclamar", 2: "Saiu em manifestação", 3: "Entrou em greve", 4: "Começou uma revolução"}
+
+
+def frase(acao, trilha):
+    """'Foi passear: estava curioso, porque você estava navegando.'"""
+    sentimento = next((SENTIMENTOS[p] for p in trilha if p in SENTIMENTOS), None)
+    causa = CAUSAS.get(trilha[-1])
+    if sentimento and causa:
+        return f"{acao}: {sentimento}, porque {causa}."
+    if sentimento or causa:
+        return f"{acao}: {sentimento or causa}."
+    return f"{acao}, sem um motivo forte na rede."
+
+
+class Motivos:
+    """Guarda a última ação, a frase que a explica e quando foi."""
+
+    def __init__(self, brain):
+        """Começa sem nada para contar."""
+        self.brain = brain
+        self.texto = None
+        self.quando = 0.0
+
+    def agiu(self, now, acao, alvo=None, causa=None, contra=False):
+        """Anota uma ação. `alvo`: a população que a decidiu; `causa`: um fato, quando não foi a rede."""
+        self.texto = f"{acao}: {causa}." if causa else frase(acao, caminho(self.brain, alvo, contra))
+        self.quando = now

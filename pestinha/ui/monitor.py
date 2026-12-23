@@ -1,6 +1,7 @@
 """
 NEURAL MONITOR - o que a rede está fazendo agora, sincronizado com o corpo.
 
+    no alto    a última coisa que ele fez e por quê (mind/motivos.py)
     esquerda   duas vistas, trocadas no título do cartão:
                cérebro    os neurônios em 3D, acendendo ao vivo (ui/grafo.py);
                           arrastar gira, a roda aproxima, duplo clique volta
@@ -22,7 +23,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from ..ajustes import LIMIAR_CANTO_HZ, LIMIAR_FUGA_HZ, LIMIAR_SENTAR_HZ
 from ..config import EMOTION_NAMES
-from .estilo import APAGADO, BORDA, FUNDO, SUAVE, TEXTO, PainelFlutuante
+from .estilo import APAGADO, BORDA, CARTAO, FUNDO, SUAVE, TEXTO, PainelFlutuante
 from .grafo import GrafoVivo
 from .rotulos import nome_canal
 from ..core.nervous_system import DECISION_MOTORS, RASTER_BIN_MS
@@ -40,6 +41,7 @@ HZ_CHEIO = 12.0                 # Hz que enche a barra de uma decisão
 HABITUADO = 0.995               # eficácia abaixo disso: o canal já perdeu força, e o painel mostra quanto
 QUADRO_MS = 50                  # da teia de neurônios
 PAINEL_A_CADA = {"cérebro": 4, "disparos": 2}   # quadros entre dois desenhos do painel inteiro (números e barras)
+FAIXA = 32                      # px da linha "por que ele fez isso"
 LIMIARES = {"SENTAR": LIMIAR_SENTAR_HZ, "FUGIR": LIMIAR_FUGA_HZ, "CANTO": LIMIAR_CANTO_HZ}
 
 
@@ -55,6 +57,15 @@ def efeito_no_corpo(motor, tom):
         "SAD": lambda: f"vigor {tom.vigor():.0%}",
         "SETTLE": lambda: f"balanço {tom.sway():.1f}°",
     }[motor]()
+
+
+def ha_quanto_tempo(segundos):
+    """'agora', 'há 12 s', 'há 3 min' ou 'há 2 h'."""
+    if segundos < 2:
+        return "agora"
+    if segundos < 60:
+        return f"há {segundos:.0f} s"
+    return f"há {segundos // 60:.0f} min" if segundos < 3600 else f"há {segundos // 3600:.0f} h"
 
 
 def resumir(disparos, pools):
@@ -77,7 +88,7 @@ class NeuralMonitor(PainelFlutuante):
     """Janela de diagnóstico: mostra os disparos da rede, a atividade dos motores e as necessidades do pet em tempo real."""
     def __init__(self, app, default_pos):
         """Cria a janela do monitor e um relógio para redesenhar."""
-        super().__init__(app, "neural", f"{app.nome} · Monitor neural", (1180, 700), (980, 620), default_pos)
+        super().__init__(app, "neural", f"{app.nome} · Monitor neural", (1180, 740), (980, 660), default_pos)
         self.vista = "cérebro"
         self.grafo = GrafoVivo(app.brain, COR_DO_TIPO)
         self._caixa = None              # área do cérebro 3D, onde arrastar gira em vez de mover o painel
@@ -169,8 +180,8 @@ class NeuralMonitor(PainelFlutuante):
     # ---------------- desenho ----------------
 
     def _areas(self):
-        """A área livre abaixo do cabeçalho e, dentro dela, a do cartão da esquerda."""
-        area = QRectF(self.rect()).adjusted(14, 44, -14, -14)
+        """A área livre abaixo do cabeçalho e do motivo e, dentro dela, a do cartão da esquerda."""
+        area = QRectF(self.rect()).adjusted(14, 44 + FAIXA + 10, -14, -14)
         return area, QRectF(area.left(), area.top(), area.width() * 0.42, area.height())
 
     def paintEvent(self, event):
@@ -185,7 +196,8 @@ class NeuralMonitor(PainelFlutuante):
         if esquerda.toAlignedRect().contains(event.rect()):
             p.end()
             return
-        self._cabecalho(p, QRectF(area.left(), area.top() - 34, area.width(), 26))
+        self._cabecalho(p, QRectF(area.left(), 10, area.width(), 26))
+        self._motivo(p, QRectF(area.left(), 44, area.width(), FAIXA))
         vao = 10
         x, w = esquerda.right() + vao, area.width() - esquerda.width() - vao
         livre = area.height() - 2 * vao
@@ -194,6 +206,19 @@ class NeuralMonitor(PainelFlutuante):
             desenhar(p, QRectF(x, y, w, livre * parte))
             y += livre * parte + vao
         p.end()
+
+    def _motivo(self, p, area):
+        """Uma linha: o que ele fez por último, por quê e há quanto tempo."""
+        p.setPen(QPen(BORDA, 1))
+        p.setBrush(CARTAO)
+        p.drawRoundedRect(area, 10, 10)
+        motivos = self.app.motivos
+        dentro = area.adjusted(14, 0, -14, 0)
+        if motivos.texto is None:
+            self._texto(p, dentro, "Ele ainda não fez nada. Aqui aparece a última ação e o motivo.", SUAVE, 13)
+            return
+        self._texto(p, dentro.adjusted(0, 0, -80, 0), motivos.texto, TEXTO, 13, forte=True)
+        self._texto(p, dentro, ha_quanto_tempo(time.monotonic() - motivos.quando), SUAVE, 11, lado=Qt.AlignRight)
 
     def _cabecalho(self, p, area):
         """Nome do pet e a legenda das cores."""

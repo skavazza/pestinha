@@ -59,6 +59,7 @@ class InteracaoMixin:
         body = self.pet.body
         if response >= POKE_MIN_RESPONSE and body.grounded:
             body.jump(0.0, -(150.0 + 650.0 * response))
+            self.agiu("Deu um pulo", causa="você cutucou")
         else:
             self.pet_state.blink_until = time.monotonic() + 0.13       # só pisca e olha
             cx, cy = cursor_pos()
@@ -106,6 +107,7 @@ class InteracaoMixin:
     def arrancar_notebook(self, now):
         """Arrancaram o notebook dele: ele levanta e fica bravo ou triste, conforme o pet."""
         self.mesa.levantar_arrancado(now)
+        self.agiu("Saiu do notebook", causa="o notebook foi levado")
         self.senses.dismissed()                    # a dispensa entra na rede como frustração
         alvo = self.sad_ctl if self.reacao_notebook == "triste" else self.protest_ctl
         alvo.provoke(INSATISFACAO_NOTEBOOK)

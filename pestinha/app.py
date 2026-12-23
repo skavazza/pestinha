@@ -65,13 +65,14 @@ from .core.lembretes import Agenda
 from .core.nervous_system import LIFBrain
 from .core.protesto import Protesto
 from .log import log
-from .mind.castigo_ctl import CastigoController
+from .mind.castigo_ctl import LIMIAR_PERDAO_HZ, CastigoController
 from .mind.convite import ConviteController
 from .mind.falas_ctl import FalasController
 from .mind.festa import FestaController
 from .mind.lembretes_ctl import LembretesController
 from .mind.mesa import MesaController, pull
 from .mind.mischief_ctl import MischiefController
+from .mind.motivos import ESTAGIOS, TRAVESSURAS, Motivos
 from .mind.protest_ctl import ProtestController
 from .mind.revolucao import RevolucaoController
 from .mind.sleep import SleepController
@@ -168,6 +169,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.perms["falas_ia"] and self.activity == "PROGRAMMING" and self.falas.tem_de_trabalho())
         self.behavior = Behavior(self.pet.body, self.pet_state, self.mischief)
 
+        self.motivos = Motivos(self.brain)          # a última ação e o porquê, para o monitor
+        self.behavior.ao_agir = self.agiu
+
         # ----- controladores -----
         self.sleep = SleepController(self.emotion, self.drives, self.memory, self.debugging)
         self.protest_ctl = ProtestController(self.protest, self.pet.body, self.behavior,
@@ -256,6 +260,10 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                 self.nome, f"Estou aqui. Pânico: {config.PANIC_HOTKEY_TEXT}",
                 QSystemTrayIcon.Information, 3000,
             )
+
+    def agiu(self, acao, alvo=None, causa=None, contra=False):
+        """Conta ao monitor o que ele acabou de fazer (ver mind/motivos.py)."""
+        self.motivos.agiu(time.monotonic(), acao, alvo, causa, contra)
 
     def _timer(self, ms, slot):
         """Cria um relógio que chama `slot` a cada `ms` milissegundos."""
@@ -446,10 +454,16 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         change = self.protest_ctl.tick(dt, st.tone, self.prof, caressing, now)
         if change:
             self.protest_ctl.on_stage(*change)
+            if change[1] > change[0]:
+                self.agiu(ESTAGIOS[change[1]], "ANGRY")
+            elif change[1] == 0:
+                self.agiu("Encerrou o protesto", causa="a raiva passou")
         sad_change = self.sad_ctl.tick(dt, st.tone, self.prof, caressing, now,
                                        self.drives.channels()["LONELY"])
         if sad_change:
             self.sad_ctl.on_stage(*sad_change)
+            if sad_change[1] > sad_change[0]:
+                self.agiu("Ficou abatido", "SAD")
         if self.asleep:
             st.protest_stage = 0
         elif self.protest.stage:
@@ -485,7 +499,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.emotion.force("contente", 0.5, now, PRIORITY["carinho"])     # fecha os olhinhos na hora
             self.timeline.note_interaction(dt)
 
+        dormia = self.asleep
         self.sleep.tick(now, body, self.in_flight, self.protest.stage, self.behavior.mission)
+        if self.asleep != dormia:
+            self.agiu(*(("Acordou", None, "já descansou") if dormia else
+                        ("Dormiu", None, f"a energia caiu para {self.drives.energy:.0%}")))
 
         emotion = self.emotion.update(motor, dt, self.prof)
         if self.protest.stage >= 2 and not self.asleep:
@@ -495,7 +513,8 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.emotion.force("triste", 0.3, now, PRIORITY["protesto"])    # abandonado: cara triste
             emotion = self.emotion.update(motor, 0.0, self.prof)
         self.timeline.note_emotion(emotion, dt)
-        self.festa.tick(now, motor, emotion, self.pet.body, self._pode_soltar_fogo(), dt)
+        if self.festa.tick(now, motor, emotion, self.pet.body, self._pode_soltar_fogo(), dt):
+            self.agiu("Soltou um fogo de artifício", "CHEER")
         self._atualizar_mesa(now)
         self.memory.tick(now, self.prof["episode_ok"], self.prof["episode_window"])
         st.emotion = emotion
@@ -512,10 +531,14 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
                 or self.castigo.fuga is not None or self.pet_state.protest_stage == 3)
         ocupado = not fixo and bool(body.held or not body.grounded or not body.upright()
                                        or (self.behavior.mission and not self.convite.ativo))   # o aviso passa na frente
+        antes = self.behavior.mission
         self.lembretes.tick(
             time.time(), visivel=self.pet.isVisible(), tela_cheia=self.fullscreen,
             pode_levar=not fixo and not ocupado, ocupado=ocupado, ocioso=self.idle_seconds,
             bounds=self.bounds(), cursor=cursor_pos(), now=time.monotonic())
+        depois = self.behavior.mission
+        if depois is not antes and depois and depois[0] == "deliver" and depois[1].aviso is not None:
+            self.agiu("Trouxe um aviso", causa="você pediu")
 
     def frame(self):
         """Um quadro da tela: move o corpo pela física e atualiza a animação do pet."""
@@ -545,7 +568,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         motores = self.brain.motor_activity()
         self.behavior.canto = motores["CANTO"] >= LIMIAR_CANTO_HZ
         self.behavior.tick(dt, now, cursor, bounds, self.prof, self.platforms)
+        estava = self.castigo.dentro
         self.castigo.act(now, body, bounds, cursor, self.pet_state, motores, asleep=self.asleep)
+        self._contar_castigo(estava, motores)
         preso = self.castigo.dentro                  # no cantinho, nada de greve
         if self.protest.stage == 0:
             self.sad_ctl.carry(now, self.asleep or preso)
@@ -575,12 +600,28 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.pet.animate(now)
         self.maybe_mischief(now, dt, bounds, cursor, motores)
 
+    def _contar_castigo(self, estava, motores):
+        """Entrou, fugiu ou saiu do canto neste quadro? (tirar ele de lá com a mão não é ação dele)"""
+        if self.castigo.dentro and not estava:
+            self.agiu("Ficou de castigo", causa="foi colocado no cantinho")
+        elif estava and not self.castigo.dentro:
+            if self.castigo.fuga is not None:
+                self.agiu("Tentou fugir do canto", "FUGIR")
+            elif motores["ACEITAR"] >= LIMIAR_PERDAO_HZ and not self.pet.body.held:
+                self.agiu("Saiu do castigo", "ACEITAR")
+
     def _atualizar_convite(self, now, dt, bounds, cursor):
         """O convite para brincar: decide se pode agora e trata a sua resposta."""
+        chamava, rates = self.convite.ativo, self.brain.pool_rates()
         resposta = self.convite.tick(
             dt, now, pode=self._pode_convidar(now, bounds, cursor), tedio=self.drives.channels()["BOREDOM"],
-            rates=self.brain.pool_rates(), empurrou=self.last_cursor_push == now, teste=self.perms["modo_teste"])
-        if resposta == "jogou":
+            rates=rates, empurrou=self.last_cursor_push == now, teste=self.perms["modo_teste"])
+        if self.convite.ativo and not chamava:
+            self.agiu("Foi buscar a bolinha para chamar você", max(("PLAYFUL", "CURIOUS"), key=rates.get))
+        elif resposta == "ignorado":
+            self.agiu("Parou de chamar para brincar", causa="o convite ficou sem resposta")
+        elif resposta == "jogou":
+            self.agiu("Foi buscar a bolinha", causa="você jogou com ele")
             self.emotion.force("feliz", 3.0, now, PRIORITY["brincadeira"])
             self.drives.stimulate("play")
             self.drives.touched("play")
@@ -623,7 +664,11 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             self.pet_state.exclamacao_until = now + EXCLAMACAO_SEGUNDOS     # quer trabalhar, mas o notebook está longe
         pode_sentar = pode_sentar and self._notebook_perto()
         levantou = self.pet_state.at_desk and not self.mesa.sentado
-        self.mesa.tick(now, rates, motores["SENTAR"], pode_sentar, self.behavior.play)
+        mudou = self.mesa.tick(now, rates, motores["SENTAR"], pode_sentar, self.behavior.play)
+        if mudou and self.mesa.sentado:
+            self.agiu("Sentou no notebook", "SENTAR")
+        elif mudou and pode_sentar:
+            self.agiu("Saiu do notebook", "SENTAR", contra=True)
         if levantou:
             self.pet.raise_()                      # o notebook ficou na frente dele: ele volta para a frente
         self.pet_state.at_desk = self.mesa.sentado
@@ -649,12 +694,15 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
             return
         if self.lembretes.focando(time.time()):      # sessão de foco: nada de travessura
             return
-        self.mischief_ctl.maybe_act(
+        pedido = self.mischief_ctl.pedido_forcado
+        acao = self.mischief_ctl.maybe_act(
             now, dt, bounds, cursor, self.pet.body, motores=motores,
             activity=self.activity, emotion=self.pet_state.emotion, perms=self.perms, prof=self.prof,
             fullscreen=self.fullscreen, asleep=self.asleep, protest_stage=self.protest.stage,
             working=self.activity in ("PROGRAMMING", "DESIGNING") and not self.mesa.sentado,
         )
+        if acao in TRAVESSURAS:                      # "nada" também é uma escolha, mas não se vê
+            self.agiu(TRAVESSURAS[acao], "TRAVESSURA", "você pediu pelo menu" if pedido else None)
 
     # ---------------- interação ----------------
 

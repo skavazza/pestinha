@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Por que ele fez isso?
+
+- No alto do monitor neural, uma linha conta a última coisa que o pet fez e o motivo, por exemplo: "Foi passear: estava
+  curioso, porque você estava navegando".
+- O motivo é lido nas ligações da rede no instante da ação. Quando nada explica, a linha diz isso. Não é gravado.
+
 ## Ele chama para brincar
 
 - Entediado, o pet traz a bolinha até perto do cursor e pergunta "Brinca?". Jogue a bolinha e ele busca e traz de novo,
