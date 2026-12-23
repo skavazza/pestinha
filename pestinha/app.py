@@ -123,6 +123,9 @@ class PestinhaApp(SessaoMixin, InteracaoMixin, QObject):
         self.brain = LIFBrain(seed=pet_def["seed"], temperament=pet_def.get("temperamento"))
         self.state_file = self.pet_paths.nervous
         self.brain.load(str(self.state_file))
+        self.pet_id = pet_id
+        self.niveis = None                            # personalidade que a rede está usando
+        self._aplicar_personalidade()
         self.intensities = {}       # última entrada da rede (para o monitor)
         self.pulso_recusa = 0.0     # 1 quando ele recusou um pedido (vira RECUSA na rede)
         self.drives = Drives()

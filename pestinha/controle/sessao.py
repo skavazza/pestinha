@@ -30,7 +30,15 @@ class SessaoMixin:
             self.timeline.close()      # grava o minuto em andamento e para
         self.prof = config.profile(self.perms)
         self.conditioning.rate = self.prof["cond_rate"]
+        self._aplicar_personalidade()
         self._apply_settings()
+
+    def _aplicar_personalidade(self):
+        """Passa para a rede a personalidade escolhida para este pet, se ela mudou."""
+        niveis = config.personalidade(self.perms, self.pet_id)
+        if niveis != self.niveis:
+            self.niveis = niveis
+            self.brain.ajustar(config.ganhos_da_personalidade(niveis))
 
     def _apply_settings(self):
         """Aplica as permissões atuais: o que mostrar, quais painéis e o estado do pet."""

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Personalidade nas configurações
+
+- Três controles por personagem: **curiosidade**, **vontade de brincar** e **paciência**. O meio é o jeito natural dele, e
+  um botão volta tudo para lá.
+- Vale na hora, sem reabrir, e não apaga o que ele aprendeu. Cada personagem guarda o próprio ajuste.
+
 ## Por que ele fez isso?
 
 - No alto do monitor neural, uma linha conta a última coisa que o pet fez e o motivo, por exemplo: "Foi passear: estava

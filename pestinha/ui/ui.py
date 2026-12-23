@@ -26,7 +26,7 @@ from ..sense import timeline
 from ..core.emotion import EYE_SHAPES
 from ..body.pet import draw_face
 from .busca_memes import BuscaDeMemes
-from .estilo import FOLHA, Interruptor, Lista
+from .estilo import FOLHA, Deslizante, Interruptor, Lista
 
 def face_icon(emotion="observando"):
     """Ícone da bandeja e das janelas: o rosto do pet desenhado numa imagem pequena."""
@@ -39,6 +39,9 @@ def face_icon(emotion="observando"):
     draw_face(p, EYE_SHAPES[emotion])
     p.end()
     return QIcon(pix)
+
+
+NIVEIS = {-2: "bem menos", -1: "menos", 0: "o jeito dele", 1: "mais", 2: "bem mais"}
 
 
 class SettingsDialog(QDialog):
@@ -127,6 +130,9 @@ class SettingsDialog(QDialog):
         self.pet_aviso.setVisible(not first_run)
         top_layout.addWidget(self.pet_aviso)
         root.addWidget(top)
+        self.tracos = {}
+        if not first_run:
+            root.addWidget(self._grupo_personalidade())
 
         for group_title, items in config.PERMISSION_GROUPS:
             group = QGroupBox(group_title)
@@ -197,6 +203,69 @@ class SettingsDialog(QDialog):
         self._outer.addLayout(buttons)
 
         self._sync_enabled()
+
+    def _grupo_personalidade(self):
+        """Um controle por traço, do personagem escolhido em cima."""
+        grupo = QGroupBox("Personalidade")
+        layout = QVBoxLayout(grupo)
+        layout.setSpacing(2)
+        self.personalidade_hint = QLabel()
+        self.personalidade_hint.setObjectName("hint")
+        self.personalidade_hint.setWordWrap(True)
+        self.personalidade_hint.setContentsMargins(0, 0, 0, 10)
+        layout.addWidget(self.personalidade_hint)
+        for chave, nome, texto, _alvo, _sentido in config.TRACOS:
+            linha = QHBoxLayout()
+            linha.addWidget(QLabel(nome))
+            valor = QLabel()
+            valor.setObjectName("hint")
+            valor.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            linha.addWidget(valor, 1)
+            layout.addLayout(linha)
+            controle = Deslizante(config.NIVEL_MAXIMO)
+            controle.setAccessibleName(nome)
+            controle.valueChanged.connect(self._mudar_personalidade)
+            layout.addWidget(controle)
+            descricao = QLabel(texto)
+            descricao.setObjectName("hint")
+            descricao.setWordWrap(True)
+            descricao.setContentsMargins(0, 0, 0, 12)
+            layout.addWidget(descricao)
+            self.tracos[chave] = (controle, valor)
+        self.personalidade_zerar = QPushButton("Voltar ao jeito dele")
+        self.personalidade_zerar.clicked.connect(self._zerar_personalidade)
+        layout.addWidget(self.personalidade_zerar)
+        self._mostrar_personalidade()
+        return grupo
+
+    def _mostrar_personalidade(self):
+        """Põe os controles nos níveis do personagem escolhido, sem gravar nada."""
+        if not self.tracos:
+            return
+        pet = config.escolher_pet(self.paths, self.perms["pet"])
+        niveis = config.personalidade(self.perms, pet)
+        for chave, (controle, valor) in self.tracos.items():
+            controle.blockSignals(True)
+            controle.setValue(niveis[chave])
+            controle.blockSignals(False)
+            valor.setText(NIVEIS[niveis[chave]])
+        nome = config.load_pet(self.paths, pet)["nome"]
+        self.personalidade_hint.setText(f"Ajusta só {nome}, a partir do jeito natural dele. Vale na hora, e o que ele "
+                                        "aprendeu com você continua.")
+        self.personalidade_zerar.setEnabled(any(niveis.values()))
+
+    def _mudar_personalidade(self, _valor):
+        """Grava os níveis deste personagem; os dos outros ficam como estão."""
+        self._gravar_personalidade({chave: controle.value() for chave, (controle, _v) in self.tracos.items()})
+
+    def _zerar_personalidade(self):
+        """Tudo volta ao temperamento original do personagem."""
+        self._gravar_personalidade({})
+
+    def _gravar_personalidade(self, niveis):
+        pet = config.escolher_pet(self.paths, self.perms["pet"])
+        self._set("personalidade", {**self.perms["personalidade"], pet: niveis})
+        self._mostrar_personalidade()
 
     def _asset_summary(self):
         """Linha de resumo do conteúdo do pet escolhido (memes, fotos, recadinhos)."""
@@ -274,6 +343,7 @@ class SettingsDialog(QDialog):
     def _trocar_pet(self, _indice):
         """Só grava a escolha: o pet que está na tela continua até reabrir (a memória dele é outra)."""
         self._set("pet", self.pet_combo.currentData())
+        self._mostrar_personalidade()
         self._atualizar_resumo()
 
     def _set(self, key, value):

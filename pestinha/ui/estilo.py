@@ -8,7 +8,7 @@ ligar e desligar coisas, Interruptor.
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
-from PySide6.QtWidgets import QCheckBox, QComboBox
+from PySide6.QtWidgets import QCheckBox, QComboBox, QSlider
 
 from ..world.arrastavel import FloatingWidget
 
@@ -55,6 +55,11 @@ QPushButton#start:hover, QPushButton#start:focus {{ background: #2f74d0; border-
 QPushButton#start:disabled {{ background: {TRILHO.name()}; border-color: {BORDA.name()}; color: {APAGADO.name()}; }}
 QPushButton#perigo {{ background: transparent; border-color: #6b3436; color: #f08a86; }}
 QPushButton#perigo:hover, QPushButton#perigo:focus {{ background: #3a2023; border-color: #e5534b; }}
+QSlider::groove:horizontal {{ background: {TRILHO.name()}; height: 4px; border-radius: 2px; }}
+QSlider::handle:horizontal {{ background: {LIGADO.name()}; border: 2px solid {LIGADO.name()}; width: 14px; height: 14px;
+                              margin: -7px 0; border-radius: 9px; }}
+QSlider::handle:horizontal:hover {{ background: #5a9dee; }}
+QSlider::handle:horizontal:focus {{ border-color: {TEXTO.name()}; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0; }}
 QScrollBar::handle:vertical {{ background: #353e4a; border-radius: 4px; min-height: 40px; margin: 0 1px; }}
 QScrollBar::handle:vertical:hover {{ background: {APAGADO.name()}; }}
@@ -113,6 +118,32 @@ class Interruptor(QCheckBox):
         p.setPen(Qt.NoPen)
         p.setBrush(QColor("white") if ligado else SUAVE)
         p.drawEllipse(QPointF(x, chave.center().y()), raio, raio)
+
+
+class Deslizante(QSlider):
+    """Controle de poucos passos, com um risco em cada um. A roda do mouse rola a janela em vez de mudar o valor."""
+    def __init__(self, maximo):
+        """Vai de -maximo a maximo, com o meio marcado."""
+        super().__init__(Qt.Horizontal)
+        self.setRange(-maximo, maximo)
+        self.setPageStep(1)
+        self.setMinimumHeight(26)
+
+    def wheelEvent(self, event):
+        """Deixa a rolagem para a janela."""
+        event.ignore()
+
+    def paintEvent(self, event):
+        """Desenha os riscos atrás do controle."""
+        p = QPainter(self)
+        passos = self.maximum() - self.minimum()
+        for i in range(passos + 1):
+            x = 9 + (self.width() - 18) * i / passos
+            meia = 6 if i * 2 == passos else 4
+            p.setPen(QPen(SUAVE if i * 2 == passos else APAGADO, 1))
+            p.drawLine(QPointF(x, self.height() / 2 - meia), QPointF(x, self.height() / 2 + meia))
+        p.end()
+        super().paintEvent(event)
 
 
 class Lista(QComboBox):

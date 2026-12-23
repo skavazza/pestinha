@@ -36,6 +36,7 @@ DEFAULT_PERMISSIONS = {
     "ativo": True,             # False depois do pânico, até religar na tela inicial
     "configurado": False,      # True depois de clicar em Começar: as próximas aberturas pulam a tela
     "pet": "bryan",
+    "personalidade": {},       # {pet: {traço: -2..2}}: ajuste seu sobre o temperamento de cada pet (ver TRACOS)
     "travessuras": False,      # interruptor mestre de memes/fotos/bilhetes
     "memes": True,
     "fotos": False,
@@ -95,6 +96,33 @@ PERMISSION_GROUPS = [
         ("mostrar_emocao", "Mostrar nome da emoção", "Texto pequeno embaixo dele (só no modo teste)."),
     ]),
 ]
+
+
+# (chave, nome, descrição, interneurônio, sentido): paciência é o contrário da frustração
+TRACOS = [
+    ("curiosidade", "Curiosidade", "Passeia mais, chega perto do cursor e se interessa pelo que você faz.", "CURIOUS", 1),
+    ("brincadeira", "Vontade de brincar", "Brinca mais com a bolinha, dá mais pulinhos e chama mais você.", "PLAYFUL", 1),
+    ("paciencia", "Paciência", "Demora mais para se irritar quando você insiste ou dispensa o que ele traz.", "FRUSTRATION", -1),
+]
+NIVEL_MAXIMO = 2
+# Ganho de cada nível. Faixa medida: mais que isso e ele quase não senta para trabalhar, ou some um dos humores.
+GANHO_DO_NIVEL = {-2: 0.55, -1: 0.75, 0: 1.0, 1: 1.3, 2: 1.6}
+
+
+def personalidade(perms, pet):
+    """Os níveis que a pessoa escolheu para este pet, {traço: -2..2}. O que estiver ausente ou inválido vale 0."""
+    salvos = perms["personalidade"].get(pet)
+    salvos = salvos if isinstance(salvos, dict) else {}
+    niveis = {}
+    for chave, *_resto in TRACOS:
+        nivel = salvos.get(chave, 0)
+        niveis[chave] = nivel if type(nivel) is int and nivel in GANHO_DO_NIVEL else 0
+    return niveis
+
+
+def ganhos_da_personalidade(niveis):
+    """{interneurônio: ganho} para a rede (ver LIFBrain.ajustar)."""
+    return {alvo: GANHO_DO_NIVEL[sentido * niveis[chave]] for chave, _nome, _texto, alvo, sentido in TRACOS}
 
 
 def permissoes_validas(novo):

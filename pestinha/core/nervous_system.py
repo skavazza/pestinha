@@ -470,6 +470,7 @@ class LIFBrain(Brain):
 
         self.W = W
         self.W_base = W.copy()
+        self._W_original = W.copy()                 # sem o ajuste de personalidade da pessoa (ver ajustar)
 
         # sinapses plásticas sensor -> PLASTIC_POSTS (rng próprio: não muda o resto da rede)
         plastic_rng = np.random.default_rng(self.seed + 1)
@@ -632,6 +633,17 @@ class LIFBrain(Brain):
     def reset_habituation(self):
         """Zera a habituação: todo estímulo volta a ser novidade."""
         self.p[:] = 1.0
+
+    def ajustar(self, ganhos):
+        """
+        Personalidade escolhida pela pessoa: {interneurônio: ganho} multiplica as sinapses dos sentidos
+        para ele, por cima do temperamento do pet. Vale na hora e não mexe no que ele aprendeu.
+        """
+        self.W_base = self._W_original.copy()
+        for nome, ganho in ganhos.items():
+            p = self.pool(nome)
+            self.W_base[:self.Ns, p["start"]:p["start"] + p["n"]] *= ganho
+        self._apply_learning()
 
     # ---------------- aprendizado ----------------
 
